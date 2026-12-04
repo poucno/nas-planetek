@@ -5,6 +5,7 @@ import styles from './page.module.css';
 type AccountControlsProps = {
   user: AuthUser | null;
   onLogin: () => void;
+  onOpenProfile: () => void;
   onLogout: () => void;
 };
 
@@ -15,7 +16,7 @@ const UserIcon = () => (
   </svg>
 );
 
-function AccountControls({ user, onLogin, onLogout }: AccountControlsProps) {
+function AccountControls({ user, onLogin, onOpenProfile, onLogout }: AccountControlsProps) {
   if (!user) {
     return (
       <button type="button" className={styles.account} onClick={onLogin}>
@@ -27,8 +28,15 @@ function AccountControls({ user, onLogin, onLogout }: AccountControlsProps) {
 
   return (
     <div className={styles.account}>
-      <UserIcon />
-      <span className={styles.accountName}>{user.username}</span>
+      <button
+        type="button"
+        className={styles.profileButton}
+        onClick={onOpenProfile}
+        title={gameText.profile.eyebrow}
+      >
+        <UserIcon />
+        <span className={styles.accountName}>{user.username}</span>
+      </button>
       <button type="button" className={styles.logout} onClick={onLogout}>
         {gameText.auth.logoutLabel}
       </button>

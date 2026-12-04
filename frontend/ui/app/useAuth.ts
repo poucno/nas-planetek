@@ -39,6 +39,7 @@ export function useAuth() {
 
   return {
     user,
+    setUser,
     logout,
     login: async (data: LoginData) => signIn(await login(data)),
     register: async (data: RegistrationData) => signIn(await register(data)),

@@ -128,3 +128,58 @@ export type HistoryFeedback = Pick<QuestionAnswerFeedback, 'points' | 'correctne
   | { kind: 'location'; correctAnswer: LngLat; distanceKm: number }
   | { kind: 'participants'; correctAnswer: string[] }
 );
+
+export interface GameResultDetail {
+  prompt: string;
+  submittedAnswer: string;
+  correctAnswer: string;
+  isCorrect: boolean;
+  pointsEarned: number;
+  distanceKm?: number;
+}
+
+export interface SaveGameResultInput {
+  gameModeId: number;
+  era?: HistoryEra;
+  score: number;
+  maxScore: number;
+  correctAnswers: number;
+  totalQuestions: number;
+  elapsedMs?: number;
+  details?: GameResultDetail[];
+}
+
+export interface GameHistoryEntry {
+  id: string;
+  gameModeId: number;
+  era: HistoryEra | null;
+  score: number;
+  maxScore: number;
+  correctAnswers: number;
+  totalQuestions: number;
+  elapsedMs: number | null;
+  details: GameResultDetail[] | null;
+  playedAt: string;
+}
+
+export interface BestModeScore {
+  gameModeId: number;
+  bestScore: number;
+  maxScore: number;
+  gamesPlayed: number;
+}
+
+export interface ProfileStats {
+  totalGames: number;
+  totalScore: number;
+  totalCorrectAnswers: number;
+  totalQuestions: number;
+  accuracyPercent: number;
+  bestScores: BestModeScore[];
+}
+
+export interface UserProfile {
+  user: AuthUser;
+  stats: ProfileStats;
+  history: GameHistoryEntry[];
+}

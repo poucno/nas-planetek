@@ -3,7 +3,9 @@ import cors from "cors";
 import express, { type ErrorRequestHandler } from "express";
 import { authRouter } from "./routes/auth.js";
 import { countryGuessRouter } from "./routes/countryGuess.js";
+import { gamesRouter } from "./routes/games.js";
 import { leaderboardRouter } from "./routes/leaderboard.js";
+import { profileRouter } from "./routes/profile.js";
 import { questionsRouter } from "./routes/questions.js";
 import { historyRouter } from "./routes/history.js";
 
@@ -18,6 +20,8 @@ app.use("/api/auth", authRouter);
 app.use("/api/questions", questionsRouter);
 app.use("/api/history/questions", historyRouter);
 app.use("/api/leaderboard", leaderboardRouter);
+app.use("/api/games", gamesRouter);
+app.use("/api/profile", profileRouter);
 app.use("/api/country-guess", countryGuessRouter);
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
