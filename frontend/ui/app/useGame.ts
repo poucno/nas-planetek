@@ -1,6 +1,6 @@
 import { useReducer } from "react";
 import type { QuestionFeedback } from "@meridiani/components";
-import { QuestionType, type CountryGuessQuestion, type HistoryFeedback, type HistoryQuestion, type LngLat, type Question } from "@/api/types";
+import { QuestionType, type CountryGuessQuestion, type HistoryEra, type HistoryFeedback, type HistoryQuestion, type LngLat, type Question } from "@/api/types";
 import type { EuropeMapDisplay } from "@meridiani/components";
 import { gameText } from "./gameText";
 
@@ -73,6 +73,7 @@ export type GameData = {
   error: string | null;
   elapsedMs: number;
   countryGuessGameId: string | null;
+  historyEra: HistoryEra | null;
 };
 
 export type GameAction =
@@ -80,7 +81,7 @@ export type GameAction =
   | { type: "phase"; phase: GamePhase }
   | { type: "error"; message: string | null }
   | { type: "loading"; modeId: number | null }
-  | { type: "modeLoaded"; mode: GameMode; questions: GameData["questions"]; countryGuessGameId?: string }
+  | { type: "modeLoaded"; mode: GameMode; questions: GameData["questions"]; countryGuessGameId?: string; historyEra?: HistoryEra }
   | { type: "selectAnswer"; coordinates: LngLat; answer: string }
   | { type: "toggleHistoryOption"; optionId: string }
   | {
@@ -116,6 +117,7 @@ export const initialGameData = (phase: GamePhase = "ready"): GameData => ({
   error: null,
   elapsedMs: 0,
   countryGuessGameId: null,
+  historyEra: null,
 });
 
 export const gameReducer = (state: GameData, action: GameAction): GameData => {
@@ -145,6 +147,7 @@ export const gameReducer = (state: GameData, action: GameAction): GameData => {
         activeMode: action.mode,
         questions: action.questions,
         countryGuessGameId: action.countryGuessGameId ?? null,
+        historyEra: action.historyEra ?? null,
       };
     case "selectAnswer":
       return {

@@ -119,6 +119,33 @@ export const countryGuessRounds = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.position] })],
 );
 
+export type GameResultDetail = {
+  prompt: string;
+  submittedAnswer: string;
+  correctAnswer: string;
+  isCorrect: boolean;
+  pointsEarned: number;
+  distanceKm?: number;
+};
+
+export const gameResults = pgTable("game_results", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  gameModeId: integer("game_mode_id").notNull(),
+  era: text("era"),
+  score: integer("score").notNull(),
+  maxScore: integer("max_score").notNull(),
+  correctAnswers: integer("correct_answers").notNull(),
+  totalQuestions: integer("total_questions").notNull(),
+  elapsedMs: integer("elapsed_ms"),
+  details: jsonb("details").$type<GameResultDetail[]>(),
+  playedAt: timestamp("played_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type GameResult = typeof gameResults.$inferSelect;
+export type NewGameResult = typeof gameResults.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Question = typeof questions.$inferSelect;

@@ -1,0 +1,88 @@
+import { desc, eq } from "drizzle-orm";
+import { Router } from "express";
+import { requireAuth } from "../auth.js";
+import { db } from "../db/index.js";
+import { gameResults, users } from "../db/schema.js";
+import { computeProfileStats, validateUsername } from "../gameResults.js";
+
+const HISTORY_LIMIT = 50;
+
+export const profileRouter = Router();
+
+profileRouter.get("/", requireAuth, async (_req, res) => {
+  const userId = res.locals.userId as string;
+
+  const [user] = await db
+    .select({
+      id: users.id,
+      email: users.email,
+      username: users.username,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .where(eq(users.id, userId));
+
+  if (!user) {
+    res.status(401).json({ error: "Prijava je potrebna" });
+    return;
+  }
+
+  const allGames = await db
+    .select({
+      id: gameResults.id,
+      gameModeId: gameResults.gameModeId,
+      era: gameResults.era,
+      score: gameResults.score,
+      maxScore: gameResults.maxScore,
+      correctAnswers: gameResults.correctAnswers,
+      totalQuestions: gameResults.totalQuestions,
+      elapsedMs: gameResults.elapsedMs,
+      details: gameResults.details,
+      playedAt: gameResults.playedAt,
+    })
+    .from(gameResults)
+    .where(eq(gameResults.userId, userId))
+    .orderBy(desc(gameResults.playedAt));
+
+  res.json({
+    user,
+    stats: computeProfileStats(allGames),
+    history: allGames.slice(0, HISTORY_LIMIT),
+  });
+});
+
+profileRouter.patch("/", requireAuth, async (req, res) => {
+  const userId = res.locals.userId as string;
+  const parsed = validateUsername((req.body as Record<string, unknown> | undefined)?.username);
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  try {
+    const [updated] = await db
+      .update(users)
+      .set({ username: parsed.username })
+      .where(eq(users.id, userId))
+      .returning({
+        id: users.id,
+        email: users.email,
+        username: users.username,
+        createdAt: users.createdAt,
+      });
+
+    if (!updated) {
+      res.status(401).json({ error: "Prijava je potrebna" });
+      return;
+    }
+
+    res.json({ user: updated });
+  } catch (error) {
+    const { code, constraint } = ((error as Error).cause ?? {}) as { code?: string; constraint?: string };
+    if (code === "23505" && constraint === "users_username_lower_idx") {
+      res.status(409).json({ error: "Uporabniško ime je že zasedeno" });
+      return;
+    }
+    throw error;
+  }
+});

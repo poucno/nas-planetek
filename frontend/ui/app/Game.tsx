@@ -30,6 +30,7 @@ import type {
 import { getBundledMapGeoData } from '@/api/apiGeoService';
 import { ApiError } from '@/api/api';
 import { checkHistoryAnswer, getHistoryQuestions } from '@/api/apiHistoryService';
+import { saveGameResult } from '@/api/apiProfileService';
 import type { HistoryAnswer, HistoryEra } from '@/api/types';
 import {
   checkCountryGuess,
@@ -49,6 +50,7 @@ import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
 import HistoryQuestionPanel from './HistoryQuestionPanel';
 import PointsAward from './PointsAward';
+import ProfileDialog from './ProfileDialog';
 import styles from './page.module.css';
 
 import { LngLat as MapLngLat, Marker, setWorkerUrl } from 'maplibre-gl';
@@ -66,8 +68,7 @@ const COUNTRY_GUESS_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.countryGuess.results,
 };
-// Lestvice so po točkah, igra Ugotovi državo pa za zdaj rezultatov še ne shranjuje
-const LEADERBOARD_TABS = GAME_MODES.filter((mode) => mode.kind === 'map').map(({ id, name }) => ({
+const LEADERBOARD_TABS = GAME_MODES.map(({ id, name }) => ({
   id: String(id),
   label: name,
 }));
@@ -96,8 +97,11 @@ function Game() {
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isChoosingHistoryEra, setIsChoosingHistoryEra] = useState(false);
   const [isHistorySubmitting, setIsHistorySubmitting] = useState(false);
+  const [leaderboardRefreshKey, setLeaderboardRefreshKey] = useState(0);
+  const savedResultRef = useRef(false);
   const [leaderboardData, setLeaderboardData] = useState<{
     modeId: number;
     entries: ComponentLeaderboardEntry[];
@@ -151,6 +155,7 @@ function Game() {
     modeRequestId.current += 1;
     answerRequestId.current += 1;
     checkingAnswer.current = false;
+    savedResultRef.current = false;
     setIsHistorySubmitting(false);
     clearMap();
     dispatch({ type: 'reset', phase });
@@ -213,7 +218,8 @@ function Game() {
         return;
       }
       setIsChoosingHistoryEra(false);
-      dispatch({ type: 'modeLoaded', mode, questions, countryGuessGameId: countryGuessGame?.id });
+      savedResultRef.current = false;
+      dispatch({ type: 'modeLoaded', mode, questions, countryGuessGameId: countryGuessGame?.id, historyEra: era });
     } catch (error) {
       if (requestId === modeRequestId.current) {
         dispatch({
@@ -567,7 +573,61 @@ function Game() {
         leaderboardRequestId.current += 1;
       }
     };
-  }, [leaderboardModeId]);
+  }, [leaderboardModeId, leaderboardRefreshKey]);
+
+  useEffect(() => {
+    if (
+      game.phase !== 'completed' ||
+      !auth.user ||
+      !game.activeMode ||
+      game.questions.length === 0 ||
+      savedResultRef.current
+    ) {
+      return;
+    }
+
+    savedResultRef.current = true;
+    const modeId = game.activeMode.id;
+    const isGuessMode = game.activeMode.kind === 'countryGuess';
+    const maxScore = game.questions.length * (isGuessMode ? pointsPerCountryHit : maxPointsPerQuestion);
+
+    void saveGameResult({
+      gameModeId: modeId,
+      era: game.historyEra ?? undefined,
+      score: game.points,
+      maxScore,
+      correctAnswers: game.correctAnswers,
+      totalQuestions: game.questions.length,
+      elapsedMs: isGuessMode ? game.elapsedMs : undefined,
+      details: game.questionResults.map((result) => ({
+        prompt: result.prompt,
+        submittedAnswer: result.submittedAnswer,
+        correctAnswer: result.correctAnswer,
+        isCorrect: result.isCorrect,
+        pointsEarned: result.pointsEarned,
+        ...(result.distanceKm !== undefined ? { distanceKm: result.distanceKm } : {}),
+      })),
+    })
+      .then(() => {
+        setLeaderboardModeId(modeId);
+        setLoadingLeaderboardModeId(modeId);
+        setLeaderboardError(null);
+        setLeaderboardRefreshKey((key) => key + 1);
+      })
+      .catch(() => {
+        // Če shranjevanje rezultata ne uspe, pustimo uporabniku pregled rezultatov
+      });
+  }, [
+    auth.user,
+    game.activeMode,
+    game.correctAnswers,
+    game.elapsedMs,
+    game.historyEra,
+    game.phase,
+    game.points,
+    game.questionResults,
+    game.questions.length,
+  ]);
 
   const selectLeaderboardMode = (tabId: string) => {
     const modeId = Number(tabId);
@@ -653,7 +713,15 @@ function Game() {
             hover
             onClick={() => setIsHelpOpen(true)}
           />
-          <AccountControls user={auth.user} onLogin={() => setIsAuthOpen(true)} onLogout={auth.logout} />
+          <AccountControls
+            user={auth.user}
+            onLogin={() => setIsAuthOpen(true)}
+            onOpenProfile={() => setIsProfileOpen(true)}
+            onLogout={() => {
+              setIsProfileOpen(false);
+              auth.logout();
+            }}
+          />
         </FloatingPanel>
       )}
       {gameState === 'started' && (
@@ -739,7 +807,7 @@ function Game() {
           )}
         </>
       )}
-      {(!game.activeMode || (isQuizComplete && !isCountryGuess && !isHistory)) && (
+      {(!game.activeMode || isQuizComplete) && (
         <Leaderboards
           entries={leaderboards}
           currentPlayerName={currentPlayer}
@@ -798,6 +866,16 @@ function Game() {
       </CardsModal>
       {isAuthOpen && (
         <AuthDialog onClose={() => setIsAuthOpen(false)} onLogin={auth.login} onRegister={auth.register} />
+      )}
+      {isProfileOpen && auth.user && (
+        <ProfileDialog
+          user={auth.user}
+          onClose={() => setIsProfileOpen(false)}
+          onUserUpdated={(updatedUser) => {
+            auth.setUser(updatedUser);
+            setLeaderboardRefreshKey((key) => key + 1);
+          }}
+        />
       )}
       <footer className={styles.projectFooter}>
         <strong>{gameText.footer.name}</strong>

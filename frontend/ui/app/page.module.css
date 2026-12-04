@@ -101,6 +101,28 @@ button.account:hover {
   white-space: nowrap;
 }
 
+.profileButton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.profileButton:hover .accountName {
+  color: var(--color-primary);
+}
+
+.profileButton:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
 .logout {
   margin-left: 0.25rem;
   padding: 0 0 0 0.7rem;
