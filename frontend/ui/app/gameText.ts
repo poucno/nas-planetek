@@ -21,6 +21,11 @@ export const gameText = {
       description: 'Na zemljevidu je označena država. Čim hitreje vpiši njeno ime.',
       icon: '⏱️',
     },
+    culturalLandmarks: {
+      name: 'Kulturne znamenitosti',
+      description: 'Poišči znamenite kulturne in zgodovinske spomenike Evrope.',
+      icon: '🏛️',
+    },
     startAction: 'Začni igrati',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',

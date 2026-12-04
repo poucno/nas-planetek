@@ -46,6 +46,7 @@ export const questionCategory = pgEnum("question_category", [
   "rivers",
   "basins",
   "guess_country",
+  "landmarks",
 ]);
 
 export const questions = pgTable("questions", {

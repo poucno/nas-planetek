@@ -11,11 +11,11 @@ import {
 } from "./gameResults.js";
 
 test("parseGameModeId accepts valid mode IDs and rejects invalid ones", () => {
-  for (const id of [1, 2, 3, 4]) {
+  for (const id of [1, 2, 3, 4, 5]) {
     assert.deepEqual(parseGameModeId(String(id)), { ok: true, gameModeId: id });
   }
 
-  for (const invalid of [undefined, null, "", "abc", "-1", "0", "5", "1.5"]) {
+  for (const invalid of [undefined, null, "", "abc", "-1", "0", "6", "1.5"]) {
     const result = parseGameModeId(invalid);
     assert.equal(result.ok, false);
   }

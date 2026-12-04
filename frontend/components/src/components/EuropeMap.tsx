@@ -112,6 +112,7 @@ export interface EuropeMapRefHandle {
   addPopup: (lngLat: LngLat, content: string) => Popup | null;
   clear: () => void;
   highlightCountries: (countries: string[] | null) => void;
+  focusCountries: (countries: string[] | null) => void;
   showAnswerLocation: (lngLat: LngLat) => void;
   addDottedLine: (start: LngLat, end: LngLat) => void;
 
@@ -137,6 +138,7 @@ export type EuropeMapDisplay = {
   city?: boolean;
   navigation?: boolean;
   hideModernPolitics?: boolean;
+  lockNavigation?: boolean;
 };
 
 type MapProps = {
@@ -264,8 +266,8 @@ const createMap = (
     zoom: INITIAL_VIEW.zoom,
     minZoom: 3,
     maxZoom: 10,
-    dragPan: true,
-    scrollZoom: true,
+    dragPan: !display?.lockNavigation,
+    scrollZoom: !display?.lockNavigation,
     boxZoom: false,
     doubleClickZoom: false,
     keyboard: false,
@@ -364,6 +366,8 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
   const answerColorRef = useRef('#daa208');
   const hideModernPolitics = display?.hideModernPolitics ?? false;
   const hideModernPoliticsRef = useRef(hideModernPolitics);
+  const lockNavigation = display?.lockNavigation ?? false;
+  const lockNavigationRef = useRef(lockNavigation);
 
   const getAnswerColor = (lngLat: LngLat) => {
     if (hideModernPoliticsRef.current) return '#334155';
@@ -411,6 +415,20 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
       }
     };
   }, []);
+
+  useEffect(() => {
+    lockNavigationRef.current = lockNavigation;
+    const map = mapInstance.current;
+    if (!map) return;
+
+    if (lockNavigation) {
+      map.dragPan.disable();
+      map.scrollZoom.disable();
+    } else {
+      map.dragPan.enable();
+      map.scrollZoom.enable();
+    }
+  }, [lockNavigation]);
 
   useEffect(() => {
     hideModernPoliticsRef.current = hideModernPolitics;
@@ -497,7 +515,7 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
 
         map.easeTo({
           center: lngLat,
-          zoom: Math.min(map.getZoom() + 0.45, 6),
+          zoom: lockNavigationRef.current ? map.getZoom() : Math.min(map.getZoom() + 0.45, 6),
           duration: 650,
         });
       },
@@ -645,6 +663,29 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
             center: bounds.getCenter(),
             zoom: Math.min(map.getZoom() + 0.65, 6),
             duration: 600,
+          });
+        }
+      },
+      focusCountries: (countries) => {
+        const map = mapInstance.current;
+        if (!map || !countries || countries.length === 0) return;
+
+        const bounds = new LngLatBounds();
+        for (const feature of geojsonRef.current.features) {
+          if (countries.includes(feature.properties?.country)) {
+            const featureBounds = countryBounds(feature);
+            if (featureBounds) bounds.extend(featureBounds);
+          }
+        }
+
+        if (!bounds.isEmpty()) {
+          const isMobile = typeof window !== 'undefined' && window.innerWidth <= 600;
+          map.fitBounds(bounds, {
+            padding: isMobile
+              ? { top: 60, bottom: 220, left: 40, right: 40 }
+              : { top: 70, bottom: 70, left: 320, right: 70 },
+            maxZoom: 9.5,
+            duration: 650,
           });
         }
       },
