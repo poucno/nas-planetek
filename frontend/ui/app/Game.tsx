@@ -43,14 +43,23 @@ import {
 import { getMapGeoData } from '@/service/geoService';
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
-import { GAME_MODES, HISTORY_MODE, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import { GAME_MODES, HISTORY_MODE, type GameData, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
 import { useAuth } from './useAuth';
 import AccountControls from './AccountControls';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
 import HistoryQuestionPanel from './HistoryQuestionPanel';
+import LocalCoopDialog from './LocalCoopDialog';
 import PointsAward from './PointsAward';
 import ProfileDialog from './ProfileDialog';
+import {
+  DEFAULT_LOCAL_ROUNDS,
+  defaultLocalPlayers,
+  getLocalPlayerScores,
+  toLocalLeaderboardEntries,
+  upsertLocalScore,
+  type LocalLeaderboardsByMode,
+} from './localCoop';
 import styles from './page.module.css';
 
 import { LngLat as MapLngLat, Marker, setWorkerUrl } from 'maplibre-gl';
@@ -58,6 +67,11 @@ setWorkerUrl('maplibre-gl-worker.mjs');
 
 const LEADERBOARD_CONTENT: LeaderboardContent = {
   ...gameText.leaderboard,
+};
+
+const LOCAL_LEADERBOARD_CONTENT: LeaderboardContent = {
+  ...LEADERBOARD_CONTENT,
+  ...gameText.localCoop.leaderboard,
 };
 
 const RESULT_SUMMARY_CONTENT: ResultSummaryContent = {
@@ -135,7 +149,16 @@ const historyErrorMessage = (error: unknown) => error instanceof ApiError ? erro
 function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
-  const currentPlayer = auth.user?.username ?? gameText.playerName;
+  const [isLocalCoop, setIsLocalCoop] = useState(false);
+  const [isLocalCoopOpen, setIsLocalCoopOpen] = useState(false);
+  const [localPlayers, setLocalPlayers] = useState<string[]>(defaultLocalPlayers);
+  const [localRoundsTotal, setLocalRoundsTotal] = useState(DEFAULT_LOCAL_ROUNDS);
+  const [localLeaderboards, setLocalLeaderboards] = useState<LocalLeaderboardsByMode>({});
+  const activeLocalPlayerIndex = game.questionIndex % localPlayers.length;
+  const currentPlayer = isLocalCoop
+    ? (localPlayers[activeLocalPlayerIndex] ?? gameText.playerName)
+    : (auth.user?.username ?? gameText.playerName);
+  const localPlayerScores = getLocalPlayerScores(localPlayers, game.questionResults, game.questionIndex);
   const mapRef = useRef<EuropeMapRefHandle>(null);
   const gameStateRef = useRef(game.phase);
   const selectedMarker = useRef<Marker | null>(null);
@@ -188,7 +211,7 @@ function Game() {
       ? currentQuestion.mapCountries
       : null;
   const lastResult = game.questionResults[game.questionResults.length - 1];
-  const notices = [mapError, activeLeaderboardError, game.error].filter(
+  const notices = [mapError, isLocalCoop ? null : activeLeaderboardError, game.error].filter(
     (notice): notice is string => notice !== null,
   );
 
@@ -259,9 +282,17 @@ function Game() {
     dispatch({ type: 'loading', modeId: mode.id });
     try {
       const countryGuessGame = mode.kind === 'countryGuess' ? await createCountryGuessGame() : null;
-      const questions = era
+      let questions: GameData['questions'] = era
         ? await getHistoryQuestions(era)
         : mode.kind === 'map' ? await getQuestionsForType(mode.type) : countryGuessGame?.questions ?? [];
+      if (isLocalCoop) {
+        if (mode.kind === 'map' && localRoundsTotal > questions.length) {
+          const extra = await getQuestionsForType(mode.type);
+          const seen = new Set(questions.map((q) => q.id));
+          questions = [...questions, ...extra.filter((q) => !seen.has(q.id))];
+        }
+        questions = questions.slice(0, localRoundsTotal);
+      }
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
         dispatch({ type: 'error', message: era ? gameText.history.noQuestions : gameText.errors.noQuestions });
@@ -519,7 +550,7 @@ function Game() {
           quality: result.isCorrect ? 'good' : 'bad',
         },
       });
-      if (result.finished) {
+      if (result.finished || (isLocalCoop && game.questionIndex >= game.questions.length - 1)) {
         await showCountryGuessResult(gameId, requestId);
       } else {
         dispatch({ type: 'nextQuestion' });
@@ -610,6 +641,7 @@ function Game() {
   }, []);
 
   useEffect(() => {
+    if (isLocalCoop) return;
     const requestId = ++leaderboardRequestId.current;
 
     void getLeaderboard(leaderboardModeId)
@@ -636,12 +668,11 @@ function Game() {
         leaderboardRequestId.current += 1;
       }
     };
-  }, [leaderboardModeId, leaderboardRefreshKey]);
+  }, [isLocalCoop, leaderboardModeId, leaderboardRefreshKey]);
 
   useEffect(() => {
     if (
       game.phase !== 'completed' ||
-      !auth.user ||
       !game.activeMode ||
       game.questions.length === 0 ||
       savedResultRef.current
@@ -649,9 +680,30 @@ function Game() {
       return;
     }
 
-    savedResultRef.current = true;
     const modeId = game.activeMode.id;
     const isGuessMode = game.activeMode.kind === 'countryGuess';
+
+    if (isLocalCoop) {
+      savedResultRef.current = true;
+      setLocalLeaderboards((prev) => {
+        let next = prev;
+        localPlayers.forEach((playerName, playerIndex) => {
+          const playerScore = game.questionResults.reduce(
+            (sum, result, resultIndex) =>
+              resultIndex % localPlayers.length === playerIndex ? sum + result.pointsEarned : sum,
+            0,
+          );
+          next = upsertLocalScore(next, modeId, playerName, playerScore);
+        });
+        return next;
+      });
+      setLeaderboardModeId(modeId);
+      return;
+    }
+
+    if (!auth.user) return;
+
+    savedResultRef.current = true;
     const maxScore = game.questions.length * (isGuessMode ? pointsPerCountryHit : maxPointsPerQuestion);
 
     void saveGameResult({
@@ -690,6 +742,8 @@ function Game() {
     game.points,
     game.questionResults,
     game.questions.length,
+    isLocalCoop,
+    localPlayers,
   ]);
 
   const selectLeaderboardMode = (tabId: string) => {
@@ -785,11 +839,25 @@ function Game() {
               auth.logout();
             }}
           />
+          <button
+            type="button"
+            className={`${styles.account} ${isLocalCoop ? styles.localCoopActive : ''}`}
+            onClick={() => setIsLocalCoopOpen(true)}
+          >
+            {isLocalCoop
+              ? gameText.localCoop.activeButtonLabel(localPlayers.length)
+              : gameText.localCoop.buttonLabel}
+          </button>
         </FloatingPanel>
       )}
       {gameState === 'started' && (
         <FloatingPanel position="top-left" priority="high" className={styles.gameControls}>
           <span className={styles.activeMode}>{game.activeMode?.name}</span>
+          {isLocalCoop && (
+            <span className={styles.activeMode}>
+              {gameText.localCoop.turnBadge(game.questionIndex + 1, game.questions.length, currentPlayer)}
+            </span>
+          )}
           {isCountryGuess && (
             <span className={styles.stopwatch} role="timer" aria-label={gameText.countryGuess.timeLabel}>
               {formatTime(game.elapsedMs)}
@@ -802,11 +870,33 @@ function Game() {
       {game.activeMode && (
         <>
           {!isQuizComplete && (
-            <PlayerScore
-              name={currentPlayer}
-              points={game.points}
-              pointsLabel={isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
-            />
+            isLocalCoop ? (
+              <FloatingPanel position="top-right">
+                <aside className={styles.localScoreboard} aria-label={gameText.localCoop.leaderboard.title}>
+                  <span className={styles.localScoreLabel}>
+                    {isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
+                  </span>
+                  <ul className={styles.localScoreList}>
+                    {localPlayerScores.map(({ name, points, isActive }) => (
+                      <li
+                        key={name}
+                        className={styles.localScoreRow}
+                        aria-current={isActive ? 'true' : undefined}
+                      >
+                        <span className={styles.localScoreName}>{name}</span>
+                        <span className={styles.localScoreValue}>{points.toLocaleString('sl-SI')}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </aside>
+              </FloatingPanel>
+            ) : (
+              <PlayerScore
+                name={currentPlayer}
+                points={game.points}
+                pointsLabel={isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
+              />
+            )
           )}
           {isAnswerSubmitted && !isCountryGuess && (
             <PointsAward points={game.questionResults[game.questionIndex].pointsEarned} />
@@ -872,13 +962,13 @@ function Game() {
       )}
       {(!game.activeMode || isQuizComplete) && (
         <Leaderboards
-          entries={leaderboards}
+          entries={isLocalCoop ? toLocalLeaderboardEntries(localLeaderboards[leaderboardModeId]) : leaderboards}
           currentPlayerName={currentPlayer}
-          content={LEADERBOARD_CONTENT}
+          content={isLocalCoop ? LOCAL_LEADERBOARD_CONTENT : LEADERBOARD_CONTENT}
           tabs={LEADERBOARD_TABS}
           activeTabId={String(leaderboardModeId)}
           onTabChange={selectLeaderboardMode}
-          isLoading={isLoadingLeaderboards}
+          isLoading={isLocalCoop ? false : isLoadingLeaderboards}
           loadingLabel={<AppLoadingSpinner label={gameText.leaderboard.loadingState} />}
         />
       )}
@@ -938,6 +1028,21 @@ function Game() {
             auth.setUser(updatedUser);
             setLeaderboardRefreshKey((key) => key + 1);
           }}
+        />
+      )}
+      {isLocalCoopOpen && (
+        <LocalCoopDialog
+          isCoopEnabled={isLocalCoop}
+          players={localPlayers}
+          rounds={localRoundsTotal}
+          hasLocalScores={Object.keys(localLeaderboards).length > 0}
+          onApply={(enabled, players, rounds) => {
+            setIsLocalCoop(enabled);
+            setLocalPlayers(players);
+            setLocalRoundsTotal(rounds);
+          }}
+          onResetLocalLeaderboard={() => setLocalLeaderboards({})}
+          onClose={() => setIsLocalCoopOpen(false)}
         />
       )}
       <footer className={styles.projectFooter}>
