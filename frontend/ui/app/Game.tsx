@@ -31,7 +31,7 @@ import { getBundledMapGeoData } from '@/api/apiGeoService';
 import { ApiError } from '@/api/api';
 import { checkHistoryAnswer, getHistoryQuestions } from '@/api/apiHistoryService';
 import { saveGameResult } from '@/api/apiProfileService';
-import type { HistoryAnswer, HistoryEra } from '@/api/types';
+import { QuestionType, type HistoryAnswer, type HistoryEra } from '@/api/types';
 import {
   checkCountryGuess,
   createCountryGuessGame,
@@ -78,6 +78,56 @@ const pointsPerCountryHit = 1;
 const STOPWATCH_INTERVAL_MS = 100;
 const DEFAULT_DISPLAY: EuropeMapDisplay = { country: true };
 const HISTORY_ERAS: HistoryEra[] = ['ww1', 'ww2'];
+
+const COUNTRY_TO_GEOJSON: Record<string, string[]> = {
+  Albanija: ['Albania'],
+  Andora: ['Andorra'],
+  Avstrija: ['Austria'],
+  Belgija: ['Belgium'],
+  Belorusija: ['Belarus'],
+  Bolgarija: ['Bulgaria'],
+  'Bosna in Hercegovina': ['Bosnia and Herzegovina'],
+  Ciper: ['Cyprus', 'Northern Cyprus', 'Cyprus No Mans Area'],
+  'Črna gora': ['Montenegro'],
+  Češka: ['Czechia'],
+  Danska: ['Denmark'],
+  Estonija: ['Estonia'],
+  Finska: ['Finland'],
+  Francija: ['France'],
+  Grčija: ['Greece'],
+  Hrvaška: ['Croatia'],
+  Irska: ['Ireland'],
+  Islandija: ['Iceland'],
+  Italija: ['Italy'],
+  Kosovo: ['Kosovo'],
+  Latvija: ['Latvia'],
+  Lihtenštajn: ['Liechtenstein'],
+  Litva: ['Lithuania'],
+  Luksemburg: ['Luxembourg'],
+  Madžarska: ['Hungary'],
+  Malta: ['Malta'],
+  Moldavija: ['Moldova'],
+  Monako: ['Monaco'],
+  Nemčija: ['Germany'],
+  Nizozemska: ['Netherlands'],
+  Norveška: ['Norway'],
+  Poljska: ['Poland'],
+  Portugalska: ['Portugal'],
+  Romunija: ['Romania'],
+  Rusija: ['Russia'],
+  'San Marino': ['San Marino'],
+  'Severna Makedonija': ['North Macedonia'],
+  Slovaška: ['Slovakia'],
+  Slovenija: ['Slovenia'],
+  Srbija: ['Republic of Serbia'],
+  Španija: ['Spain'],
+  Švedska: ['Sweden'],
+  Švica: ['Switzerland'],
+  Turčija: ['Turkey'],
+  Ukrajina: ['Ukraine'],
+  Vatikan: ['Vatican'],
+  'Združeno kraljestvo': ['United Kingdom'],
+};
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 const historyErrorMessage = (error: unknown) => error instanceof ApiError ? error.message : gameText.history.retry;
@@ -525,6 +575,19 @@ function Game() {
   useEffect(() => {
     mapRef.current?.highlightCountries(highlightedCountries);
   }, [highlightedCountries]);
+
+  const isLandmarks =
+    game.activeMode?.kind === 'map' && game.activeMode.type === QuestionType.LANDMARKS;
+  const landmarkCountries =
+    isLandmarks && game.phase === 'started' && currentQuestion
+      ? (COUNTRY_TO_GEOJSON[currentQuestion.hint] ?? null)
+      : null;
+
+  useEffect(() => {
+    if (landmarkCountries) {
+      mapRef.current?.focusCountries(landmarkCountries);
+    }
+  }, [landmarkCountries]);
 
   useEffect(() => {
     const controller = new AbortController();

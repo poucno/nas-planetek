@@ -35,6 +35,13 @@ export const GAME_MODES = [
     display: {},
   },
   HISTORY_MODE,
+  {
+    id: 5,
+    kind: "map",
+    ...gameText.modes.culturalLandmarks,
+    type: QuestionType.LANDMARKS,
+    display: { country: true, city: true, lockNavigation: true },
+  },
 ] satisfies ({
   id: number;
   name: string;

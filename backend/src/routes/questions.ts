@@ -10,6 +10,7 @@ const QUESTIONS_PER_GAME = 10;
 const gameModeCategories = {
   cities: "capitals",
   countries: "countries",
+  landmarks: "landmarks",
 } as const;
 
 const isGameMode = (value: unknown): value is keyof typeof gameModeCategories =>
