@@ -1,0 +1,299 @@
+.dialog.dialog {
+  position: relative;
+  width: min(100%, 30rem);
+  max-height: min(88vh, 46rem);
+  padding: 2rem 2rem 1.75rem;
+  color: var(--color-text);
+  text-align: left;
+  overflow-y: auto;
+}
+
+.close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: background-color 140ms, color 140ms;
+}
+
+.close:hover {
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.close svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  color: #526bc0;
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.description {
+  margin: 0.45rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.modeSwitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.modeOption {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 140ms, background-color 140ms, color 140ms;
+}
+
+.modeOption:hover {
+  border-color: #b9c4dc;
+  color: var(--color-text);
+}
+
+.modeOptionActive {
+  border-color: var(--color-primary);
+  background: #edf2ff;
+  color: var(--color-primary);
+}
+
+.playersSection {
+  margin-top: 1.25rem;
+}
+
+.playersHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.playersLabel {
+  color: var(--color-text-strong);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.addPlayerButton {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #d5dcec;
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 750;
+}
+
+.addPlayerButton:hover:not(:disabled) {
+  background: #edf2ff;
+}
+
+.addPlayerButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.playersList {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.playerRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.playerIndex {
+  flex: none;
+  width: 1.5rem;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 750;
+  text-align: center;
+}
+
+.playerInput {
+  flex: 1;
+  height: 2.5rem;
+  padding: 0 0.8rem;
+  border: 1px solid #d5dcec;
+  border-radius: 0.65rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.playerInput:focus {
+  border-color: var(--color-primary);
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.removeButton {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.removeButton:hover {
+  border-color: #f1b6b1;
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.roundsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-card);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.stepButton {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid #d5dcec;
+  border-radius: 0.55rem;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stepButton:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.stepButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.roundsValue {
+  min-width: 1.75rem;
+  color: var(--color-text-strong);
+  font-size: 0.95rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.resetButton {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.resetButton:hover:not(:disabled) {
+  border-color: #f1b6b1;
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.resetButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.saveButton {
+  margin-left: auto;
+  height: 2.65rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+
+.saveButton:hover {
+  background: var(--color-primary-hover);
+}
+
+@media (max-width: 600px) {
+  .dialog.dialog {
+    padding: 1.5rem 1.2rem 1.25rem;
+  }
+
+  .modeSwitch {
+    grid-template-columns: 1fr;
+  }
+}

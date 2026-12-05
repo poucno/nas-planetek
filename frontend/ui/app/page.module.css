@@ -94,6 +94,66 @@ button.account:hover {
   transform: translateY(-2px);
 }
 
+.localCoopActive {
+  border-color: var(--color-primary);
+  background: #edf2ff;
+  color: var(--color-primary);
+}
+
+.localScoreboard {
+  width: min(220px, calc(100vw - 1.5rem));
+  padding: 1rem;
+  border: var(--border-glass);
+  border-bottom: 3px solid #2878c7;
+  border-radius: 1.1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+  color: var(--color-text-strong);
+}
+
+.localScoreLabel {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.localScoreList {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.localScoreRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.localScoreRow[aria-current='true'] {
+  background: #edf2ff;
+  font-weight: 800;
+}
+
+.localScoreName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.localScoreValue {
+  flex-shrink: 0;
+  color: #2878c7;
+  font-variant-numeric: tabular-nums;
+}
+
 .accountName {
   max-width: 10rem;
   overflow: hidden;
