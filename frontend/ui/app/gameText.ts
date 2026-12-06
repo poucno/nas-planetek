@@ -162,7 +162,6 @@ export const gameText = {
     stopConfirmDescription: 'Napredek v trenutni igri bo izgubljen.',
     stopConfirmDescriptionCountryGuess: 'Igra se bo zaključila in prikazani bodo rezultati.',
     resume: 'Nadaljuj igro',
-    newGame: 'Začni novo igro',
   },
   auth: {
     eyebrow: 'MERIDIANI',

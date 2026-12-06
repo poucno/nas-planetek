@@ -1034,7 +1034,6 @@ function Game() {
           game.activeMode && (
             <div className={styles.pauseActions}>
               <GameButton type="resume" label={gameText.controls.resume} onClick={() => void resume()} />
-              <GameButton type="new-game" label={gameText.controls.newGame} onClick={newGame} />
             </div>
           )
         }
