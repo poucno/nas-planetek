@@ -777,6 +777,8 @@ function Game() {
               <GameButton
                 type="start"
                 disabled={!isMapLoaded}
+                ariaLabel={gameText.modes.startAction}
+                title={gameText.modes.startAction}
                 onClick={() => {
                   setIsHelpOpen(false);
                   start();
@@ -827,21 +829,23 @@ function Game() {
       )}
       {gameState === 'ready' && !isHelpOpen && (
         <FloatingPanel position="top-left" priority="high" className={styles.readyControls}>
-          <GameButton
-            type="help"
-            label={gameText.instructions.eyebrow}
-            hover
-            onClick={() => setIsHelpOpen(true)}
-          />
-          <AccountControls
-            user={auth.user}
-            onLogin={() => setIsAuthOpen(true)}
-            onOpenProfile={() => setIsProfileOpen(true)}
-            onLogout={() => {
-              setIsProfileOpen(false);
-              auth.logout();
-            }}
-          />
+          <div className={styles.accountStack}>
+            <AccountControls
+              user={auth.user}
+              onLogin={() => setIsAuthOpen(true)}
+              onOpenProfile={() => setIsProfileOpen(true)}
+              onLogout={() => {
+                setIsProfileOpen(false);
+                auth.logout();
+              }}
+            />
+            <GameButton
+              type="help"
+              ariaLabel={gameText.instructions.eyebrow}
+              title={gameText.instructions.eyebrow}
+              onClick={() => setIsHelpOpen(true)}
+            />
+          </div>
           <button
             type="button"
             className={`${styles.account} ${isLocalCoop ? styles.localCoopActive : ''}`}
@@ -866,8 +870,20 @@ function Game() {
               {formatTime(game.elapsedMs)}
             </span>
           )}
-          <GameButton type="pause" label={gameText.controls.pause} hover onClick={() => void pause()} />
-          <GameButton type="stop" label={gameText.controls.stop} hover onClick={stop} />
+          <span className={styles.playControls}>
+            <GameButton
+              type="pause"
+              ariaLabel={gameText.controls.pause}
+              title={gameText.controls.pause}
+              onClick={() => void pause()}
+            />
+            <GameButton
+              type="stop"
+              ariaLabel={gameText.controls.stop}
+              title={gameText.controls.stop}
+              onClick={stop}
+            />
+          </span>
         </FloatingPanel>
       )}
       {game.activeMode && (

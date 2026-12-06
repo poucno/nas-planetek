@@ -74,8 +74,34 @@
 
 .readyControls {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.6rem;
+}
+
+.accountStack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.playControls {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem;
+  border: var(--border-glass);
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+}
+
+.playControls button {
+  box-shadow: none;
+}
+
+.playControls button:hover {
+  transform: none;
 }
 
 .account {
