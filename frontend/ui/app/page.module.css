@@ -85,6 +85,37 @@
   gap: 0.5rem;
 }
 
+.helpControl {
+  position: relative;
+  display: inline-flex;
+}
+
+.helpLabel {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: calc(100% + 0.5rem);
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.55rem;
+  background: var(--color-text-strong);
+  box-shadow: var(--shadow-floating);
+  color: var(--color-surface);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-0.25rem, -50%);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.helpControl:hover .helpLabel,
+.helpControl:focus-within .helpLabel {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
 .playControls {
   display: flex;
   align-items: center;
@@ -418,6 +449,7 @@ button.account:focus-visible,
 
 @media (prefers-reduced-motion: reduce) {
   .mapBlurOverlay,
+  .helpLabel,
   button.account {
     transition: none;
   }

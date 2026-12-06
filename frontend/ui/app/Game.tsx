@@ -169,6 +169,7 @@ function Game() {
   const [mapDataVersion, setMapDataVersion] = useState(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [isStopConfirmOpen, setIsStopConfirmOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isChoosingHistoryEra, setIsChoosingHistoryEra] = useState(false);
@@ -839,12 +840,16 @@ function Game() {
                 auth.logout();
               }}
             />
-            <GameButton
-              type="help"
-              ariaLabel={gameText.instructions.eyebrow}
-              title={gameText.instructions.eyebrow}
-              onClick={() => setIsHelpOpen(true)}
-            />
+            <span className={styles.helpControl}>
+              <GameButton
+                type="help"
+                ariaLabel={gameText.instructions.eyebrow}
+                onClick={() => setIsHelpOpen(true)}
+              />
+              <span className={styles.helpLabel} aria-hidden="true">
+                {gameText.instructions.eyebrow}
+              </span>
+            </span>
           </div>
           <button
             type="button"
@@ -881,7 +886,7 @@ function Game() {
               type="stop"
               ariaLabel={gameText.controls.stop}
               title={gameText.controls.stop}
-              onClick={stop}
+              onClick={() => setIsStopConfirmOpen(true)}
             />
           </span>
         </FloatingPanel>
@@ -1038,6 +1043,33 @@ function Game() {
             </Card>
           ))}
       </CardsModal>
+      <CardsModal
+        isOpen={isStopConfirmOpen}
+        eyebrow={gameText.controls.stopConfirmEyebrow}
+        title={gameText.controls.stopConfirmTitle}
+        description={
+          isCountryGuess
+            ? gameText.controls.stopConfirmDescriptionCountryGuess
+            : gameText.controls.stopConfirmDescription
+        }
+        footer={
+          <div className={styles.pauseActions}>
+            <GameButton
+              type="resume"
+              label={gameText.controls.resume}
+              onClick={() => setIsStopConfirmOpen(false)}
+            />
+            <GameButton
+              type="stop"
+              label={gameText.controls.stop}
+              onClick={() => {
+                setIsStopConfirmOpen(false);
+                stop();
+              }}
+            />
+          </div>
+        }
+      />
       {isAuthOpen && (
         <AuthDialog onClose={() => setIsAuthOpen(false)} onLogin={auth.login} onRegister={auth.register} />
       )}
