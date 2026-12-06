@@ -343,7 +343,18 @@ button.account:focus-visible,
     overflow-y: auto;
   }
 
-  .inGame .projectFooter {
+  .leaderboardPanel.leaderboardPanel {
+    /* Nad atribucijo zemljevida na dnu zaslona. */
+    bottom: 2.25rem;
+  }
+
+  .startButton {
+    /* Nad lestvico, ki na mobilnem zasede spodnjo polovico zaslona. */
+    align-self: start;
+    margin-top: 20vh;
+  }
+
+  .projectFooter {
     display: none;
   }
 

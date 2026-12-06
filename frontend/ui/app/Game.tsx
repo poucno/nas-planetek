@@ -755,7 +755,7 @@ function Game() {
   };
 
   return (
-    <main className={`${styles.shell} ${gameState === 'started' ? styles.inGame : ''}`}>
+    <main className={styles.shell}>
       <div className={styles.map}>
         <EuropeMap
           key={mapDataVersion}
@@ -974,7 +974,7 @@ function Game() {
           onTabChange={selectLeaderboardMode}
           isLoading={isLocalCoop ? false : isLoadingLeaderboards}
           loadingLabel={<AppLoadingSpinner label={gameText.leaderboard.loadingState} />}
-          className={isQuizComplete ? styles.leaderboardOnResults : undefined}
+          className={`${styles.leaderboardPanel} ${isQuizComplete ? styles.leaderboardOnResults : ''}`}
         />
       )}
       <CardsModal
