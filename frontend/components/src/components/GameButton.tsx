@@ -8,10 +8,18 @@ export type GameButtonProps = {
   onClick: () => void;
   disabled?: boolean;
   label?: ReactNode;
-  hover?: boolean;
+  ariaLabel?: string;
+  title?: string;
 };
 
-const GameButton = ({ type, onClick, disabled = false, label, hover = false }: GameButtonProps) => {
+const GameButton = ({
+  type,
+  onClick,
+  disabled = false,
+  label,
+  ariaLabel,
+  title,
+}: GameButtonProps) => {
   const hasLabel = label !== undefined;
 
   const icon = (
@@ -23,7 +31,7 @@ const GameButton = ({ type, onClick, disabled = false, label, hover = false }: G
       )}
       {type === 'pause' && (
         <svg viewBox="0 0 24 24">
-          <path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor" />
+          <path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor" />
         </svg>
       )}
       {type === 'stop' && (
@@ -66,15 +74,12 @@ const GameButton = ({ type, onClick, disabled = false, label, hover = false }: G
   const variantClass = type === 'new-game' ? styles.newGame : styles[type];
   return (
     <button
-      className={[
-        styles.button,
-        variantClass,
-        hasLabel && (hover ? styles.hoverLabel : styles.withLabel),
-      ]
+      className={[styles.button, variantClass, hasLabel && styles.withLabel]
         .filter(Boolean)
         .join(' ')}
       type="button"
-      aria-label={hover && typeof label === 'string' ? label : undefined}
+      aria-label={ariaLabel}
+      title={title}
       disabled={disabled}
       onClick={onClick}
     >

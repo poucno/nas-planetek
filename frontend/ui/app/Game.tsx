@@ -169,6 +169,7 @@ function Game() {
   const [mapDataVersion, setMapDataVersion] = useState(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [isStopConfirmOpen, setIsStopConfirmOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isChoosingHistoryEra, setIsChoosingHistoryEra] = useState(false);
@@ -202,6 +203,7 @@ function Game() {
   const isQuizComplete = game.phase === 'completed';
   const isPaused = game.phase === 'paused';
   const isModalOpen = game.phase === 'selecting' || isPaused;
+  const isReadyToStart = game.phase === 'ready' && !isHelpOpen && isMapLoaded;
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
   const isHistory = game.activeMode?.kind === 'history';
   const historyQuestion = isHistory && currentQuestion && 'kind' in currentQuestion ? currentQuestion : null;
@@ -768,12 +770,32 @@ function Game() {
         />
       </div>
       {gameState !== 'started' && (
-        <Overlay blur className={styles.mapBlurOverlay}>
+        <Overlay
+          blur
+          className={[
+            styles.mapBlurOverlay,
+            isQuizComplete && styles.resultOverlay,
+            isReadyToStart && styles.startOverlay,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          onClick={
+            isReadyToStart
+              ? (event) => {
+                  if (event.target === event.currentTarget) {
+                    start();
+                  }
+                }
+              : undefined
+          }
+        >
           {gameState === 'ready' && !isHelpOpen && (
             <div className={styles.startButton}>
               <GameButton
                 type="start"
                 disabled={!isMapLoaded}
+                ariaLabel={gameText.modes.startAction}
+                title={gameText.modes.startAction}
                 onClick={() => {
                   setIsHelpOpen(false);
                   start();
@@ -824,21 +846,27 @@ function Game() {
       )}
       {gameState === 'ready' && !isHelpOpen && (
         <FloatingPanel position="top-left" priority="high" className={styles.readyControls}>
-          <GameButton
-            type="help"
-            label={gameText.instructions.eyebrow}
-            hover
-            onClick={() => setIsHelpOpen(true)}
-          />
-          <AccountControls
-            user={auth.user}
-            onLogin={() => setIsAuthOpen(true)}
-            onOpenProfile={() => setIsProfileOpen(true)}
-            onLogout={() => {
-              setIsProfileOpen(false);
-              auth.logout();
-            }}
-          />
+          <div className={styles.accountStack}>
+            <AccountControls
+              user={auth.user}
+              onLogin={() => setIsAuthOpen(true)}
+              onOpenProfile={() => setIsProfileOpen(true)}
+              onLogout={() => {
+                setIsProfileOpen(false);
+                auth.logout();
+              }}
+            />
+            <span className={styles.helpControl}>
+              <GameButton
+                type="help"
+                ariaLabel={gameText.instructions.eyebrow}
+                onClick={() => setIsHelpOpen(true)}
+              />
+              <span className={styles.helpLabel} aria-hidden="true">
+                {gameText.instructions.eyebrow}
+              </span>
+            </span>
+          </div>
           <button
             type="button"
             className={`${styles.account} ${isLocalCoop ? styles.localCoopActive : ''}`}
@@ -863,15 +891,27 @@ function Game() {
               {formatTime(game.elapsedMs)}
             </span>
           )}
-          <GameButton type="pause" label={gameText.controls.pause} hover onClick={() => void pause()} />
-          <GameButton type="stop" label={gameText.controls.stop} hover onClick={stop} />
+          <span className={styles.playControls}>
+            <GameButton
+              type="pause"
+              ariaLabel={gameText.controls.pause}
+              title={gameText.controls.pause}
+              onClick={() => void pause()}
+            />
+            <GameButton
+              type="stop"
+              ariaLabel={gameText.controls.stop}
+              title={gameText.controls.stop}
+              onClick={() => setIsStopConfirmOpen(true)}
+            />
+          </span>
         </FloatingPanel>
       )}
       {game.activeMode && (
         <>
           {!isQuizComplete && (
             isLocalCoop ? (
-              <FloatingPanel position="top-right">
+              <FloatingPanel position="top-right" className={styles.scorePanel}>
                 <aside className={styles.localScoreboard} aria-label={gameText.localCoop.leaderboard.title}>
                   <span className={styles.localScoreLabel}>
                     {isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
@@ -895,6 +935,7 @@ function Game() {
                 name={currentPlayer}
                 points={game.points}
                 pointsLabel={isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
+                className={styles.scorePanel}
               />
             )
           )}
@@ -902,7 +943,7 @@ function Game() {
             <PointsAward points={game.questionResults[game.questionIndex].pointsEarned} />
           )}
           {isCountryGuessRunning && currentQuestion && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
               <CountryGuessPanel
                 key={currentQuestion.id}
                 prompt={currentQuestion.prompt}
@@ -926,7 +967,7 @@ function Game() {
             </FloatingPanel>
           )}
           {gameState === 'started' && historyQuestion && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
               <HistoryQuestionPanel
                 key={historyQuestion.id}
                 question={historyQuestion}
@@ -947,7 +988,7 @@ function Game() {
             </FloatingPanel>
           )}
           {gameState === 'started' && !isCountryGuess && !isHistory && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
               <QuestionPanel
                 question={currentQuestion}
                 selectedAnswer={game.selectedAnswer ?? undefined}
@@ -970,10 +1011,14 @@ function Game() {
           onTabChange={selectLeaderboardMode}
           isLoading={isLocalCoop ? false : isLoadingLeaderboards}
           loadingLabel={<AppLoadingSpinner label={gameText.leaderboard.loadingState} />}
+          className={`${styles.leaderboardPanel} ${isQuizComplete ? styles.leaderboardOnResults : ''}`}
         />
       )}
       <CardsModal
         isOpen={isModalOpen}
+        onBackdropClick={
+          isPaused ? () => void resume() : gameState === 'selecting' ? back : undefined
+        }
         backButton={
           gameState === 'selecting'
             ? {
@@ -989,7 +1034,6 @@ function Game() {
           game.activeMode && (
             <div className={styles.pauseActions}>
               <GameButton type="resume" label={gameText.controls.resume} onClick={() => void resume()} />
-              <GameButton type="new-game" label={gameText.controls.newGame} onClick={newGame} />
             </div>
           )
         }
@@ -1017,6 +1061,34 @@ function Game() {
             </Card>
           ))}
       </CardsModal>
+      <CardsModal
+        isOpen={isStopConfirmOpen}
+        onBackdropClick={() => setIsStopConfirmOpen(false)}
+        eyebrow={gameText.controls.stopConfirmEyebrow}
+        title={gameText.controls.stopConfirmTitle}
+        description={
+          isCountryGuess
+            ? gameText.controls.stopConfirmDescriptionCountryGuess
+            : gameText.controls.stopConfirmDescription
+        }
+        footer={
+          <div className={styles.pauseActions}>
+            <GameButton
+              type="resume"
+              label={gameText.controls.resume}
+              onClick={() => setIsStopConfirmOpen(false)}
+            />
+            <GameButton
+              type="stop"
+              label={gameText.controls.stop}
+              onClick={() => {
+                setIsStopConfirmOpen(false);
+                stop();
+              }}
+            />
+          </div>
+        }
+      />
       {isAuthOpen && (
         <AuthDialog onClose={() => setIsAuthOpen(false)} onLogin={auth.login} onRegister={auth.register} />
       )}

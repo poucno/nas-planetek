@@ -22,6 +22,7 @@ const Leaderboards = ({
   onTabChange,
   isLoading = false,
   loadingLabel = 'Loading leaderboard…',
+  className,
 }: LeaderboardsProps) => {
   const panelId = useId();
   const hasTabs = tabs !== undefined && tabs.length > 0;
@@ -30,7 +31,7 @@ const Leaderboards = ({
     : -1;
 
   return (
-    <FloatingPanel position="top-right" mobilePosition="bottom-right" size="wide">
+    <FloatingPanel position="top-right" mobilePosition="bottom-right" size="wide" className={className}>
       <section className={styles.leaderboard}>
         <LeaderboardHeader
           eyebrow={content.eyebrow}

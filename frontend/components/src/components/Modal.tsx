@@ -7,11 +7,21 @@ export type ModalProps = {
   isOpen: boolean;
   className?: string;
   children: ReactNode;
+  onBackdropClick?: () => void;
 };
 
-const Modal = ({ isOpen, className, children }: ModalProps) =>
+const Modal = ({ isOpen, className, children, onBackdropClick }: ModalProps) =>
   createPortal(
-    <Overlay isOpen={isOpen} blur className={styles.overlay}>
+    <Overlay
+      isOpen={isOpen}
+      blur
+      className={styles.overlay}
+      onClick={(event) => {
+        if (onBackdropClick && event.target === event.currentTarget) {
+          onBackdropClick();
+        }
+      }}
+    >
       <div className={`${styles.modal} ${className ?? ''}`}>{children}</div>
     </Overlay>,
     document.body,

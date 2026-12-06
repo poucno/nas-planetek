@@ -31,6 +31,7 @@ type LeaderboardsBaseProps = {
   content: LeaderboardContent;
   isLoading?: boolean;
   loadingLabel?: ReactNode;
+  className?: string;
 };
 
 export type LeaderboardsProps = LeaderboardsBaseProps &

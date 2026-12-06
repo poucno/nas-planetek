@@ -157,8 +157,11 @@ export const gameText = {
     chooseModeTitle: 'Izberi način igre',
     pausedDescription: 'Nadaljuj trenutno igro ali začni novo.',
     chooseModeDescription: 'Izberi izziv in začni raziskovati Evropo.',
+    stopConfirmEyebrow: 'PREKINITEV IGRE',
+    stopConfirmTitle: 'Končaj igro?',
+    stopConfirmDescription: 'Napredek v trenutni igri bo izgubljen.',
+    stopConfirmDescriptionCountryGuess: 'Igra se bo zaključila in prikazani bodo rezultati.',
     resume: 'Nadaljuj igro',
-    newGame: 'Začni novo igro',
   },
   auth: {
     eyebrow: 'MERIDIANI',

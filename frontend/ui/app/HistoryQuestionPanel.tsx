@@ -38,6 +38,7 @@ export default function HistoryQuestionPanel({
       submitting={submitting}
       submitLabel={submitting ? questionText.checkingAnswerLabel : questionText.submitLabel}
       nextLabel={questionText.nextLabel}
+      className={styles.panel}
     >
       {question.kind === 'participants' ? (
         <fieldset className={styles.options} disabled={submitting || !!result}>

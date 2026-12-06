@@ -16,6 +16,7 @@ export type CardsModalProps = {
   children?: ReactNode;
   footer?: ReactNode;
   backButton?: CardsModalBackButton;
+  onBackdropClick?: () => void;
 };
 
 const CardsModal = ({
@@ -26,9 +27,14 @@ const CardsModal = ({
   children,
   footer,
   backButton,
+  onBackdropClick,
 }: CardsModalProps) => {
   return (
-    <Modal isOpen={isOpen} className={`${styles.modal} ${backButton ? styles.withBack : ''}`}>
+    <Modal
+      isOpen={isOpen}
+      className={`${styles.modal} ${backButton ? styles.withBack : ''}`}
+      onBackdropClick={onBackdropClick}
+    >
       {backButton && (
         <div className={styles.backRow}>
           <GameButton type="back" onClick={backButton.onClick} label={backButton.label} />
