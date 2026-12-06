@@ -1,8 +1,8 @@
 # Naš planetek UI
 
 The Next.js app uses the shared `@nas-planetek/components` library for the map and
-game interface. Questions, answer checks, map data, and leaderboard entries are
-loaded through the services in `api/`. The MapLibre worker is copied from its
+game interface. Questions, answer checks, and leaderboard entries are loaded through the
+services in `api/`. The Europe map is bundled with the app (`api/europe.geo.json`). The MapLibre worker is copied from its
 package into `public/` automatically before development, build, and start.
 
 ## Run locally
@@ -16,9 +16,7 @@ npm run dev --workspace @nas-planetek/ui
 ```
 
 Set `NEXT_PUBLIC_API_URL` in `frontend/ui/.env.local` to the API base URL when it
-is not available at `/api`. The app uses the bundled Europe map if the map-data
-service is unavailable; API errors for gameplay and leaderboard data are shown
-in the app.
+is not available at `/api`. API errors for gameplay and leaderboard data are shown in the app.
 
 Use `setGlobalApiHeaders` from `api/api.ts` to configure headers at runtime.
 They are merged into every API request; request-specific headers override
@@ -46,10 +44,8 @@ addAuthorization(runtimeConfig.accessToken);
 
 To use built-in sample questions, answer checking, and leaderboard instead of
 the live gameplay API, set `NEXT_PUBLIC_USE_MOCK_QUESTIONS=true` in
-`frontend/ui/.env.local`. To use the bundled Europe map instead of the map API,
-set `NEXT_PUBLIC_USE_MOCK_GEO=true`. Restart the development server after
-changing either variable. Unset a variable or set it to `false` to use its live
-API service.
+`frontend/ui/.env.local`. Restart the development server after changing the variable. Unset it or set it
+to `false` to use the live API service.
 
 ## Validate
 
