@@ -1016,6 +1016,9 @@ function Game() {
       )}
       <CardsModal
         isOpen={isModalOpen}
+        onBackdropClick={
+          isPaused ? () => void resume() : gameState === 'selecting' ? back : undefined
+        }
         backButton={
           gameState === 'selecting'
             ? {
@@ -1061,6 +1064,7 @@ function Game() {
       </CardsModal>
       <CardsModal
         isOpen={isStopConfirmOpen}
+        onBackdropClick={() => setIsStopConfirmOpen(false)}
         eyebrow={gameText.controls.stopConfirmEyebrow}
         title={gameText.controls.stopConfirmTitle}
         description={
