@@ -20,6 +20,7 @@ export type QuestionPanelProps = {
   nextLabel?: ReactNode;
   children?: ReactNode;
   submitting?: boolean;
+  className?: string;
 };
 
 type QuestionContentProps = Pick<QuestionPanelProps, 'question' | 'questionLabel'> & {
@@ -46,6 +47,7 @@ const QuestionPanel = ({
   nextLabel,
   children,
   submitting,
+  className,
 }: QuestionPanelProps) => {
   const isAnswerSubmitted = feedback !== undefined;
 
@@ -76,7 +78,11 @@ const QuestionPanel = ({
   }, [isAnswerSubmitted, onNext, onSubmit, question, selectedAnswer, submitting]);
 
   return (
-    <section className={`${styles.panel} ${feedback ? styles[feedback] : ''}`}>
+    <section
+      className={[styles.panel, feedback && styles[feedback], className]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <QuestionContent question={question} questionLabel={questionLabel} footer={children} />
       {isAnswerSubmitted ? (
         onNext && <GameButton type="next" onClick={onNext} label={nextLabel} />

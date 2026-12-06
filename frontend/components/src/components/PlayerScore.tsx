@@ -6,11 +6,12 @@ export type PlayerScoreProps = {
   name: ReactNode;
   points: number;
   pointsLabel: ReactNode;
+  className?: string;
 };
 
-const PlayerScore = ({ name, points, pointsLabel }: PlayerScoreProps) => {
+const PlayerScore = ({ name, points, pointsLabel, className }: PlayerScoreProps) => {
   return (
-    <FloatingPanel position="top-right">
+    <FloatingPanel position="top-right" className={className}>
       <aside className={styles.score}>
         <div className={styles.scoreHeader}>
           <span className={styles.playerName}>{name}</span>

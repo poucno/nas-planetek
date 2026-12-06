@@ -96,6 +96,7 @@ const ResultSummary = ({
         </div>
       </div>
 
+      {questionResults.length > 0 && (
       <div className={styles.review}>
         <h2 className={styles.reviewTitle}>{content.answersHeading}</h2>
 
@@ -192,6 +193,7 @@ const ResultSummary = ({
           })}
         </div>
       </div>
+      )}
 
       <div className={styles.actions}>
         <GameButton type="new-game" label={content.replayLabel} onClick={onReplay} />

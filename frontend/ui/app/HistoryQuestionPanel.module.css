@@ -1,3 +1,16 @@
+/* Zgodovinska vprašanja imajo daljše besedilo in več možnosti, zato gumb
+   postavimo pod vsebino namesto ob njo. */
+.panel.panel {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.panel > button {
+  align-self: flex-end;
+}
+
 .options {
   display: grid;
   gap: 0.35rem;
@@ -50,6 +63,10 @@
 }
 
 @media (max-width: 600px) {
+  .panel > button {
+    align-self: stretch;
+  }
+
   .result {
     max-height: 26dvh;
     overflow-y: auto;

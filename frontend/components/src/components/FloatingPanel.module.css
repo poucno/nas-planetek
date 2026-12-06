@@ -2,11 +2,13 @@
   --panel-gutter: 1.25rem;
 
   position: absolute;
-  z-index: 1;
+  /* Nad MapLibre kontrolami (atribucija ima z-index 2), sicer se tekst
+     atribucije izrisuje čez panele. */
+  z-index: 3;
 }
 
 .highPriority {
-  z-index: 2;
+  z-index: 4;
 }
 
 .wide {

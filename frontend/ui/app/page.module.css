@@ -47,6 +47,25 @@
   transition: backdrop-filter 300ms ease;
 }
 
+/* Rezultati morajo biti nad kartami zemljevida; na širokih zaslonih jih
+   odmaknemo levo, da se ne prekrivajo z lestvico. */
+.resultOverlay.resultOverlay {
+  z-index: 3;
+}
+
+.resultOverlay > * {
+  max-width: 100%;
+}
+
+@media (min-width: 1101px) {
+  .resultOverlay.resultOverlay {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding-right: 27rem;
+    padding-left: 2rem;
+  }
+}
+
 .gameControls {
   display: flex;
   align-items: center;
@@ -223,6 +242,7 @@ button.account:focus-visible,
 
 .pauseActions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem;
 }
@@ -302,7 +322,31 @@ button.account:focus-visible,
   font-weight: 800;
 }
 
+@media (max-width: 1100px) {
+  /* Na ožjih zaslonih se rezultati in lestvica ne moreta izrisati drug ob
+     drugem, zato lestvico med pregledom rezultatov skrijemo. */
+  .leaderboardOnResults.leaderboardOnResults {
+    display: none;
+  }
+}
+
 @media (max-width: 600px) {
+  .scorePanel.scorePanel {
+    /* Pod gumbi za igro, da se ne prekrivajo z dolgimi imeni načinov. */
+    top: 4.5rem;
+  }
+
+  .questionPanel.questionPanel {
+    /* Nad kompaktno atribucijo zemljevida in brez prekrivanja noge strani. */
+    bottom: 3.25rem;
+    max-height: calc(100dvh - 6.5rem);
+    overflow-y: auto;
+  }
+
+  .inGame .projectFooter {
+    display: none;
+  }
+
   .cardIcon {
     margin-bottom: 0.7rem;
   }
@@ -316,7 +360,7 @@ button.account:focus-visible,
   }
 
   .activeMode {
-    max-width: 10rem;
+    max-width: 15rem;
     overflow: hidden;
     padding: 0.6rem 0.75rem;
     font-size: 0.75rem;
@@ -326,6 +370,11 @@ button.account:focus-visible,
 
   /* Ob štoparici je premalo prostora še za ime načina, gumbi bi prekrili rezultat */
   .activeMode:has(+ .stopwatch) {
+    display: none;
+  }
+
+  /* V lokalni igri je pomembnejši podatek, kdo je na vrsti. */
+  .activeMode:has(+ .activeMode) {
     display: none;
   }
 

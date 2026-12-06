@@ -755,7 +755,7 @@ function Game() {
   };
 
   return (
-    <main className={styles.shell}>
+    <main className={`${styles.shell} ${gameState === 'started' ? styles.inGame : ''}`}>
       <div className={styles.map}>
         <EuropeMap
           key={mapDataVersion}
@@ -768,7 +768,10 @@ function Game() {
         />
       </div>
       {gameState !== 'started' && (
-        <Overlay blur className={styles.mapBlurOverlay}>
+        <Overlay
+          blur
+          className={`${styles.mapBlurOverlay} ${isQuizComplete ? styles.resultOverlay : ''}`}
+        >
           {gameState === 'ready' && !isHelpOpen && (
             <div className={styles.startButton}>
               <GameButton
@@ -871,7 +874,7 @@ function Game() {
         <>
           {!isQuizComplete && (
             isLocalCoop ? (
-              <FloatingPanel position="top-right">
+              <FloatingPanel position="top-right" className={styles.scorePanel}>
                 <aside className={styles.localScoreboard} aria-label={gameText.localCoop.leaderboard.title}>
                   <span className={styles.localScoreLabel}>
                     {isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
@@ -895,6 +898,7 @@ function Game() {
                 name={currentPlayer}
                 points={game.points}
                 pointsLabel={isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
+                className={styles.scorePanel}
               />
             )
           )}
@@ -902,7 +906,7 @@ function Game() {
             <PointsAward points={game.questionResults[game.questionIndex].pointsEarned} />
           )}
           {isCountryGuessRunning && currentQuestion && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
               <CountryGuessPanel
                 key={currentQuestion.id}
                 prompt={currentQuestion.prompt}
@@ -926,7 +930,7 @@ function Game() {
             </FloatingPanel>
           )}
           {gameState === 'started' && historyQuestion && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
               <HistoryQuestionPanel
                 key={historyQuestion.id}
                 question={historyQuestion}
@@ -947,7 +951,7 @@ function Game() {
             </FloatingPanel>
           )}
           {gameState === 'started' && !isCountryGuess && !isHistory && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
               <QuestionPanel
                 question={currentQuestion}
                 selectedAnswer={game.selectedAnswer ?? undefined}
@@ -970,6 +974,7 @@ function Game() {
           onTabChange={selectLeaderboardMode}
           isLoading={isLocalCoop ? false : isLoadingLeaderboards}
           loadingLabel={<AppLoadingSpinner label={gameText.leaderboard.loadingState} />}
+          className={isQuizComplete ? styles.leaderboardOnResults : undefined}
         />
       )}
       <CardsModal

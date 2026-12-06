@@ -43,6 +43,8 @@ const COUNTRY_FILL_COLOR: ExpressionSpecification = [
   '#daa208',
 ];
 const COUNTRY_OUTLINE_COLOR = '#f5f5f5';
+/* Barva, ki se ne ponovi v paleti držav, da je iskana država nedvoumna. */
+const HIGHLIGHT_FILL_COLOR = '#0bbcd6';
 
 const COUNTRY_COLORS: Record<string, string> = {
   Albania: '#4bd472',
@@ -259,6 +261,10 @@ const createMap = (
   container: HTMLDivElement,
   { display, geojson }: MapProps,
 ): MapGL => {
+  const compactAttribution =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 600px)').matches;
+
   const map = new MapGL({
     container,
     style: 'https://tiles.openfreemap.org/styles/liberty',
@@ -266,6 +272,7 @@ const createMap = (
     zoom: INITIAL_VIEW.zoom,
     minZoom: 3,
     maxZoom: 10,
+    attributionControl: { compact: compactAttribution },
     dragPan: !display?.lockNavigation,
     scrollZoom: !display?.lockNavigation,
     boxZoom: false,
@@ -333,8 +340,8 @@ const createMap = (
       source: 'data',
       filter: NOTHING_FILTER,
       paint: {
-        'fill-color': COUNTRY_FILL_COLOR,
-        'fill-opacity': 0.73,
+        'fill-color': HIGHLIGHT_FILL_COLOR,
+        'fill-opacity': 0.68,
       },
     });
 
@@ -345,8 +352,8 @@ const createMap = (
       filter: NOTHING_FILTER,
       paint: {
         'line-color': COUNTRY_OUTLINE_COLOR,
-        'line-width': 3.7,
-        'line-opacity': 0.95,
+        'line-width': 4.2,
+        'line-opacity': 1,
       },
     });
   });
