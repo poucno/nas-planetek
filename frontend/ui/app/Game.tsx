@@ -27,7 +27,7 @@ import type {
   LeaderboardEntry as ComponentLeaderboardEntry,
   ResultSummaryContent,
 } from '@nas-planetek/components';
-import { getBundledMapGeoData } from '@/api/apiGeoService';
+import { getBundledMapGeoData } from '@/api/mapGeoData';
 import { ApiError } from '@/api/api';
 import { checkHistoryAnswer, getHistoryQuestions } from '@/api/apiHistoryService';
 import { saveGameResult } from '@/api/apiProfileService';
@@ -40,7 +40,6 @@ import {
   resumeCountryGuessGame,
   skipCountry,
 } from '@/service/countryGuessService';
-import { getMapGeoData } from '@/service/geoService';
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, HISTORY_MODE, type GameData, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
@@ -143,6 +142,9 @@ const COUNTRY_TO_GEOJSON: Record<string, string[]> = {
   'Združeno kraljestvo': ['United Kingdom'],
 };
 
+// Europe map shipped with the app, it never changes at runtime
+const geojson = getBundledMapGeoData();
+
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 const historyErrorMessage = (error: unknown) => error instanceof ApiError ? error.message : gameText.history.retry;
 
@@ -165,8 +167,6 @@ function Game() {
   const checkingAnswer = useRef(false);
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
-  const [geojson, setGeojson] = useState(getBundledMapGeoData);
-  const [mapDataVersion, setMapDataVersion] = useState(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isStopConfirmOpen, setIsStopConfirmOpen] = useState(false);
@@ -185,7 +185,6 @@ function Game() {
     number | null
   >(GAME_MODES[0].id);
   const leaderboardRequestId = useRef(0);
-  const [mapError, setMapError] = useState<string | null>(null);
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
   const gameState = game.phase;
   const display = game.activeMode?.display ?? DEFAULT_DISPLAY;
@@ -213,7 +212,7 @@ function Game() {
       ? currentQuestion.mapCountries
       : null;
   const lastResult = game.questionResults[game.questionResults.length - 1];
-  const notices = [mapError, isLocalCoop ? null : activeLeaderboardError, game.error].filter(
+  const notices = [isLocalCoop ? null : activeLeaderboardError, game.error].filter(
     (notice): notice is string => notice !== null,
   );
 
@@ -623,26 +622,6 @@ function Game() {
   }, [landmarkCountries]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    void getMapGeoData(controller.signal)
-      .then((mapData) => {
-        if (gameStateRef.current !== 'ready' || mapData === getBundledMapGeoData()) {
-          return;
-        }
-        setIsMapLoaded(false);
-        setGeojson(mapData);
-        setMapDataVersion((version) => version + 1);
-      })
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          setMapError(gameText.errors.mapApiFallback(errorMessage(error)));
-        }
-      });
-
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
     if (isLocalCoop) return;
     const requestId = ++leaderboardRequestId.current;
 
@@ -760,7 +739,6 @@ function Game() {
     <main className={styles.shell}>
       <div className={styles.map}>
         <EuropeMap
-          key={mapDataVersion}
           ref={mapRef}
           geojson={geojson}
           display={display}
