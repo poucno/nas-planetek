@@ -203,6 +203,7 @@ function Game() {
   const isQuizComplete = game.phase === 'completed';
   const isPaused = game.phase === 'paused';
   const isModalOpen = game.phase === 'selecting' || isPaused;
+  const isReadyToStart = game.phase === 'ready' && !isHelpOpen && isMapLoaded;
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
   const isHistory = game.activeMode?.kind === 'history';
   const historyQuestion = isHistory && currentQuestion && 'kind' in currentQuestion ? currentQuestion : null;
@@ -771,7 +772,22 @@ function Game() {
       {gameState !== 'started' && (
         <Overlay
           blur
-          className={`${styles.mapBlurOverlay} ${isQuizComplete ? styles.resultOverlay : ''}`}
+          className={[
+            styles.mapBlurOverlay,
+            isQuizComplete && styles.resultOverlay,
+            isReadyToStart && styles.startOverlay,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          onClick={
+            isReadyToStart
+              ? (event) => {
+                  if (event.target === event.currentTarget) {
+                    start();
+                  }
+                }
+              : undefined
+          }
         >
           {gameState === 'ready' && !isHelpOpen && (
             <div className={styles.startButton}>

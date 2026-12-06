@@ -12,10 +12,24 @@
   position: relative;
 }
 
+.startOverlay {
+  cursor: pointer;
+}
+
 .startButton {
   position: relative;
   display: grid;
   place-items: center;
+}
+
+.startButton > button {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.startButton > button svg {
+  width: 1.8rem;
+  height: 1.8rem;
 }
 
 .startSpinner.startSpinner {
