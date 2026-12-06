@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { Modal } from '@meridiani/components';
+import { Modal } from '@nas-planetek/components';
 import { ApiError } from '@/api/api';
 import { getUserProfile, updateProfileUsername } from '@/api/apiProfileService';
 import type { AuthUser, UserProfile } from '@/api/types';

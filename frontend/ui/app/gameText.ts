@@ -2,7 +2,7 @@ import type { LngLat } from '@/api/types';
 
 export const gameText = {
   metadata: {
-    title: 'Meridiani | Razišči Evropo',
+    title: 'Naš planetek | Razišči Evropo',
     description: 'Razišči Evropo z interaktivnimi kvizi na zemljevidu.',
   },
   modes: {
@@ -164,7 +164,7 @@ export const gameText = {
     resume: 'Nadaljuj igro',
   },
   auth: {
-    eyebrow: 'MERIDIANI',
+    eyebrow: 'NAŠ PLANETEK',
     openLabel: 'Prijava',
     logoutLabel: 'Odjava',
     closeLabel: 'Zapri',
@@ -259,7 +259,7 @@ export const gameText = {
     },
   },
   footer: {
-    name: 'Meridiani',
+    name: 'Naš planetek',
     description: 'Šolski projekt',
   },
 } as const;

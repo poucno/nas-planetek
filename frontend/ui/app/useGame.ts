@@ -1,7 +1,7 @@
 import { useReducer } from "react";
-import type { QuestionFeedback } from "@meridiani/components";
+import type { QuestionFeedback } from "@nas-planetek/components";
 import { QuestionType, type CountryGuessQuestion, type HistoryEra, type HistoryFeedback, type HistoryQuestion, type LngLat, type Question } from "@/api/types";
-import type { EuropeMapDisplay } from "@meridiani/components";
+import type { EuropeMapDisplay } from "@nas-planetek/components";
 import { gameText } from "./gameText";
 
 export const HISTORY_MODE = {

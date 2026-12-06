@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { Modal } from '@meridiani/components';
+import { Modal } from '@nas-planetek/components';
 import { ApiError } from '@/api/api';
 import type { LoginData, RegistrationData } from '@/api/types';
 import { gameText } from './gameText';

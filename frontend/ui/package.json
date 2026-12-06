@@ -1,5 +1,5 @@
 {
-  "name": "@meridiani/ui",
+  "name": "@nas-planetek/ui",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,7 +13,7 @@
     "test": "node --import tsx --test app/*.test.mjs"
   },
   "dependencies": {
-    "@meridiani/components": "^1.0.0",
+    "@nas-planetek/components": "^1.0.0",
     "maplibre-gl": "^6.16.0",
     "next": "16.5.0",
     "react": "19.3.1",

@@ -1,5 +1,5 @@
 {
-  "name": "@meridiani/components",
+  "name": "@nas-planetek/components",
   "version": "1.0.0",
   "type": "module",
   "module": "./dist/index.js",

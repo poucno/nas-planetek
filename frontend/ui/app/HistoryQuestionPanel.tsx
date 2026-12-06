@@ -1,4 +1,4 @@
-import { QuestionPanel, type QuestionFeedback } from '@meridiani/components';
+import { QuestionPanel, type QuestionFeedback } from '@nas-planetek/components';
 import type { HistoryFeedback, HistoryQuestion } from '@/api/types';
 import { gameText } from './gameText';
 import styles from './HistoryQuestionPanel.module.css';
