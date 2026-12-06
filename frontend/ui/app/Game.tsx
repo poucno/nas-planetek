@@ -6,7 +6,7 @@ import type {
   EuropeMapDisplay,
   EuropeMapRefHandle,
   QuestionFeedback,
-} from '@meridiani/components';
+} from '@nas-planetek/components';
 import {
   Card,
   CardsModal,
@@ -21,12 +21,12 @@ import {
   PlayerScore,
   QuestionPanel,
   ResultSummary,
-} from '@meridiani/components';
+} from '@nas-planetek/components';
 import type {
   LeaderboardContent,
   LeaderboardEntry as ComponentLeaderboardEntry,
   ResultSummaryContent,
-} from '@meridiani/components';
+} from '@nas-planetek/components';
 import { getBundledMapGeoData } from '@/api/apiGeoService';
 import { ApiError } from '@/api/api';
 import { checkHistoryAnswer, getHistoryQuestions } from '@/api/apiHistoryService';

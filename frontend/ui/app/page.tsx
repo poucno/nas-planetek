@@ -6,7 +6,7 @@ const Game = dynamic(() => import('./Game'), {
   ssr: false,
   loading: () => (
     <main style={{ padding: '2rem', color: '#17213d', fontFamily: 'system-ui, sans-serif' }}>
-      Loading Meridiani…
+      Loading Naš planetek…
     </main>
   ),
 });

@@ -1,4 +1,4 @@
-import { FloatingPanel } from '@meridiani/components';
+import { FloatingPanel } from '@nas-planetek/components';
 import styles from './PointsAward.module.css';
 
 type PointsAwardProps = {

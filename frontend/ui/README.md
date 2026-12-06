@@ -1,6 +1,6 @@
-# Meridiani UI
+# Naš planetek UI
 
-The Next.js app uses the shared `@meridiani/components` library for the map and
+The Next.js app uses the shared `@nas-planetek/components` library for the map and
 game interface. Questions, answer checks, map data, and leaderboard entries are
 loaded through the services in `api/`. The MapLibre worker is copied from its
 package into `public/` automatically before development, build, and start.
@@ -11,8 +11,8 @@ From the `frontend` workspace:
 
 ```sh
 npm install
-npm run build --workspace @meridiani/components
-npm run dev --workspace @meridiani/ui
+npm run build --workspace @nas-planetek/components
+npm run dev --workspace @nas-planetek/ui
 ```
 
 Set `NEXT_PUBLIC_API_URL` in `frontend/ui/.env.local` to the API base URL when it
@@ -54,6 +54,6 @@ API service.
 ## Validate
 
 ```sh
-npm run lint --workspace @meridiani/ui
-npm run build --workspace @meridiani/ui
+npm run lint --workspace @nas-planetek/ui
+npm run build --workspace @nas-planetek/ui
 ```

@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { Modal } from '@meridiani/components';
+import { Modal } from '@nas-planetek/components';
 import { gameText } from './gameText';
 import {
   MAX_LOCAL_PLAYERS,

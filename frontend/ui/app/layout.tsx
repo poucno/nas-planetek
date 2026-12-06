@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import '@meridiani/components/style.css';
+import '@nas-planetek/components/style.css';
 import './globals.css';
 import { gameText } from './gameText';
 

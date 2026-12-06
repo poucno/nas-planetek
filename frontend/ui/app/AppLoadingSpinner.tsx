@@ -1,4 +1,4 @@
-import { LoadingSpinner } from '@meridiani/components';
+import { LoadingSpinner } from '@nas-planetek/components';
 import type { ReactNode } from 'react';
 import styles from './AppLoadingSpinner.module.css';
 

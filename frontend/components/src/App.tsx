@@ -183,12 +183,12 @@ const App = () => {
   return (
     <main className={styles.page}>
       <header className={styles.topbar}>
-        <a className={styles.brand} href="#top" aria-label="Meridiani components home">
+        <a className={styles.brand} href="#top" aria-label="Naš planetek components home">
           <span className={styles.brandMark} aria-hidden="true">
             M
           </span>
           <span>
-            <strong>MERIDIANI</strong>
+            <strong>NAŠ PLANETEK</strong>
             <small>COMPONENT LIBRARY</small>
           </span>
         </a>
@@ -212,7 +212,7 @@ const App = () => {
             <span>Big adventures.</span>
           </h1>
           <p className={styles.heroDescription}>
-            Meet the building blocks behind Meridiani. Explore each component, try the interactions, and see how they
+            Meet the building blocks behind Naš planetek. Explore each component, try the interactions, and see how they
             work together.
           </p>
           <a className={styles.primaryLink} href="#components">

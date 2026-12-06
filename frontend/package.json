@@ -1,5 +1,5 @@
 {
-  "name": "meridiani",
+  "name": "nas-planetek",
   "version": "1.0.0",
   "private": true,
   "workspaces": [
@@ -9,7 +9,7 @@
   "scripts": {
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "ui": " npm run dev --workspace @meridiani/ui"
+    "ui": " npm run dev --workspace @nas-planetek/ui"
   },
   "devDependencies": {
     "@types/node": "^26.6.6"

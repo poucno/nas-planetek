@@ -1,13 +1,13 @@
-name: meridiani
+name: nas-planetek
 
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-meridiani}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meridiani}
-      POSTGRES_DB: ${POSTGRES_DB:-meridiani}
+      POSTGRES_USER: ${POSTGRES_USER:-nas-planetek}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nas-planetek}
+      POSTGRES_DB: ${POSTGRES_DB:-nas-planetek}
     ports:
       # 5432 je pogosto že zaseden z lokalno namestitvijo PostgreSQL
       - "${DB_PORT:-5434}:5432"
@@ -26,7 +26,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-meridiani}:${POSTGRES_PASSWORD:-meridiani}@db:5432/${POSTGRES_DB:-meridiani}
+      DATABASE_URL: postgres://${POSTGRES_USER:-nas-planetek}:${POSTGRES_PASSWORD:-nas-planetek}@db:5432/${POSTGRES_DB:-nas-planetek}
       PORT: 8080
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
       # Privzeta vrednost je samo za razvoj, na strežniku nastavi svojo
