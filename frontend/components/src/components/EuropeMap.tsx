@@ -19,25 +19,29 @@ const INITIAL_VIEW = {
   center: [4, 52.5] as [number, number],
   zoom: 3.6,
 };
+const USA_VIEW = {
+  center: [-98.5, 39.8] as [number, number],
+  zoom: 3.3,
+};
 const NOTHING_FILTER: FilterSpecification = ['==', ['get', 'country'], ''];
 
 const COUNTRY_FILL_COLOR: ExpressionSpecification = [
   'match',
   ['get', 'country'],
 
-  ['Albania', 'Cyprus No Mans Area', 'Czechia', 'Finland', 'Iceland', 'Italy', 'Lithuania', 'Netherlands', 'Republic of Serbia', 'Ukraine'],
+  ['Albania', 'Cyprus No Mans Area', 'Czechia', 'Finland', 'Iceland', 'Italy', 'Lithuania', 'Netherlands', 'Republic of Serbia', 'Ukraine', 'Alabama', 'Alaska', 'Arizona', 'Delaware', 'Idaho', 'Illinois', 'Kansas', 'Maine', 'Minnesota', 'New York', 'North Carolina', 'Oregon'],
   '#4bd472',
 
-  ['Estonia', 'France', 'Greece', 'Hungary', 'Kosovo', 'Malta', 'Norway', 'Poland', 'Portugal', 'Vatican'],
+  ['Estonia', 'France', 'Greece', 'Hungary', 'Kosovo', 'Malta', 'Norway', 'Poland', 'Portugal', 'Vatican', 'Arkansas', 'California', 'Colorado', 'Florida', 'Indiana', 'Maryland', 'Massachusetts', 'Montana', 'Nebraska', 'Ohio', 'Vermont'],
   '#da0468',
 
-  ['Austria', 'Belgium', 'Cyprus', 'Denmark', 'Montenegro', 'Romania', 'Russia', 'Spain', 'Sweden', 'United Kingdom'],
+  ['Austria', 'Belgium', 'Cyprus', 'Denmark', 'Montenegro', 'Romania', 'Russia', 'Spain', 'Sweden', 'United Kingdom', 'District of Columbia', 'Georgia', 'Hawaii', 'Iowa', 'Kentucky', 'Louisiana', 'New Hampshire', 'New Mexico', 'North Dakota', 'Pennsylvania', 'Washington'],
   '#d22a04',
 
-  ['Croatia', 'Latvia', 'Luxembourg', 'Moldova', 'Monaco', 'North Macedonia', 'Northern Cyprus', 'San Marino', 'Switzerland', 'Turkey'],
+  ['Croatia', 'Latvia', 'Luxembourg', 'Moldova', 'Monaco', 'North Macedonia', 'Northern Cyprus', 'San Marino', 'Switzerland', 'Turkey', 'Connecticut', 'Michigan', 'Mississippi', 'Missouri', 'Nevada', 'New Jersey', 'Oklahoma', 'Puerto Rico', 'South Carolina', 'South Dakota', 'Utah'],
   '#3807dc',
 
-  ['Andorra', 'Belarus', 'Bosnia and Herzegovina', 'Bulgaria', 'Germany', 'Ireland', 'Liechtenstein', 'Slovakia', 'Slovenia'],
+  ['Andorra', 'Belarus', 'Bosnia and Herzegovina', 'Bulgaria', 'Germany', 'Ireland', 'Liechtenstein', 'Slovakia', 'Slovenia', 'Rhode Island', 'Tennessee', 'Texas', 'Virginia', 'West Virginia', 'Wisconsin', 'Wyoming'],
   '#d89206',
 
   '#daa208',
@@ -113,6 +117,63 @@ const COUNTRY_COLORS: Record<string, string> = {
   Liechtenstein: '#d89206',
   Slovakia: '#d89206',
   Slovenia: '#d89206',
+
+  Alabama: '#4bd472',
+  Alaska: '#4bd472',
+  Arizona: '#4bd472',
+  Delaware: '#4bd472',
+  Idaho: '#4bd472',
+  Illinois: '#4bd472',
+  Kansas: '#4bd472',
+  Maine: '#4bd472',
+  Minnesota: '#4bd472',
+  'New York': '#4bd472',
+  'North Carolina': '#4bd472',
+  Oregon: '#4bd472',
+
+  Arkansas: '#da0468',
+  California: '#da0468',
+  Colorado: '#da0468',
+  Florida: '#da0468',
+  Indiana: '#da0468',
+  Maryland: '#da0468',
+  Massachusetts: '#da0468',
+  Montana: '#da0468',
+  Nebraska: '#da0468',
+  Ohio: '#da0468',
+  Vermont: '#da0468',
+
+  'District of Columbia': '#d22a04',
+  Georgia: '#d22a04',
+  Hawaii: '#d22a04',
+  Iowa: '#d22a04',
+  Kentucky: '#d22a04',
+  Louisiana: '#d22a04',
+  'New Hampshire': '#d22a04',
+  'New Mexico': '#d22a04',
+  'North Dakota': '#d22a04',
+  Pennsylvania: '#d22a04',
+  Washington: '#d22a04',
+
+  Connecticut: '#3807dc',
+  Michigan: '#3807dc',
+  Mississippi: '#3807dc',
+  Missouri: '#3807dc',
+  Nevada: '#3807dc',
+  'New Jersey': '#3807dc',
+  Oklahoma: '#3807dc',
+  'Puerto Rico': '#3807dc',
+  'South Carolina': '#3807dc',
+  'South Dakota': '#3807dc',
+  Utah: '#3807dc',
+
+  'Rhode Island': '#d89206',
+  Tennessee: '#d89206',
+  Texas: '#d89206',
+  Virginia: '#d89206',
+  'West Virginia': '#d89206',
+  Wisconsin: '#d89206',
+  Wyoming: '#d89206',
 };
 
 const getCountryColor = (country: unknown) =>
@@ -154,6 +215,7 @@ export type EuropeMapDisplay = {
   navigation?: boolean;
   hideModernPolitics?: boolean;
   lockNavigation?: boolean;
+  region?: 'europe' | 'usa';
 };
 
 export type EuropeMapTheme = 'light' | 'dark';
@@ -394,6 +456,8 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
   const hideModernPoliticsRef = useRef(hideModernPolitics);
   const lockNavigation = display?.lockNavigation ?? false;
   const lockNavigationRef = useRef(lockNavigation);
+  const region = display?.region ?? 'europe';
+  const regionRef = useRef(region);
 
   const getAnswerColor = (lngLat: LngLat) => {
     if (hideModernPoliticsRef.current) return '#334155';
@@ -441,6 +505,20 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
       }
     };
   }, []);
+
+  useEffect(() => {
+    regionRef.current = region;
+    const map = mapInstance.current;
+    if (!map) return;
+
+    if (region === 'usa') {
+      map.easeTo({
+        center: USA_VIEW.center,
+        zoom: USA_VIEW.zoom,
+        duration: 650,
+      });
+    }
+  }, [region]);
 
   useEffect(() => {
     lockNavigationRef.current = lockNavigation;
@@ -514,9 +592,10 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
           map.setFilter('highlight-line', NOTHING_FILTER);
         }
 
+        const view = regionRef.current === 'usa' ? USA_VIEW : INITIAL_VIEW;
         map?.easeTo({
-          center: INITIAL_VIEW.center,
-          zoom: INITIAL_VIEW.zoom,
+          center: view.center,
+          zoom: view.zoom,
           duration: 650,
         });
       },

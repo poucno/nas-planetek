@@ -42,6 +42,13 @@ export const GAME_MODES = [
     type: QuestionType.LANDMARKS,
     display: { country: true, city: true, lockNavigation: true },
   },
+  {
+    id: 6,
+    kind: "map",
+    ...gameText.modes.usa,
+    type: QuestionType.USA,
+    display: { country: true, city: true, region: "usa" },
+  },
 ] satisfies ({
   id: number;
   name: string;

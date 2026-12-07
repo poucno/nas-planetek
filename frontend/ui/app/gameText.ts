@@ -29,6 +29,11 @@ export const gameText = {
       description: 'Poišči znamenite kulturne in zgodovinske spomenike Evrope.',
       icon: '🏛️',
     },
+    usa: {
+      name: 'ZDA',
+      description: 'Poišči ameriška mesta in znamenitosti v Združenih državah Amerike.',
+      icon: '🗽',
+    },
     startAction: 'Začni igrati',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
