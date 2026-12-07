@@ -846,7 +846,8 @@ const syncHistoryLayers = (
       id: HISTORY_ZONE_LABELS_LAYER,
       type: 'symbol',
       source: HISTORY_OVERLAYS_SOURCE,
-      filter: ['==', ['get', 'kind'], 'occupation'],
+      // NDH ima svojo plast, da se oznaka ne podvoji in ne izgine
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['!=', ['get', 'zone'], 'ndh']],
       layout: {
         'text-field': ['get', 'label'],
         'text-font': HISTORY_LABEL_FONTS,
