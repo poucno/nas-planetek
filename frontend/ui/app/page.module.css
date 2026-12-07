@@ -127,6 +127,10 @@
   cursor: pointer;
 }
 
+.startOverlay.startOverlay {
+  backdrop-filter: blur(2px);
+}
+
 .startButton {
   position: relative;
   display: grid;
