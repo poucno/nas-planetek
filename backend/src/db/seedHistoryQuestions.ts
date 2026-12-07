@@ -276,7 +276,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     era: "ww1",
     period: "28. junij 1914",
     prompt: "Kje je Sarajevo, kjer je bil atentat na prestolonaslednika Franca Ferdinanda?",
-    hint: "Mesto leži na Balkanu, v državi, ki jo je leta 1914 priključila Avstro-Ogrska.",
+    hint: "Mesto leži na Balkanu, v pokrajini, ki jo je Avstro-Ogrska priključila leta 1908.",
     answerLabel: "Sarajevo v Bosni",
     explanation: "Gavrilo Princip je 28. junija 1914 v Sarajevu ustrelil Franca Ferdinanda in njegovo ženo Sofijo. Avstro-Ogrska je Srbiji postavila ultimat, ki ga ta ni mogla v celoti sprejeti.",
     significance:
@@ -322,7 +322,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     data: interpretation({
       map: { slice: "1914", compareSlice: "1921", center: { lat: 46.15, lng: 13.85 }, zoom: 6.4 },
       evidence:
-        "Leta 1914 poteka južna meja Avstro-Ogrske po hribih severno od Trsta in Gorice. Leta 1921 ista črta loči Italijo od Kraljevine Srbov, Hrvatov in Slovencev, zato je Trst z zaledjem prikazan kot italijansko ozemlje.",
+        "Primerjaj potek državne meje med Alpami in Jadranom na obeh prerezih. Leta 1914 sega Avstro-Ogrska do morja, leta 1921 si območje delita Italija in Kraljevina Srbov, Hrvatov in Slovencev. Na karti preveri, na kateri strani meje ležijo Trst, Gorica, Idrija in Postojna.",
       revealSlice: "1921",
       revealHighlightIds: ["italy-sardinia", "yugoslavia"],
       options: [
@@ -351,7 +351,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     data: interpretation({
       map: { slice: "1917", compareSlice: "1914", center: { lat: 46.15, lng: 13.75 }, zoom: 6.6 },
       evidence:
-        "Na prerezu 1917 je ob Soči črtkana črta fronte, ki se vije od Rombona v Julijskih Alpah mimo Tolmina in Gorice do Tržaškega zaliva. Na prerezu 1914 te črte še ni.",
+        "Na prerezu 1917 poišči črtkano črto fronte in primerjaj njen položaj s prerezom 1914. Preveri, mimo katerih krajev poteka in kako daleč je od slovenskih krajev ob Soči.",
       revealHighlightIds: ["front-isonzo-1917"],
       options: [
         {
@@ -379,7 +379,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     data: interpretation({
       map: { slice: "1921", compareSlice: "1914", center: { lat: 47.6, lng: 17.5 }, zoom: 4.4 },
       evidence:
-        "Leta 1914 je v srednji Evropi ena velika Avstro-Ogrska od Alp do Karpatov. Leta 1921 so na tem ozemlju Avstrija, Madžarska, Češkoslovaška, del Poljske, Romunije in Kraljevina Srbov, Hrvatov in Slovencev.",
+        "Na prerezu 1914 je v srednji Evropi ena velika država z enotnim ozemljem. Na prerezu 1921 primerjaj iste meje in preberi imena držav, izpisana na tem ozemlju.",
       revealHighlightIds: ["austria", "hungary", "czechoslovakia", "yugoslavia"],
       options: [
         {
@@ -574,18 +574,23 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     period: "Primerjava 1939 in 1941",
     prompt: "Kaj pokaže primerjava slovenskega ozemlja med letoma 1939 in 1941?",
     hint: "Na prerezu 1941 poišči barvna območja in jih primerjaj s celotnim ozemljem leta 1939.",
-    answerLabel: "Slovenija je bila razdeljena na nemško, italijansko in madžarsko okupacijsko območje.",
-    explanation: "Po napadu na Jugoslavijo aprila 1941 si je okupatorjevo ozemlje razdelilo slovensko pokrajino. Nemčija je zasedla Štajersko in Gorenjsko, Italija Ljubljano z Notranjsko in Dolenjsko, Madžarska pa Prekmurje.",
+    answerLabel:
+      "Slovenija je bila razdeljena na nemško, italijansko in madžarsko okupacijsko območje, Bela krajina pa je pripadla NDH.",
+    explanation: "Po napadu na Jugoslavijo aprila 1941 so si okupatorji razdelili slovensko pokrajino. Nemčija je zasedla Štajersko in Gorenjsko, Italija Ljubljano z Notranjsko in Dolenjsko, Madžarska Prekmurje, Bela krajina pa je bila priključena Neodvisni državi Hrvaški. Primorska je bila že pred vojno italijanska.",
     significance:
       "Okupacijske meje so ločile slovenske pokrajine in prekinile vsakdanje povezave. Na okupiranih območjih so potekali izgoni, nasilje in upor, ki je prerasel v narodnoosvobodilni boj.",
     sources: [okupacijaSlovenije, jugoslavija],
     data: interpretation({
       map: { slice: "1941", compareSlice: "1939", center: { lat: 46.1, lng: 14.8 }, zoom: 7 },
       evidence:
-        "Na prerezu 1939 je slovensko ozemlje del ene države brez notranjih mej. Leta 1941 so na njem tri barvna območja: nemško na severu (Štajerska, Gorenjska), italijansko na jugu in zahodu (Ljubljana, Notranjska, Dolenjska) ter madžarsko v Prekmurju.",
-      revealHighlightIds: ["zone-si-de", "zone-si-it", "zone-si-hu"],
+        "Na prerezu 1939 je slovensko ozemlje del ene države brez notranjih mej. Na prerezu 1941 so na tem ozemlju obarvana območja; v legendi preveri, kateri okupatorji so prikazani, in primerjaj obseg z letom 1939.",
+      revealHighlightIds: ["zone-si-de", "zone-si-it", "zone-si-hu", "zone-si-ndh"],
       options: [
-        { id: "razdeljena", label: "Slovenija je bila razdeljena na nemško, italijansko in madžarsko okupacijsko območje." },
+        {
+          id: "razdeljena",
+          label:
+            "Slovenija je bila razdeljena na nemško, italijansko in madžarsko okupacijsko območje, Bela krajina pa je pripadla NDH.",
+        },
         { id: "enotna", label: "Slovenija je po okupaciji ostala enotna pokrajina pod italijansko upravo." },
         { id: "samo-nemcija", label: "Celotno slovensko ozemlje je pripadlo Nemčiji, Italija pa je dobila le Trst." },
         { id: "brez-italije", label: "Slovenijo sta si razdelili Avstrija in Madžarska, Italija pri okupaciji ni sodelovala." },
@@ -608,7 +613,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
       map: { slice: "1941", compareSlice: "1944", center: { lat: 52, lng: 27.5 }, zoom: 4 },
       revealSlice: "1944",
       evidence:
-        "Septembra 1941 je črtkana črta fronte blizu Leningrada, skozi Smolensk in ob Dnjepru. Junija 1944 poteka precej zahodneje: od Narve in Pskova mimo Vitebska in Kovela do Karpatov in reke Dnester.",
+        "Na obeh prerezih poišči črtkano črto fronte. Primerjaj, kako daleč poteka od Leningrada, Moskve, Minska in Varšave.",
       revealHighlightIds: ["front-east-1944"],
       options: [
         {
@@ -634,9 +639,9 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
       "Zemljepisni položaj je odločilno vplival na potek vojne. Zavezniki na zahodu Poljski niso mogli pomagati po kopnem, zato je država hitro padla.",
     sources: [poljska1939],
     data: interpretation({
-      map: { slice: "1939", center: { lat: 52.3, lng: 19.5 }, zoom: 4.2 },
+      map: { slice: "1939", compareSlice: "1941", center: { lat: 52.3, lng: 19.5 }, zoom: 4.2 },
       evidence:
-        "Na prerezu 1939 se Poljska razteza med Nemčijo na zahodu in severu ter Sovjetsko zvezo na vzhodu. Na jugu so Madžarska, Romunija in Slovaška, na severu je Baltsko morje.",
+        "Na prerezu 1939 poišči Poljsko in preberi imena držav ob njenih mejah na zahodu, severu, vzhodu in jugu. Nato preklopi na prerez 1941 in primerjaj, kaj se je z državo zgodilo.",
       revealHighlightIds: ["poland", "germany--prussia", "russia--soviet-union"],
       options: [
         {

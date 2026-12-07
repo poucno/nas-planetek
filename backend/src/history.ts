@@ -100,6 +100,23 @@ const correctnessForPoints = (points: number): Correctness =>
 // Vsaka vrsta vprašanja dobi svoj delež, vrstni red ostane naključen, kot ga vrne poizvedba.
 const QUESTIONS_PER_KIND = { location: 3, participants: 2, interpretation: 1 } as const;
 
+/**
+ * Sirok uvodni pogled za lokacijske naloge. Središče je namerno daleč od vseh
+ * odgovorov, da klik na sredino zemljevida ne prinese točk in da mora dijak
+ * kraj poiskati sam.
+ */
+export const HISTORY_LOCATION_VIEW = { center: { lat: 48.8, lng: 12.5 }, zoom: 3.9 };
+
+/** Fisher-Yates; možnosti se premešajo ob vsakem krogu, da vrstni red ne izda rešitve. */
+const shuffle = <T>(items: T[]): T[] => {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
+  }
+  return shuffled;
+};
+
 export const makeHistoryRound = (shuffledQuestions: HistoryQuestion[]) => {
   const remaining: Record<keyof typeof QUESTIONS_PER_KIND, number> = { ...QUESTIONS_PER_KIND };
   const round = shuffledQuestions.filter(({ data }) => {
@@ -111,10 +128,12 @@ export const makeHistoryRound = (shuffledQuestions: HistoryQuestion[]) => {
   if (Object.values(remaining).some((count) => count > 0)) return [];
 
   return round.map(({ id, prompt, hint, period, data }) => {
-    const question = { id, prompt, hint, period, kind: data.kind, map: data.map };
+    const map =
+      data.kind === "location" ? { ...data.map, ...HISTORY_LOCATION_VIEW } : data.map;
+    const question = { id, prompt, hint, period, kind: data.kind, map };
     if (data.kind === "location") return question;
-    if (data.kind === "participants") return { ...question, options: data.options };
-    return { ...question, options: data.options, evidence: data.evidence };
+    if (data.kind === "participants") return { ...question, options: shuffle(data.options) };
+    return { ...question, options: shuffle(data.options), evidence: data.evidence };
   });
 };
 

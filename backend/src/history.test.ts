@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { seedHistoryQuestions } from "./db/seedHistoryQuestions.js";
-import { gradeHistoryAnswer, HISTORY_MAP_SLICE_IDS, makeHistoryRound, parseHistoryAnswer, pointsForBattleDistance } from "./history.js";
+import { distanceInKilometers } from "./scoring.js";
+import {
+  gradeHistoryAnswer,
+  HISTORY_LOCATION_VIEW,
+  HISTORY_MAP_SLICE_IDS,
+  makeHistoryRound,
+  parseHistoryAnswer,
+  pointsForBattleDistance,
+} from "./history.js";
 import type { HistoryMapSliceId } from "./history.js";
 
 const mapData = (name: string) =>
@@ -132,6 +140,82 @@ test("seed questions have valid answers, sources and sufficient distractors", ()
   }
 });
 
+test("location questions open far from the answer, so the map centre gives no points", () => {
+  for (const question of seedHistoryQuestions) {
+    if (question.data.kind !== "location") continue;
+    const distance = distanceInKilometers(HISTORY_LOCATION_VIEW.center, question.data.coordinates);
+    assert.ok(
+      distance > question.data.outerRadiusKm,
+      `question ${question.id} opens ${Math.round(distance)} km from the answer`,
+    );
+    assert.equal(
+      gradeHistoryAnswer(question, { kind: "location", coordinates: HISTORY_LOCATION_VIEW.center })?.points,
+      0,
+      `question ${question.id} rewards a click on the map centre`,
+    );
+  }
+
+  // Vsak krog uporabi nevtralen pogled tudi v javnem odgovoru
+  for (const era of ["ww1", "ww2"]) {
+    const round = makeHistoryRound(seedHistoryQuestions.filter((question) => question.era === era));
+    const locations = round.filter((question) => question.kind === "location");
+    assert.ok(locations.length > 0);
+    for (const question of locations) {
+      assert.deepEqual(question.map.center, HISTORY_LOCATION_VIEW.center);
+      assert.equal(question.map.zoom, HISTORY_LOCATION_VIEW.zoom);
+    }
+  }
+});
+
+test("option order is shuffled so the correct answer is not always first", () => {
+  const available = seedHistoryQuestions.filter(({ era }) => era === "ww1");
+  const positions = new Map<number, Set<number>>();
+
+  for (let draw = 0; draw < 40; draw += 1) {
+    for (const question of makeHistoryRound([...available])) {
+      if (!("options" in question)) continue;
+      const seed = seedHistoryQuestions.find(({ id }) => id === question.id);
+      assert.ok(seed && (seed.data.kind === "participants" || seed.data.kind === "interpretation"));
+      const expectedIds = seed.data.options.map(({ id }) => id).sort();
+      assert.deepEqual(question.options.map(({ id }) => id).sort(), expectedIds);
+
+      const correctId = seed.data.kind === "interpretation"
+        ? seed.data.correctOptionId
+        : seed.data.correctOptionIds[0];
+      const position = question.options.findIndex(({ id }) => id === correctId);
+      assert.ok(position >= 0);
+      const seen = positions.get(seed.id) ?? new Set<number>();
+      seen.add(position);
+      positions.set(seed.id, seen);
+    }
+  }
+
+  assert.ok(positions.size >= 2, "the round returned too few choice questions");
+  for (const [id, seen] of positions) {
+    assert.ok(seen.size > 1, `question ${id} always puts the correct option in the same place`);
+  }
+});
+
+test("the pre-answer evidence describes the map without repeating the solution", () => {
+  const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
+
+  for (const question of seedHistoryQuestions) {
+    const data = question.data;
+    if (data.kind !== "interpretation") continue;
+    const evidence = normalize(data.evidence);
+    const correct = data.options.find(({ id }) => id === data.correctOptionId);
+    assert.ok(correct);
+    assert.ok(
+      !evidence.includes(normalize(correct.label)),
+      `question ${question.id} repeats the correct option above the map`,
+    );
+    assert.ok(
+      !evidence.includes(normalize(question.answerLabel)),
+      `question ${question.id} repeats the answer label above the map`,
+    );
+  }
+});
+
 test("interpretation questions point at features that exist in the shipped map data", () => {
   const borders = new Map<string, Set<string>>();
   const overlays = new Map<string, Set<string>>();
@@ -140,18 +224,36 @@ test("interpretation questions point at features that exist in the shipped map d
     overlays.set(slice, new Set(mapData(`overlays-${slice}`).features.map(({ properties }) => properties.id)));
   }
 
+  let countryHighlights = 0;
+  let overlayHighlights = 0;
+
   for (const { id, data } of seedHistoryQuestions) {
     if (data.kind !== "interpretation") continue;
     const revealSlice: HistoryMapSliceId = data.revealSlice ?? data.map.slice;
     for (const highlightId of data.revealHighlightIds) {
-      const known = overlays.get(revealSlice)!.has(highlightId) || borders.get(revealSlice)!.has(highlightId);
-      assert.ok(known, `question ${id} highlights ${highlightId}, which is not in slice ${revealSlice}`);
+      const inBorders = borders.get(revealSlice)!.has(highlightId);
+      const inOverlays = overlays.get(revealSlice)!.has(highlightId);
+      assert.ok(
+        inBorders || inOverlays,
+        `question ${id} highlights ${highlightId}, which is not in slice ${revealSlice}`,
+      );
+      // Poudarek mora pripadati natanko enemu sloju, sicer ga eden od njiju ne izriše
+      assert.ok(
+        inBorders !== inOverlays,
+        `question ${id} highlights ${highlightId}, which is in both map sources of slice ${revealSlice}`,
+      );
+      if (inBorders) countryHighlights += 1;
+      else overlayHighlights += 1;
     }
     const slices = [data.map.slice, data.map.compareSlice].filter(Boolean) as HistoryMapSliceId[];
     for (const slice of slices) {
-      assert.ok(overlays.get(slice)!.size >= 0 && borders.get(slice)!.size > 0);
+      assert.ok(borders.get(slice)!.size > 0);
     }
   }
+
+  // Obe vrsti poudarkov morata biti v uporabi, sicer en sloj ne bi bil potreben
+  assert.ok(countryHighlights > 0, "no question highlights a country");
+  assert.ok(overlayHighlights > 0, "no question highlights an occupation zone or a front");
 });
 
 test("a round holds three location, two participants and one interpretation question", () => {
