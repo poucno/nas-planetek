@@ -14,18 +14,18 @@
 }
 
 .correct {
-  border-color: #9acfac;
-  background: #e6f4ea;
+  border-color: var(--c-9acfac-bd);
+  background: var(--c-e6f4ea-bg);
 }
 
 .close {
-  border-color: #e5c76b;
-  background: #fff5d6;
+  border-color: var(--c-e5c76b-bd);
+  background: var(--c-fff5d6-bg);
 }
 
 .incorrect {
-  border-color: #e4a0a5;
-  background: #fbe9e9;
+  border-color: var(--c-e4a0a5-bd);
+  background: var(--c-fbe9e9-bg);
   animation: incorrect-panel-pulse 1.5s ease-in-out 2;
 }
 

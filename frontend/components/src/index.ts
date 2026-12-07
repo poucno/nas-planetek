@@ -13,6 +13,7 @@ export type {
   EuropeMapDisplay,
   EuropeMapProps,
   EuropeMapRefHandle,
+  EuropeMapTheme,
 } from './components/EuropeMap';
 export { default as FloatingPanel } from './components/FloatingPanel';
 export type { FloatingPanelPosition, FloatingPanelProps } from './components/FloatingPanel';

@@ -271,8 +271,8 @@
 }
 
 button.account {
-  border-color: #c7d7ff;
-  color: #2f4aa5;
+  border-color: var(--c-b6d2ff-bd);
+  color: var(--c-385eae-fg);
   cursor: pointer;
   font-weight: 800;
   transition: transform 140ms;
@@ -292,9 +292,9 @@ button.account:hover {
   align-items: center;
   gap: 0.45rem;
   padding: 0 0.9rem;
-  border: 1px solid rgb(255 255 255 / 65%);
+  border: var(--border-glass);
   border-radius: 999px;
-  background: rgb(255 255 255 / 55%);
+  background: var(--panel-translucent);
   color: var(--color-text-strong);
   cursor: pointer;
   font: inherit;
@@ -321,7 +321,7 @@ button.account:hover {
 
 .localCoopActive {
   border-color: var(--color-primary);
-  background: #edf2ff;
+  background: var(--color-hover);
   color: var(--color-primary);
 }
 
@@ -329,7 +329,7 @@ button.account:hover {
   width: min(220px, calc(100vw - 1.5rem));
   padding: 1rem;
   border: var(--border-glass);
-  border-bottom: 3px solid #2878c7;
+  border-bottom: 3px solid var(--c-2878c7-bd);
   border-radius: 1.1rem;
   background: var(--color-surface);
   box-shadow: var(--shadow-floating);
@@ -364,7 +364,7 @@ button.account:hover {
 }
 
 .localScoreRow[aria-current='true'] {
-  background: #edf2ff;
+  background: var(--color-hover);
   font-weight: 800;
 }
 
@@ -375,7 +375,7 @@ button.account:hover {
 
 .localScoreValue {
   flex-shrink: 0;
-  color: #2878c7;
+  color: var(--c-2878c7-fg);
   font-variant-numeric: tabular-nums;
 }
 
@@ -484,7 +484,7 @@ button.account:focus-visible,
   margin-bottom: 0.8rem;
   overflow: hidden;
   border-radius: 0.8rem;
-  background: #eef2f8;
+  background: var(--color-hover);
   aspect-ratio: 16 / 9;
 }
 
@@ -515,11 +515,11 @@ button.account:focus-visible,
   left: 50%;
   width: min(36rem, calc(100% - 2rem));
   transform: translateX(-50%);
-  border: 1px solid #f1c5a5;
+  border: 1px solid var(--c-f1c5a5-bd);
   border-radius: 0.75rem;
-  background: #fff8f1;
+  background: var(--c-fff8f1-bg);
   box-shadow: var(--shadow-floating);
-  color: #713e20;
+  color: var(--c-713e20-fg);
   font-size: 0.85rem;
   line-height: 1.45;
 }
@@ -530,7 +530,7 @@ button.account:focus-visible,
 }
 
 .notices p + p {
-  border-top: 1px solid #f1c5a5;
+  border-top: 1px solid var(--c-f1c5a5-bd);
 }
 
 @media (min-width: 601px) {
@@ -580,15 +580,15 @@ button.account:focus-visible,
 }
 
 .answerFeedbackGood strong {
-  color: #2f7d4d;
+  color: var(--color-success);
 }
 
 .answerFeedbackClose strong {
-  color: #96650a;
+  color: var(--c-a8750e-fg);
 }
 
 .answerFeedbackBad strong {
-  color: #b9414b;
+  color: var(--c-c13d3d-fg);
 }
 
 @media (max-width: 600px) {

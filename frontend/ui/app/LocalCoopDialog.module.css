@@ -41,7 +41,7 @@
 
 .eyebrow {
   margin: 0 0 0.4rem;
-  color: #526bc0;
+  color: var(--color-eyebrow);
   font-size: 0.7rem;
   font-weight: 850;
   letter-spacing: 0.14em;
@@ -84,13 +84,13 @@
 }
 
 .modeOption:hover {
-  border-color: #b9c4dc;
+  border-color: var(--color-border-hover);
   color: var(--color-text);
 }
 
 .modeOptionActive {
   border-color: var(--color-primary);
-  background: #edf2ff;
+  background: var(--color-hover);
   color: var(--color-primary);
 }
 
@@ -113,7 +113,7 @@
 
 .addPlayerButton {
   padding: 0.3rem 0.7rem;
-  border: 1px solid #d5dcec;
+  border: 1px solid var(--color-border-strong);
   border-radius: 999px;
   background: var(--color-card);
   color: var(--color-primary);
@@ -123,7 +123,7 @@
 }
 
 .addPlayerButton:hover:not(:disabled) {
-  background: #edf2ff;
+  background: var(--color-hover);
 }
 
 .addPlayerButton:disabled {
@@ -155,7 +155,7 @@
   flex: 1;
   height: 2.5rem;
   padding: 0 0.8rem;
-  border: 1px solid #d5dcec;
+  border: 1px solid var(--color-border-strong);
   border-radius: 0.65rem;
   background: var(--color-surface);
   color: var(--color-text);
@@ -183,9 +183,9 @@
 }
 
 .removeButton:hover {
-  border-color: #f1b6b1;
-  background: #fdecea;
-  color: #b3261e;
+  border-color: var(--c-f1b6b1-bd);
+  background: var(--color-danger-tint);
+  color: var(--color-danger);
 }
 
 .roundsRow {
@@ -211,7 +211,7 @@
   width: 2rem;
   height: 2rem;
   place-items: center;
-  border: 1px solid #d5dcec;
+  border: 1px solid var(--color-border-strong);
   border-radius: 0.55rem;
   background: var(--color-surface);
   color: var(--color-text-strong);
@@ -261,9 +261,9 @@
 }
 
 .resetButton:hover:not(:disabled) {
-  border-color: #f1b6b1;
-  background: #fdecea;
-  color: #b3261e;
+  border-color: var(--c-f1b6b1-bd);
+  background: var(--color-danger-tint);
+  color: var(--color-danger);
 }
 
 .resetButton:disabled {
@@ -278,7 +278,7 @@
   border: 0;
   border-radius: 0.7rem;
   background: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-on-fill);
   cursor: pointer;
   font-size: 0.88rem;
   font-weight: 750;

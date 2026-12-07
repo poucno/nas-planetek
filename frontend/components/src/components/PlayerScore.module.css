@@ -7,7 +7,7 @@
   gap: 0.55rem;
   padding: 0.65rem 0.95rem;
   border-radius: 1rem;
-  border-bottom: 3px solid #2878C7;
+  border-bottom: 3px solid var(--c-2878c7-bd);
   box-shadow: 0 8px 28px rgb(20 30 45 / 15%);
   color: var(--color-text-strong);
 }
@@ -21,7 +21,7 @@
 }
 
 .scoreValue {
-  color: #2878C7;
+  color: var(--c-2878c7-fg);
   font-size: 1.65rem;
   font-weight: 900;
   line-height: 1;

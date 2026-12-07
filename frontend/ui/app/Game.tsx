@@ -44,6 +44,7 @@ import {
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, HISTORY_MODE, type GameData, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import { useTheme } from './useTheme';
 import { useAuth } from './useAuth';
 import AccountControls from './AccountControls';
 import AppLoadingSpinner from './AppLoadingSpinner';
@@ -156,6 +157,7 @@ const formatDistance = (distanceKm: number) =>
 function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [isLocalCoop, setIsLocalCoop] = useState(false);
   const [isLocalCoopOpen, setIsLocalCoopOpen] = useState(false);
   const [localPlayers, setLocalPlayers] = useState<string[]>(defaultLocalPlayers);
@@ -742,7 +744,9 @@ function Game() {
       <div className={styles.map}>
         <div aria-hidden="true" className={styles.starfield} />
         <EuropeMap
+          key={theme}
           ref={mapRef}
+          theme={theme}
           geojson={geojson}
           display={display}
           style={{ width: '100vw', height: '100vh' }}
@@ -851,6 +855,16 @@ function Game() {
               />
               <span className={styles.helpLabel} aria-hidden="true">
                 {gameText.instructions.eyebrow}
+              </span>
+            </span>
+            <span className={styles.helpControl}>
+              <GameButton
+                type={theme === 'dark' ? 'light-mode' : 'dark-mode'}
+                ariaLabel={theme === 'dark' ? gameText.theme.toLight : gameText.theme.toDark}
+                onClick={toggleTheme}
+              />
+              <span className={styles.helpLabel} aria-hidden="true">
+                {theme === 'dark' ? gameText.theme.toLight : gameText.theme.toDark}
               </span>
             </span>
           </FloatingPanel>

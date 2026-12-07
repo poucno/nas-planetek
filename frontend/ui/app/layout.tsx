@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import '@nas-planetek/components/style.css';
 import './globals.css';
 import { gameText } from './gameText';
+import { themeInitScript } from './themeScript';
 
 export const metadata: Metadata = {
   title: gameText.metadata.title,
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="sl">
+    <html lang="sl" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

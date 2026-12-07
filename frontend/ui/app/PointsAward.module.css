@@ -1,9 +1,9 @@
 .points {
   display: block;
-  color: var(--color-success, #16803c);
+  color: var(--color-success, var(--c-16803c-fg));
   font-size: 1rem;
   font-weight: 850;
-  text-shadow: 0 1px 3px rgb(255 255 255 / 75%);
+  text-shadow: 0 1px 3px var(--text-halo);
   animation: points-float 1.2s ease-out forwards;
 }
 

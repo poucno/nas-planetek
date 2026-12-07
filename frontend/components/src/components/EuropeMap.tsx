@@ -44,7 +44,22 @@ const COUNTRY_FILL_COLOR: ExpressionSpecification = [
 
   '#daa208',
 ];
-const COUNTRY_OUTLINE_COLOR = '#f5f5f5';
+const MAP_THEMES = {
+  light: {
+    style: 'https://tiles.openfreemap.org/styles/liberty',
+    water: '#b9ddf0',
+    globeBase: '#f4f0e8',
+    outline: '#f5f5f5',
+    fillOpacity: 0.38,
+  },
+  dark: {
+    style: 'https://tiles.openfreemap.org/styles/dark',
+    water: '#0d2238',
+    globeBase: '#151c2e',
+    outline: '#8a96b4',
+    fillOpacity: 0.42,
+  },
+} as const;
 /* Barva, ki se ne ponovi v paleti držav, da je iskana država nedvoumna. */
 const HIGHLIGHT_FILL_COLOR = '#0bbcd6';
 
@@ -145,9 +160,13 @@ export type EuropeMapDisplay = {
   lockNavigation?: boolean;
 };
 
+export type EuropeMapTheme = 'light' | 'dark';
+
 type MapProps = {
   display?: EuropeMapDisplay;
   geojson: FeatureCollection<Geometry, GeoJsonProperties>;
+  /** Chosen when the map is created, remount the map (change its key) to switch theme. */
+  theme?: EuropeMapTheme;
 
   onLoaded?: () => void;
   onClick?: (data: EuropeMapClickEvent) => void;
@@ -163,9 +182,10 @@ const updateSymbolVisibility = (map: MapGL, layer: LayerSpecification) => {
 
   const shouldHide =
     layer.type === 'symbol' ||
-    /^(road|tunnel|bridge|building|aeroway)/.test(id) ||
+    /^(road|tunnel|bridge|building|aeroway|highway|railway)/.test(id) ||
     /park|protected|national/i.test(id) ||
     id === 'boundary_3' ||
+    id === 'boundary_state' ||
     [
       'landcover_grass',
       'landcover_ice',
@@ -262,15 +282,16 @@ const containsPoint = (
 
 const createMap = (
   container: HTMLDivElement,
-  { display, geojson }: MapProps,
+  { display, geojson, theme = 'light' }: MapProps,
 ): MapGL => {
+  const mapTheme = MAP_THEMES[theme];
   const compactAttribution =
     typeof window !== 'undefined' &&
     window.matchMedia('(max-width: 600px)').matches;
 
   const map = new MapGL({
     container,
-    style: 'https://tiles.openfreemap.org/styles/liberty',
+    style: mapTheme.style,
     center: INITIAL_VIEW.center,
     zoom: INITIAL_VIEW.zoom,
     minZoom: 3,
@@ -311,7 +332,7 @@ const createMap = (
     });
 
     if (map.getLayer('water')) {
-      map.setPaintProperty('water', 'fill-color', '#b9ddf0');
+      map.setPaintProperty('water', 'fill-color', mapTheme.water);
     }
 
     map.addSource(GLOBE_BASE_SOURCE, {
@@ -331,7 +352,7 @@ const createMap = (
       type: 'fill',
       source: GLOBE_BASE_SOURCE,
       paint: {
-        'fill-color': '#f4f0e8',
+        'fill-color': mapTheme.globeBase,
         'fill-opacity': 1,
       },
     }, 'water');
@@ -347,7 +368,7 @@ const createMap = (
       source: 'data',
       paint: {
         'fill-color': COUNTRY_FILL_COLOR,
-        'fill-opacity': 0.38,
+        'fill-opacity': mapTheme.fillOpacity,
       },
     }, 'water');
 
@@ -356,7 +377,7 @@ const createMap = (
       type: 'line',
       source: 'data',
       paint: {
-        'line-color': COUNTRY_OUTLINE_COLOR,
+        'line-color': mapTheme.outline,
         'line-width': 1.7,
         'line-opacity': 0.85,
       },
@@ -379,7 +400,7 @@ const createMap = (
       source: 'data',
       filter: NOTHING_FILTER,
       paint: {
-        'line-color': COUNTRY_OUTLINE_COLOR,
+        'line-color': mapTheme.outline,
         'line-width': 4.2,
         'line-opacity': 1,
       },
@@ -390,7 +411,7 @@ const createMap = (
 };
 
 const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
-  const { display, geojson, onClick, onLoaded, ...rest } = props;
+  const { display, geojson, theme, onClick, onLoaded, ...rest } = props;
 
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<MapGL>(null);
@@ -422,7 +443,7 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
 
   useEffect(() => {
     if (mapContainer.current && !mapInstance.current) {
-      const instance = createMap(mapContainer.current, { display, geojson });
+      const instance = createMap(mapContainer.current, { display, geojson, theme });
 
       instance.on('idle', () => handlersRef.current.onLoaded?.());
       instance.on('click', (event) => {
