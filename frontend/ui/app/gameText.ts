@@ -67,7 +67,6 @@ export const gameText = {
     incorrectLabel: 'Napačno',
     reviewLabel: 'Pregled',
     answersHeading: 'Tvoji odgovori',
-    questionLabel: (questionNumber: number) => `Vprašanje ${questionNumber}`,
     correctAnswerLabel: (answer: string) => `Odgovor: ${answer}`,
     pointsUnit: 'točk',
     replayLabel: 'Igraj znova',

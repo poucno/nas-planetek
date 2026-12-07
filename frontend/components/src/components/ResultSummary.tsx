@@ -22,7 +22,6 @@ export type ResultSummaryContent = {
   incorrectLabel: ReactNode;
   reviewLabel: ReactNode;
   answersHeading: ReactNode;
-  questionLabel: (questionNumber: number) => ReactNode;
   correctAnswerLabel: (answer: ReactNode) => ReactNode;
   pointsUnit: ReactNode;
   replayLabel: ReactNode;
@@ -152,9 +151,6 @@ const ResultSummary = ({
             return (
               <article className={`${styles.questionResult} ${qualityClass}`} key={index}>
                 <div className={styles.cardHeader}>
-                  <span className={styles.questionNumber}>
-                    {content.questionLabel(index + 1)}
-                  </span>
                   <span className={statusClass}>{statusLabel}</span>
                 </div>
 

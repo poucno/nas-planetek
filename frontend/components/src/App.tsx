@@ -121,7 +121,6 @@ const RESULT_SUMMARY_CONTENT: ResultSummaryContent = {
   partiallyCorrectLabel: 'Close',
   reviewLabel: 'Review',
   answersHeading: 'Answer review',
-  questionLabel: (number) => `Question ${number}`,
   correctAnswerLabel: (answer) => <>Correct answer: {answer}</>,
   pointsUnit: 'pts',
   replayLabel: 'Replay demo',
