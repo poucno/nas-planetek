@@ -264,3 +264,20 @@ test('occupation zone names stay out of the legend until the answer is in', () =
   assert.deepEqual(historyLegendZones(zones, false), []);
   assert.deepEqual(historyLegendZones(zones, true), zones);
 });
+
+test('schematic occupation areas are separated from the documented zones', () => {
+  for (const slice of ['1941', '1944']) {
+    const { features } = data(`overlays-${slice}`);
+    const occupation = features.filter(({ properties }) => properties.kind === 'occupation');
+    const schematic = occupation.filter(({ properties }) => !properties.zone);
+    const zones = occupation.filter(({ properties }) => properties.zone);
+
+    assert.ok(schematic.length > 0, `${slice} has no schematic area to key in the legend`);
+    for (const { properties } of schematic) {
+      assert.match(properties.label, /shematsko/i);
+    }
+    for (const { properties } of zones) {
+      assert.ok(['de', 'it', 'hu', 'ndh'].includes(properties.zone), `unknown zone ${properties.zone}`);
+    }
+  }
+});

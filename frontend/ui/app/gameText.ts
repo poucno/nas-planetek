@@ -134,6 +134,7 @@ export const gameText = {
     legend: {
       border: 'državna meja',
       occupation: 'okupacijsko območje',
+      schematic: 'shematsko prikazano območje (črtkana obroba)',
       front: 'približen potek fronte',
       switcher: 'Izberi prerez zemljevida',
       summary: 'Legenda, prereza in viri karte',

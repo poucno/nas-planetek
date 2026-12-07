@@ -97,6 +97,13 @@
   opacity: 0.75;
 }
 
+.schematicSwatch {
+  height: 0.55rem;
+  border: 0.1rem dashed var(--color-text-strong);
+  border-radius: 0.2rem;
+  background: var(--c-6b7280-bg, transparent);
+}
+
 .frontSwatch {
   height: 0.2rem;
   background-image: linear-gradient(90deg, var(--c-d99a19-bg) 60%, transparent 60%);

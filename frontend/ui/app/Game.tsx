@@ -170,6 +170,7 @@ const HISTORY_LEGEND_LABELS = {
   occupation: gameText.history.legend.occupation,
   front: gameText.history.legend.front,
   compare: gameText.history.legend.switcher,
+  schematic: gameText.history.legend.schematic,
   attribution: gameText.history.legend.attribution,
 };
 
@@ -281,6 +282,10 @@ function Game() {
   const historyHasFront = (historySlice?.overlays.features ?? []).some(
     ({ properties }) => properties?.kind === 'front',
   );
+  // Shematsko prikazana območja (brez pripadnosti dokumentiranemu območju) imajo črtkano obrobo
+  const historyHasSchematicArea = (historySlice?.overlays.features ?? []).some(
+    ({ properties }) => properties?.kind === 'occupation' && !properties?.zone,
+  );
   const historySliceOptions = historyMapView
     ? [historyMapView.slice, historyMapView.compareSlice]
         .filter((slice, index, list): slice is HistoryMapSliceId =>
@@ -296,6 +301,7 @@ function Game() {
       caption={historySlice.caption}
       borderNote={historySlice.borderNote}
       zones={historyLegendZones(historyZones, game.historyFeedback !== null)}
+      hasSchematicArea={historyHasSchematicArea}
       hasFront={historyHasFront}
       labelsNote={
         game.historyFeedback ? gameText.history.legend.labelsShown : gameText.history.legend.labelsHidden

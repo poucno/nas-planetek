@@ -222,6 +222,8 @@ const HISTORY_BORDERS_LAYER = 'history-borders-line';
 const HISTORY_OVERLAYS_SOURCE = 'history-overlays-source';
 const HISTORY_OCCUPATION_FILL_LAYER = 'history-occupation-fill';
 const HISTORY_OCCUPATION_LINE_LAYER = 'history-occupation-line';
+/* Shematsko prikazana območja (npr. predvojni obris Poljske) dobijo črtkano obrobo. */
+const HISTORY_SCHEMATIC_LINE_LAYER = 'history-schematic-line';
 const HISTORY_FRONT_LAYER = 'history-front-line';
 const HISTORY_HIGHLIGHT_FILL_LAYER = 'history-highlight-fill';
 const HISTORY_HIGHLIGHT_LINE_LAYER = 'history-highlight-line';
@@ -549,6 +551,7 @@ const removeHistoryLayers = (map: MapGL) => {
     HISTORY_HIGHLIGHT_LINE_LAYER,
     HISTORY_HIGHLIGHT_FILL_LAYER,
     HISTORY_FRONT_LAYER,
+    HISTORY_SCHEMATIC_LINE_LAYER,
     HISTORY_OCCUPATION_LINE_LAYER,
     HISTORY_OCCUPATION_FILL_LAYER,
     HISTORY_BORDERS_LAYER,
@@ -579,6 +582,7 @@ const HISTORY_LAYER_ORDER = [
   HISTORY_BORDERS_LAYER,
   HISTORY_OCCUPATION_FILL_LAYER,
   HISTORY_OCCUPATION_LINE_LAYER,
+  HISTORY_SCHEMATIC_LINE_LAYER,
   HISTORY_FRONT_LAYER,
   HISTORY_HIGHLIGHT_FILL_LAYER,
   HISTORY_HIGHLIGHT_LINE_LAYER,
@@ -742,12 +746,27 @@ const syncHistoryLayers = (
       id: HISTORY_OCCUPATION_LINE_LAYER,
       type: 'line',
       source: HISTORY_OVERLAYS_SOURCE,
-      filter: ['==', ['get', 'kind'], 'occupation'],
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['has', 'zone']],
       paint: {
         'line-color': HISTORY_OCCUPATION_FILL_COLOR,
         // Najmanjše območje (NDH) dobi debelejšo črto, da je vidno tudi v širšem pogledu
         'line-width': ['case', ['==', ['get', 'zone'], 'ndh'], 2.4, 1.6],
         'line-opacity': 0.85,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_SCHEMATIC_LINE_LAYER)) {
+    map.addLayer({
+      id: HISTORY_SCHEMATIC_LINE_LAYER,
+      type: 'line',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['!', ['has', 'zone']]],
+      paint: {
+        'line-color': HISTORY_OCCUPATION_FILL_COLOR,
+        'line-width': 1.6,
+        'line-opacity': 0.85,
+        'line-dasharray': [2, 1.5],
       },
     });
   }

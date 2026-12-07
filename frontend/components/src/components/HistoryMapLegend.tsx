@@ -7,6 +7,7 @@ export type HistoryMapLegendLabels = {
   occupation: ReactNode;
   front: ReactNode;
   compare: ReactNode;
+  schematic: ReactNode;
   attribution: ReactNode;
 };
 
@@ -19,6 +20,8 @@ export type HistoryMapLegendProps = {
   caption: ReactNode;
   borderNote: ReactNode;
   zones: { zone: HistoryZone; label: ReactNode }[];
+  /** Shematsko prikazano območje (črtkana obroba) je na prerezu. */
+  hasSchematicArea?: boolean;
   hasFront: boolean;
   /** Explains when the country, city, river and front names appear on the map. */
   labelsNote?: ReactNode;
@@ -35,6 +38,7 @@ const HistoryMapLegend = ({
   caption,
   borderNote,
   zones,
+  hasSchematicArea,
   hasFront,
   labelsNote,
   labels,
@@ -78,6 +82,12 @@ const HistoryMapLegend = ({
           {label}
         </li>
       ))}
+      {hasSchematicArea && (
+        <li className={styles.item}>
+          <span className={`${styles.swatch} ${styles.schematicSwatch}`} aria-hidden="true" />
+          {labels.schematic}
+        </li>
+      )}
       {hasFront && (
         <li className={styles.item}>
           <span className={`${styles.swatch} ${styles.frontSwatch}`} aria-hidden="true" />
