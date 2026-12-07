@@ -130,6 +130,8 @@ export const gameText = {
       front: 'približen potek fronte',
       switcher: 'Izberi prerez zemljevida',
       attribution: 'Viri karte',
+      labelsHidden: 'Imena držav, mest, okupacijskih območij in fronte se prikažejo po oddaji odgovora.',
+      labelsShown: 'Na karti so izpisana imena držav, mest, rek in fronte.',
     },
     zones: {
       de: 'nemško okupacijsko območje',

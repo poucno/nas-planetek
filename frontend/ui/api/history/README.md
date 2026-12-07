@@ -6,6 +6,9 @@ Dated slices used by the history quiz map. Every slice has two layers:
 - `overlays-<year>.json` - occupation zones and approximate front lines,
 - `land-europe.json` - physical base (land polygons) clipped to the map window.
 
+- `rivers-europe.json` - river courses with Slovenian names, shown on every history slice,
+- `places-europe.json` - larger cities and the places used by the quiz, labelled after an answer.
+
 ## Sources and licences
 
 - **State borders**: CShapes 2.0 (Weidmann, Nils B.; Kuse, Doreen; Gleditsch, Kristian Skrede, 2010), Center for Comparative
@@ -15,6 +18,9 @@ Dated slices used by the history quiz map. Every slice has two layers:
 - **Physical base**: Natural Earth 1:50m land, public domain, <https://www.naturalearthdata.com/about/terms-of-use/>.
 - **1941 occupation zones in Slovenia**: approximate polygons drawn after the research project *Okupacijske meje*
   (<https://okupacijskemeje.si/preface.html>). The described borders are a teaching approximation, not a survey.
+- **Rivers and cities**: Natural Earth 1:10m rivers/lake centerlines and 1:50m populated places,
+  public domain. Rivers that Natural Earth does not carry (Soča, Somme, Vardar) are drawn by hand from
+  known place coordinates and are approximate. City names are the Slovenian exonyms used in the quiz.
 - **Front lines**: approximate polylines between well-known anchor places (western front 1917, Soča front 1917, eastern
   front September 1941 and June 1944). They show the general course only.
 

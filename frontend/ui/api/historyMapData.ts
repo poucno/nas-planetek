@@ -12,6 +12,8 @@ import overlays1939 from './history/overlays-1939.json';
 import overlays1941 from './history/overlays-1941.json';
 import overlays1944 from './history/overlays-1944.json';
 import landEurope from './history/land-europe.json';
+import placesEurope from './history/places-europe.json';
+import riversEurope from './history/rivers-europe.json';
 import type { HistoryMapSlice, HistoryMapSliceId } from './types';
 
 // Dated historical slices: borders from CShapes 2.0, physical base from Natural Earth,
@@ -86,6 +88,12 @@ export const HISTORY_MAP_ATTRIBUTION = {
 };
 
 export const getHistoryMapLand = (): FeatureCollection => landEurope as FeatureCollection;
+
+/** Important European rivers, drawn on every historical slice so river hints can be followed. */
+export const getHistoryMapRivers = (): FeatureCollection => riversEurope as FeatureCollection;
+
+/** Cities and places labelled after the answer, with their Slovenian names. */
+export const getHistoryMapPlaces = (): FeatureCollection => placesEurope as FeatureCollection;
 
 export const getHistoryMapSlice = (id: HistoryMapSliceId): HistoryMapSlice => ({
   ...SLICES[id],

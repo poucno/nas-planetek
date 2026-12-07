@@ -34,7 +34,13 @@ import type {
   ResultSummaryContent,
 } from '@nas-planetek/components';
 import { getBundledMapGeoData } from '@/api/mapGeoData';
-import { getHistoryMapLand, getHistoryMapSlice, HISTORY_MAP_ATTRIBUTION } from '@/api/historyMapData';
+import {
+  getHistoryMapLand,
+  getHistoryMapPlaces,
+  getHistoryMapRivers,
+  getHistoryMapSlice,
+  HISTORY_MAP_ATTRIBUTION,
+} from '@/api/historyMapData';
 import { ApiError } from '@/api/api';
 import { checkHistoryAnswer, getHistoryQuestions } from '@/api/apiHistoryService';
 import { saveGameResult } from '@/api/apiProfileService';
@@ -154,6 +160,8 @@ const COUNTRY_TO_GEOJSON: Record<string, string[]> = {
 // Europe map shipped with the app, it never changes at runtime
 const geojson = getBundledMapGeoData();
 const historyLand = getHistoryMapLand();
+const historyRivers = getHistoryMapRivers();
+const historyPlaces = getHistoryMapPlaces();
 
 const HISTORY_ZONE_IDS: HistoryZone[] = ['de', 'it', 'hu'];
 
@@ -254,6 +262,10 @@ function Game() {
           slices: historySlices,
           activeSliceId: historySlice.id,
           highlightIds: game.historyHighlightIds,
+          rivers: historyRivers,
+          places: historyPlaces,
+          // Imena držav, mest, območij in fronte razkrijemo šele po oddaji odgovora
+          showLabels: game.historyFeedback !== null,
           attribution: HISTORY_MAP_ATTRIBUTION.text,
         }
       : undefined;
@@ -279,6 +291,9 @@ function Game() {
       borderNote={historySlice.borderNote}
       zones={historyZones}
       hasFront={historyHasFront}
+      labelsNote={
+        game.historyFeedback ? gameText.history.legend.labelsShown : gameText.history.legend.labelsHidden
+      }
       labels={HISTORY_LEGEND_LABELS}
       attribution={HISTORY_MAP_ATTRIBUTION}
     />

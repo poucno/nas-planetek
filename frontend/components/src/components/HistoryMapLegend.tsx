@@ -20,6 +20,8 @@ export type HistoryMapLegendProps = {
   borderNote: ReactNode;
   zones: { zone: HistoryZone; label: ReactNode }[];
   hasFront: boolean;
+  /** Explains when the country, city, river and front names appear on the map. */
+  labelsNote?: ReactNode;
   labels: HistoryMapLegendLabels;
   attribution: { text: ReactNode; links: { title: string; url: string }[] };
   className?: string;
@@ -34,6 +36,7 @@ const HistoryMapLegend = ({
   borderNote,
   zones,
   hasFront,
+  labelsNote,
   labels,
   attribution,
   className,
@@ -84,6 +87,7 @@ const HistoryMapLegend = ({
     </ul>
 
     <p className={styles.note}>{borderNote}</p>
+    {labelsNote && <p className={styles.note}>{labelsNote}</p>}
 
     <p className={styles.attribution}>
       <span className={styles.attributionLabel}>{labels.attribution}</span> {attribution.text}

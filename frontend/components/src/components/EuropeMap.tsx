@@ -57,8 +57,12 @@ const MAP_THEMES = {
       border: '#38425c',
       borderOpacity: 0.9,
       occupationOpacity: 0.38,
+      fillOpacity: 0.34,
       front: '#b8460f',
       highlight: '#0b7285',
+      river: '#3f86b5',
+      label: '#232c42',
+      labelHalo: 'rgba(255, 255, 255, 0.88)',
     },
   },
   dark: {
@@ -72,8 +76,12 @@ const MAP_THEMES = {
       border: '#c3cee6',
       borderOpacity: 0.85,
       occupationOpacity: 0.5,
+      fillOpacity: 0.3,
       front: '#ff9a5a',
       highlight: '#63d4e0',
+      river: '#5f9fd0',
+      label: '#e8edf8',
+      labelHalo: 'rgba(9, 15, 28, 0.85)',
     },
   },
 } as const;
@@ -152,6 +160,62 @@ const HISTORY_OCCUPATION_LINE_LAYER = 'history-occupation-line';
 const HISTORY_FRONT_LAYER = 'history-front-line';
 const HISTORY_HIGHLIGHT_FILL_LAYER = 'history-highlight-fill';
 const HISTORY_HIGHLIGHT_LINE_LAYER = 'history-highlight-line';
+const HISTORY_COUNTRY_FILL_LAYER = 'history-country-fill';
+const HISTORY_COUNTRY_LABELS_SOURCE = 'history-country-labels-source';
+const HISTORY_COUNTRY_LABELS_LAYER = 'history-country-labels';
+const HISTORY_ZONE_LABELS_LAYER = 'history-zone-labels';
+const HISTORY_FRONT_LABELS_LAYER = 'history-front-labels';
+const HISTORY_RIVERS_SOURCE = 'history-rivers-source';
+const HISTORY_RIVERS_LAYER = 'history-rivers-line';
+const HISTORY_RIVER_LABELS_LAYER = 'history-river-labels';
+const HISTORY_PLACES_SOURCE = 'history-places-source';
+const HISTORY_PLACE_LABELS_LAYER = 'history-place-labels';
+
+/* Barve držav, enake paleti kot pri ostalih načinih igre, da so meje ločljive. */
+const HISTORY_COUNTRY_PALETTE = ['#4bd472', '#da0468', '#d22a04', '#3807dc', '#d89206', '#daa208'];
+const HISTORY_LABEL_FONTS = ['Open Sans Regular', 'Arial Unicode MS Regular'];
+
+const countryColor = (id: string) => {
+  let hash = 0;
+  for (let index = 0; index < id.length; index += 1) {
+    hash = (hash * 31 + id.charCodeAt(index)) % 9973;
+  }
+  return HISTORY_COUNTRY_PALETTE[hash % HISTORY_COUNTRY_PALETTE.length];
+};
+
+const countryFillColor = (
+  features: Feature<Geometry, GeoJsonProperties>[],
+): ExpressionSpecification => {
+  const stops: string[] = [];
+  for (const feature of features) {
+    const id = String(feature.properties?.id ?? '');
+    if (id) stops.push(id, countryColor(id));
+  }
+  const expression = [
+    'match',
+    ['get', 'id'],
+    ...stops,
+    HISTORY_COUNTRY_PALETTE[HISTORY_COUNTRY_PALETTE.length - 1],
+  ] as unknown as ExpressionSpecification;
+  return expression;
+};
+
+const labelPointCollection = (
+  features: Feature<Geometry, GeoJsonProperties>[],
+): FeatureCollection<Geometry, GeoJsonProperties> => ({
+  type: 'FeatureCollection',
+  features: features.flatMap((feature) => {
+    const { label, labelLng, labelLat } = feature.properties ?? {};
+    if (typeof label !== 'string' || typeof labelLng !== 'number' || typeof labelLat !== 'number') {
+      return [];
+    }
+    return [{
+      type: 'Feature' as const,
+      properties: { id: feature.properties?.id, kind: 'country-label', label },
+      geometry: { type: 'Point' as const, coordinates: [labelLng, labelLat] },
+    }];
+  }),
+});
 
 const HISTORY_OCCUPATION_FILL_COLOR: ExpressionSpecification = [
   'match',
@@ -223,6 +287,12 @@ export type EuropeMapHistory = {
   activeSliceId: string;
   /** Feature ids highlighted after the answer is checked. */
   highlightIds?: string[];
+  /** Rivers of the physical base, always drawn so river hints can be followed. */
+  rivers?: FeatureCollection<Geometry, GeoJsonProperties>;
+  /** Cities and places, labelled once the answer is checked. */
+  places?: FeatureCollection<Geometry, GeoJsonProperties>;
+  /** Country, place, occupation zone and front names are revealed with the answer. */
+  showLabels?: boolean;
   attribution: string;
 };
 
@@ -352,25 +422,70 @@ const historyHighlightFilter = (ids: string[] | undefined): FilterSpecification 
 
 const removeHistoryLayers = (map: MapGL) => {
   for (const layer of [
+    HISTORY_PLACE_LABELS_LAYER,
+    HISTORY_RIVER_LABELS_LAYER,
+    HISTORY_COUNTRY_LABELS_LAYER,
+    HISTORY_FRONT_LABELS_LAYER,
+    HISTORY_ZONE_LABELS_LAYER,
     HISTORY_HIGHLIGHT_LINE_LAYER,
     HISTORY_HIGHLIGHT_FILL_LAYER,
     HISTORY_FRONT_LAYER,
     HISTORY_OCCUPATION_LINE_LAYER,
     HISTORY_OCCUPATION_FILL_LAYER,
     HISTORY_BORDERS_LAYER,
+    HISTORY_COUNTRY_FILL_LAYER,
+    HISTORY_RIVERS_LAYER,
     HISTORY_LAND_LAYER,
   ]) {
     if (map.getLayer(layer)) map.removeLayer(layer);
   }
 
-  for (const source of [HISTORY_OVERLAYS_SOURCE, HISTORY_BORDERS_SOURCE, HISTORY_LAND_SOURCE]) {
+  for (const source of [
+    HISTORY_PLACES_SOURCE,
+    HISTORY_COUNTRY_LABELS_SOURCE,
+    HISTORY_RIVERS_SOURCE,
+    HISTORY_OVERLAYS_SOURCE,
+    HISTORY_BORDERS_SOURCE,
+    HISTORY_LAND_SOURCE,
+  ]) {
     if (map.getSource(source)) map.removeSource(source);
+  }
+};
+
+const HISTORY_LAYER_ORDER = [
+  HISTORY_LAND_LAYER,
+  HISTORY_COUNTRY_FILL_LAYER,
+  HISTORY_RIVERS_LAYER,
+  HISTORY_BORDERS_LAYER,
+  HISTORY_OCCUPATION_FILL_LAYER,
+  HISTORY_OCCUPATION_LINE_LAYER,
+  HISTORY_FRONT_LAYER,
+  HISTORY_HIGHLIGHT_FILL_LAYER,
+  HISTORY_HIGHLIGHT_LINE_LAYER,
+  HISTORY_COUNTRY_LABELS_LAYER,
+  HISTORY_ZONE_LABELS_LAYER,
+  HISTORY_FRONT_LABELS_LAYER,
+  HISTORY_RIVER_LABELS_LAYER,
+  HISTORY_PLACE_LABELS_LAYER,
+];
+
+const reorderHistoryLayers = (map: MapGL) => {
+  for (const layer of HISTORY_LAYER_ORDER) {
+    if (map.getLayer(layer)) map.moveLayer(layer);
   }
 };
 
 const syncHistoryLayers = (
   map: MapGL,
-  { land, history, theme }: { land?: FeatureCollection<Geometry, GeoJsonProperties>; history?: EuropeMapHistory; theme: EuropeMapTheme },
+  {
+    land,
+    history,
+    theme,
+  }: {
+    land?: FeatureCollection<Geometry, GeoJsonProperties>;
+    history?: EuropeMapHistory;
+    theme: EuropeMapTheme;
+  },
 ) => {
   const colors = MAP_THEMES[theme].history;
   const slice = history
@@ -382,41 +497,92 @@ const syncHistoryLayers = (
     return;
   }
 
-  if (land) {
-    const data = land as FeatureCollection<Geometry, GeoJsonProperties>;
-    if (map.getSource(HISTORY_LAND_SOURCE)) {
-      (map.getSource(HISTORY_LAND_SOURCE) as GeoJSONSource).setData(data);
-    } else {
-      map.addSource(HISTORY_LAND_SOURCE, { type: 'geojson', data });
-    }
+  const borders = slice.borders as FeatureCollection<Geometry, GeoJsonProperties>;
+  const overlays = slice.overlays as FeatureCollection<Geometry, GeoJsonProperties>;
+  const showLabels = history.showLabels ?? false;
+  const labelVisibility = showLabels ? 'visible' : 'none';
 
+  const setSource = (
+    id: string,
+    data: FeatureCollection<Geometry, GeoJsonProperties>,
+    attribution?: string,
+  ) => {
+    const source = map.getSource(id);
+    if (source) {
+      (source as GeoJSONSource).setData(data);
+    } else {
+      map.addSource(id, { type: 'geojson', data, attribution });
+    }
+  };
+
+  if (land) {
+    setSource(HISTORY_LAND_SOURCE, land as FeatureCollection<Geometry, GeoJsonProperties>);
     if (!map.getLayer(HISTORY_LAND_LAYER)) {
       map.addLayer({
         id: HISTORY_LAND_LAYER,
         type: 'fill',
         source: HISTORY_LAND_SOURCE,
-        paint: {
-          'fill-color': colors.land,
-          'fill-opacity': colors.landOpacity,
-        },
+        paint: { 'fill-color': colors.land, 'fill-opacity': colors.landOpacity },
       });
     }
   }
 
-  if (map.getSource(HISTORY_BORDERS_SOURCE)) {
-    (map.getSource(HISTORY_BORDERS_SOURCE) as GeoJSONSource).setData(slice.borders);
-  } else {
-    map.addSource(HISTORY_BORDERS_SOURCE, {
-      type: 'geojson',
-      data: slice.borders,
-      attribution: history.attribution,
+  setSource(HISTORY_BORDERS_SOURCE, borders, history.attribution);
+  setSource(HISTORY_OVERLAYS_SOURCE, overlays);
+  setSource(HISTORY_COUNTRY_LABELS_SOURCE, labelPointCollection(borders.features));
+  if (history.rivers) setSource(HISTORY_RIVERS_SOURCE, history.rivers as FeatureCollection<Geometry, GeoJsonProperties>);
+  if (history.places) setSource(HISTORY_PLACES_SOURCE, history.places as FeatureCollection<Geometry, GeoJsonProperties>);
+
+  // Vsaka država dobi svojo barvo, kot pri ostalih načinih igre
+  if (!map.getLayer(HISTORY_COUNTRY_FILL_LAYER)) {
+    map.addLayer({
+      id: HISTORY_COUNTRY_FILL_LAYER,
+      type: 'fill',
+      source: HISTORY_BORDERS_SOURCE,
+      paint: { 'fill-color': countryFillColor(borders.features), 'fill-opacity': colors.fillOpacity },
     });
+  } else {
+    map.setPaintProperty(HISTORY_COUNTRY_FILL_LAYER, 'fill-color', countryFillColor(borders.features));
+    map.setPaintProperty(HISTORY_COUNTRY_FILL_LAYER, 'fill-opacity', colors.fillOpacity);
   }
 
-  if (map.getSource(HISTORY_OVERLAYS_SOURCE)) {
-    (map.getSource(HISTORY_OVERLAYS_SOURCE) as GeoJSONSource).setData(slice.overlays);
-  } else {
-    map.addSource(HISTORY_OVERLAYS_SOURCE, { type: 'geojson', data: slice.overlays });
+  // Reke so del fizične podlage in so vidne tudi pred odgovorom
+  if (map.getSource(HISTORY_RIVERS_SOURCE)) {
+    if (!map.getLayer(HISTORY_RIVERS_LAYER)) {
+      map.addLayer({
+        id: HISTORY_RIVERS_LAYER,
+        type: 'line',
+        source: HISTORY_RIVERS_SOURCE,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': colors.river,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 6, 1.6, 9, 2.6],
+          'line-opacity': 0.85,
+        },
+      });
+    }
+
+    if (!map.getLayer(HISTORY_RIVER_LABELS_LAYER)) {
+      map.addLayer({
+        id: HISTORY_RIVER_LABELS_LAYER,
+        type: 'symbol',
+        source: HISTORY_RIVERS_SOURCE,
+        layout: {
+          'symbol-placement': 'line',
+          'text-field': ['get', 'name'],
+          'text-font': HISTORY_LABEL_FONTS,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 3, 8, 6, 10, 9, 12],
+          'text-letter-spacing': 0.08,
+          'text-max-angle': 40,
+          'text-padding': 4,
+        },
+        paint: {
+          'text-color': colors.river,
+          'text-halo-color': colors.labelHalo,
+          'text-halo-width': 1.2,
+        },
+      });
+    }
   }
 
   if (!map.getLayer(HISTORY_BORDERS_LAYER)) {
@@ -430,6 +596,8 @@ const syncHistoryLayers = (
         'line-opacity': colors.borderOpacity,
       },
     });
+  } else {
+    map.setPaintProperty(HISTORY_BORDERS_LAYER, 'line-color', colors.border);
   }
 
   if (!map.getLayer(HISTORY_OCCUPATION_FILL_LAYER)) {
@@ -465,10 +633,7 @@ const syncHistoryLayers = (
       type: 'line',
       source: HISTORY_OVERLAYS_SOURCE,
       filter: ['==', ['get', 'kind'], 'front'],
-      layout: {
-        'line-cap': 'round',
-        'line-join': 'round',
-      },
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': colors.front,
         'line-width': 2.8,
@@ -485,10 +650,7 @@ const syncHistoryLayers = (
       type: 'fill',
       source: HISTORY_OVERLAYS_SOURCE,
       filter,
-      paint: {
-        'fill-color': colors.highlight,
-        'fill-opacity': 0.24,
-      },
+      paint: { 'fill-color': colors.highlight, 'fill-opacity': 0.24 },
     });
   } else {
     map.setFilter(HISTORY_HIGHLIGHT_FILL_LAYER, filter);
@@ -500,19 +662,119 @@ const syncHistoryLayers = (
       type: 'line',
       source: HISTORY_OVERLAYS_SOURCE,
       filter,
-      paint: {
-        'line-color': colors.highlight,
-        'line-width': 3.4,
-        'line-opacity': 1,
-      },
+      paint: { 'line-color': colors.highlight, 'line-width': 3.4, 'line-opacity': 1 },
     });
   } else {
     map.setFilter(HISTORY_HIGHLIGHT_LINE_LAYER, filter);
   }
 
-  if (map.getLayer(HISTORY_BORDERS_LAYER)) {
-    map.setPaintProperty(HISTORY_BORDERS_LAYER, 'line-color', colors.border);
+  // Imena držav se prikažejo šele po oddaji odgovora
+  if (!map.getLayer(HISTORY_COUNTRY_LABELS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_COUNTRY_LABELS_LAYER,
+      type: 'symbol',
+      source: HISTORY_COUNTRY_LABELS_SOURCE,
+      layout: {
+        'text-field': ['get', 'label'],
+        'text-font': HISTORY_LABEL_FONTS,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 3, 9, 5, 11, 7, 13],
+        'text-transform': 'uppercase',
+        'text-letter-spacing': 0.06,
+        'text-max-width': 6,
+        'text-padding': 6,
+        visibility: labelVisibility,
+      },
+      paint: {
+        'text-color': colors.label,
+        'text-halo-color': colors.labelHalo,
+        'text-halo-width': 1.3,
+      },
+    });
   }
+
+  if (!map.getLayer(HISTORY_ZONE_LABELS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_ZONE_LABELS_LAYER,
+      type: 'symbol',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['==', ['get', 'kind'], 'occupation'],
+      layout: {
+        'text-field': ['get', 'label'],
+        'text-font': HISTORY_LABEL_FONTS,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 5, 9, 7, 11, 9, 13],
+        'text-max-width': 7,
+        'text-padding': 4,
+        visibility: labelVisibility,
+      },
+      paint: {
+        'text-color': colors.label,
+        'text-halo-color': colors.labelHalo,
+        'text-halo-width': 1.4,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_FRONT_LABELS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_FRONT_LABELS_LAYER,
+      type: 'symbol',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['==', ['get', 'kind'], 'front'],
+      layout: {
+        'symbol-placement': 'line',
+        'text-field': ['get', 'label'],
+        'text-font': HISTORY_LABEL_FONTS,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 3, 9, 6, 11, 8, 13],
+        'text-letter-spacing': 0.05,
+        'text-max-angle': 30,
+        visibility: labelVisibility,
+      },
+      paint: {
+        'text-color': colors.front,
+        'text-halo-color': colors.labelHalo,
+        'text-halo-width': 1.3,
+      },
+    });
+  }
+
+  if (map.getSource(HISTORY_PLACES_SOURCE) && !map.getLayer(HISTORY_PLACE_LABELS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_PLACE_LABELS_LAYER,
+      type: 'symbol',
+      source: HISTORY_PLACES_SOURCE,
+      layout: {
+        'text-field': ['get', 'name'],
+        'text-font': HISTORY_LABEL_FONTS,
+        'text-size': [
+          'interpolate', ['linear'], ['zoom'],
+          3, ['case', ['==', ['get', 'capital'], 1], 10, 8.5],
+          6, ['case', ['==', ['get', 'capital'], 1], 12, 10.5],
+          9, ['case', ['==', ['get', 'capital'], 1], 14, 12.5],
+        ],
+        'text-max-width': 7,
+        'text-padding': 3,
+        visibility: labelVisibility,
+      },
+      paint: {
+        'text-color': colors.label,
+        'text-halo-color': colors.labelHalo,
+        'text-halo-width': 1.3,
+      },
+    });
+  }
+
+  for (const labelLayer of [
+    HISTORY_COUNTRY_LABELS_LAYER,
+    HISTORY_ZONE_LABELS_LAYER,
+    HISTORY_FRONT_LABELS_LAYER,
+    HISTORY_PLACE_LABELS_LAYER,
+  ]) {
+    if (map.getLayer(labelLayer)) {
+      map.setLayoutProperty(labelLayer, 'visibility', labelVisibility);
+    }
+  }
+
+  reorderHistoryLayers(map);
 };
 
 const createMap = (
