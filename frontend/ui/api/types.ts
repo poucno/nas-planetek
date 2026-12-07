@@ -112,24 +112,57 @@ export type HistoryEra = 'ww1' | 'ww2';
 export type HistoryOption = { id: string; label: string };
 export type HistorySource = { title: string; url: string };
 
+export type HistoryMapSliceId = '1914' | '1917' | '1921' | '1939' | '1941' | '1944';
+
+/** Where the map opens for a question: the slice, an optional comparison slice and the view. */
+export type HistoryMapView = {
+  slice: HistoryMapSliceId;
+  compareSlice?: HistoryMapSliceId;
+  center: LngLat;
+  zoom: number;
+};
+
+/** Markings the map adds once the answer is checked. */
+export type HistoryMapReveal = {
+  slice: HistoryMapSliceId;
+  center: LngLat;
+  zoom: number;
+  highlightIds: string[];
+};
+
+export type HistoryMapSlice = {
+  id: HistoryMapSliceId;
+  date: string;
+  caption: string;
+  borderNote: string;
+  borders: MapGeoData;
+  overlays: MapGeoData;
+};
+
 export type HistoryQuestion = Pick<Question, 'id' | 'prompt' | 'hint'> & {
   period: string;
+  map: HistoryMapView;
 } & (
   | { kind: 'location' }
   | { kind: 'participants'; options: HistoryOption[] }
+  | { kind: 'interpretation'; options: HistoryOption[]; evidence: string }
 );
 
 export type HistoryAnswer =
   | { kind: 'location'; coordinates: LngLat }
-  | { kind: 'participants'; optionIds: string[] };
+  | { kind: 'participants'; optionIds: string[] }
+  | { kind: 'interpretation'; optionId: string };
 
 export type HistoryFeedback = Pick<QuestionAnswerFeedback, 'points' | 'correctness'> & {
   answerLabel: string;
   explanation: string;
+  significance: string;
   sources: HistorySource[];
+  reveal: HistoryMapReveal;
 } & (
   | { kind: 'location'; correctAnswer: LngLat; distanceKm: number }
   | { kind: 'participants'; correctAnswer: string[] }
+  | { kind: 'interpretation'; correctAnswer: string }
 );
 
 export interface GameResultDetail {

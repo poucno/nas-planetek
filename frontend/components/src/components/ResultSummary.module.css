@@ -351,3 +351,52 @@
     min-height: 10rem;
   }
 }
+
+.reviewDetails {
+  margin-top: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--tint-strong);
+  color: var(--c-303747-fg);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.reviewSummary {
+  cursor: pointer;
+  color: var(--color-primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reviewPlace {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0.55rem 0 0;
+  color: var(--c-17191e-fg);
+}
+
+.reviewText {
+  margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.reviewText > span {
+  display: block;
+  color: var(--c-596477-fg);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.reviewSources {
+  margin: 0.25rem 0 0;
+  padding-left: 1rem;
+}
+
+.reviewSources a {
+  color: var(--color-primary);
+}
