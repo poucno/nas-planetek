@@ -10,6 +10,7 @@ import {
   type FilterSpecification,
   type LayerSpecification,
   type LngLat,
+  type LngLatLike,
   type ExpressionSpecification,
 } from 'maplibre-gl';
 import { HISTORY_ZONE_COLORS } from './historyZoneColors';
@@ -171,7 +172,7 @@ export interface EuropeMapRefHandle {
   showAnswerLocation: (lngLat: LngLat) => void;
   addDottedLine: (start: LngLat, end: LngLat) => void;
   /** Moves the map to a dated slice view, used by the history quiz. */
-  focusHistory: (center: LngLat, zoom: number) => void;
+  focusHistory: (center: LngLatLike, zoom: number) => void;
 
   addAnswerMarker: (lngLat: LngLat) => Marker | null;
   addAnswerPopup: (
