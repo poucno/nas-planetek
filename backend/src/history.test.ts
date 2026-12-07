@@ -254,6 +254,39 @@ test("interpretation clues describe only what is visible before the answer", () 
   }
 });
 
+test("interpretation clues never rely on names that are hidden before the answer", () => {
+  const places = (mapData("places-europe") as unknown as {
+    features: { properties: { name?: string } }[];
+  }).features.map(({ properties }) => String(properties.name));
+  const hiddenNames = [
+    ...places,
+    // mesta in reke, ki jih karta pred oddajo ne označi, a so jih prejšnje različice namigov zahtevale
+    "Moskva", "Moskve", "Leningrad", "Leningrada", "Minsk", "Minska", "Smolensk", "Smolenska",
+    "Dnepr", "Dnjepr", "Dnjepra", "Visla", "Visle", "Kijev", "Kijeva", "Volga", "Volge",
+  ];
+
+  for (const question of seedHistoryQuestions) {
+    if (question.data.kind !== "interpretation") continue;
+    const text = `${question.data.evidence} ${question.hint}`;
+    for (const name of hiddenNames) {
+      assert.ok(
+        !text.includes(name),
+        `question ${question.id} points at ${name}, which the map only labels after the answer`,
+      );
+    }
+    // Besedilni opis mora zadoščati tudi učencu, ki karte ne more prebrati
+    assert.match(
+      question.data.evidence,
+      /Tudi brez karte:/,
+      `question ${question.id} has no observation for the case without the map`,
+    );
+    assert.ok(
+      !/preveri, mimo katerih krajev|preberi imena/i.test(text),
+      `question ${question.id} still asks the player to read hidden labels`,
+    );
+  }
+});
+
 test("the 1941 Slovene question keeps Bela krajina Italian and the NDH area small", () => {
   const question = seedHistoryQuestions.find(({ id }) => id === 22);
   assert.ok(question && question.data.kind === "interpretation");
@@ -299,11 +332,14 @@ test("the Poland question compares a state with an occupied territory", () => {
   assert.ok(revealHighlightIds.includes("poland-occupied-1941"));
   assert.match(evidence, /1939/);
   assert.match(evidence, /1941/);
-  // Dokaz mora opisati vidne razlike med prerezoma, ne pa povedati odgovora
-  assert.match(evidence, /polno državno mejo/);
+  // Dokaz mora opisati vidno razliko v polnilu, ne pa povedati odgovora
+  assert.match(evidence, /barvo države/);
   assert.match(evidence, /črtkano obrobo/);
   assert.match(evidence, /shematsko/);
   assert.doesNotMatch(evidence, /okupacijsko območje|okupirano/);
+  // Polne meje sosedov ostanejo izrisane, zato dokaz ne sme trditi, da izginejo
+  assert.match(evidence, /Meje sosednjih držav so na obeh prerezih izrisane enako/);
+  assert.doesNotMatch(evidence, /meje ni več|meja izgine/);
   assert.match(question.prompt, /Nemčija in Sovjetska zveza/);
   assert.match(question.explanation, /1\. septembra 1939/);
   assert.match(question.explanation, /17\. septembra/);

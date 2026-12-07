@@ -322,7 +322,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     data: interpretation({
       map: { slice: "1914", compareSlice: "1921", center: { lat: 46.15, lng: 13.85 }, zoom: 6.4 },
       evidence:
-        "Primerjaj potek državne meje med Alpami in Jadranom na obeh prerezih. Leta 1914 sega Avstro-Ogrska do morja, leta 1921 pa si isto območje delita Italija in Kraljevina Srbov, Hrvatov in Slovencev. Na vsakem prerezu poglej, kako daleč proti vzhodu sega zahodna država.",
+        "Primerjaj potek državne meje med Alpami in Jadranom na obeh prerezih. Leta 1914 sega Avstro-Ogrska do morja, leta 1921 pa si isto območje delita Italija in Kraljevina Srbov, Hrvatov in Slovencev. Na vsakem prerezu poglej, kako daleč proti vzhodu sega zahodna država in kje seka reko, ki teče proti morju. Tudi brez karte: zahodna država se je po letu 1920 razširila proti vzhodu, saj je segala dlje od morja v notranjost.",
       revealSlice: "1921",
       revealHighlightIds: ["italy-sardinia", "yugoslavia"],
       options: [
@@ -351,7 +351,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     data: interpretation({
       map: { slice: "1917", compareSlice: "1914", center: { lat: 46.15, lng: 13.75 }, zoom: 6.6 },
       evidence:
-        "Na prerezu 1917 poišči črtkano črto fronte in primerjaj njen položaj s prerezom 1914. Preveri, mimo katerih krajev poteka in kako daleč je od slovenskih krajev ob Soči.",
+        "Na prerezu 1917 poišči črtkano črto fronte in jo primerjaj s prerezom 1914, kjer je na tem območju ni. Leta 1917 se črta vije po dolini reke, ki teče od visokih gora na severu proti morju na jugozahodu, in se konča ob morju. Tudi brez karte: črta se začne v visokih gorah in se konča ob morju.",
       revealHighlightIds: ["front-isonzo-1917"],
       options: [
         {
@@ -379,7 +379,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     data: interpretation({
       map: { slice: "1921", compareSlice: "1914", center: { lat: 47.6, lng: 17.5 }, zoom: 4.4 },
       evidence:
-        "Na prerezu 1914 je v srednji Evropi ena velika država z enotnim ozemljem. Na prerezu 1921 primerjaj isti prostor: meje so drugačne, na ozemlju je več samostojnih območij z različnimi barvami.",
+        "Na prerezu 1914 je v srednji Evropi ena velika država z enotnim ozemljem. Na prerezu 1921 primerjaj isti prostor: meje so drugačne, na ozemlju je več samostojnih območij z različnimi barvami. Tudi brez karte: leta 1914 je bilo v srednji Evropi eno samo veliko cesarstvo, leta 1921 pa je na istem prostoru več manjših držav.",
       revealHighlightIds: ["austria", "hungary", "czechoslovakia", "yugoslavia"],
       options: [
         {
@@ -584,8 +584,8 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     data: interpretation({
       map: { slice: "1941", compareSlice: "1939", center: { lat: 46.1, lng: 14.8 }, zoom: 7 },
       evidence:
-        "Na prerezu 1939 je tisto slovensko ozemlje, ki je takrat spadalo k Jugoslaviji, del ene države brez notranjih mej. Na prerezu 1941 je isto ozemlje razdeljeno na več barvnih območij. Eno od njih je majhno in leži ob Savi južno od Brežic.",
-      revealHighlightIds: ["zone-si-de", "zone-si-it", "zone-si-hu", "zone-si-ndh"],
+        "Na prerezu 1939 je tisto slovensko ozemlje, ki je takrat spadalo k Jugoslaviji, del ene države brez notranjih mej. Na prerezu 1941 je isto ozemlje razdeljeno na več barvnih območij. Eno od njih je majhno in leži ob Savi južno od Brežic. Tudi brez karte: isto ozemlje je leta 1941 prekrilo več barvnih območij, eno od njih je majhno in ločeno od drugih.",
+      revealHighlightIds: ["zone-si-de", "zone-si-it", "zone-si-hu", "zone-si-ndh", "zone-si-ndh-cedem"],
       options: [
         {
           id: "razdeljena",
@@ -604,7 +604,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     era: "ww2",
     period: "Primerjava 1941 in 1944",
     prompt: "Kaj pokaže primerjava poteka vzhodne fronte med septembrom 1941 in junijem 1944?",
-    hint: "Primerjaj oddaljenost črtkane črte fronte od Moskve in od Varšave.",
+    hint: "Na obeh prerezih poglej, kje se črta začne in konča ob morju ter kje v sredini poteka glede na sivo shematsko območje na zahodu.",
     answerLabel: "Fronta se je premaknila proti zahodu; junija 1944 je potekala že po vzhodni Poljski in ob Karpatih.",
     explanation: "Leta 1941 je fronta segala do Leningrada, Smolenska in Dnjepra. Do junija 1944 so sovjetske enote potisnile nemške sile nazaj proti Visli in Karpatom, a Wehrmacht je še vedno držal velik del Poljske in Baltskega prostora.",
     significance:
@@ -614,7 +614,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
       map: { slice: "1941", compareSlice: "1944", center: { lat: 52, lng: 27.5 }, zoom: 4 },
       revealSlice: "1944",
       evidence:
-        "Na prerezu septembra 1941 poišči črtkano črto fronte in jo primerjaj s prerezom junija 1944: kako daleč poteka od Leningrada, Moskve, Minska in Varšave.",
+        "Na obeh prerezih se črtkana črta začne ob vzhodnem koncu Finskega zaliva in konča ob Črnem morju, zato jo najdeš brez imen krajev. Leta 1941 je njen srednji del daleč vzhodno od sivega shematskega območja na zahodu; junija 1944 črta v sredini poteka čez to sivo območje, ob obeh morjih pa se premakne le za okoli sto kilometrov. Tudi brez karte: v sredini karte je ista črta leta 1944 več kot 700 kilometrov zahodneje kot leta 1941.",
       revealHighlightIds: ["front-east-1944"],
       options: [
         {
@@ -645,7 +645,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     data: interpretation({
       map: { slice: "1939", compareSlice: "1941", center: { lat: 52.3, lng: 19.5 }, zoom: 4.2 },
       evidence:
-        "Na prerezu junija 1939 je Poljska obarvana kot država in ima polno državno mejo. Na prerezu jeseni 1941 te barve in te meje ni več; čez isti predvojni obris je položen sivo obarvan sloj s črtkano obrobo, ki ga legenda označi kot shematsko prikazano območje.",
+        "Na prerezu junija 1939 je poljsko ozemlje obarvano z barvo države. Na prerezu jeseni 1941 te barve ni več; čez isti predvojni obris je položen sivo obarvan sloj s črtkano obrobo, ki ga legenda označi kot shematsko prikazano območje. Meje sosednjih držav so na obeh prerezih izrisane enako. Tudi brez karte: barva države izgine in isto območje dobi drugačen vzorec.",
       revealSlice: "1941",
       revealHighlightIds: ["poland-occupied-1941", "germany--prussia", "russia--soviet-union"],
       options: [

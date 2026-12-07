@@ -62,12 +62,17 @@ primerjavo s prerezom 1939. Naloga velja za tisti del slovenskega ozemlja, ki je
 Jugoslaviji; Primorska je bila po rapalski pogodbi že pred vojno v Italiji in zato ni del primerjave. Na
 severu je nemško območje (Štajerska, Gorenjska), na jugu in zahodu italijansko (Ljubljana z Notranjsko
 in Dolenjsko, torej tudi Bela krajina in Kočevje), v Prekmurju pa madžarsko. Neodvisna država Hrvaška je
-dobila le pet vasi na desnem bregu Save južno od Brežic (približno 20 km²), zato je to območje na karti
-majhno in označeno kot približek. Dijak izbere trditev o razdelitvi tega ozemlja, po oddaji pa se območja
-obarvajo in se ob razlagi izpišejo posledice za prebivalstvo.
+dobila le pet vasi južno od Brežic (približno 20 km²), zato vsaka vas dobi svoj majhen kvadrat, Čedem na
+Gorjancih pa je označen ločeno; hrvaška Bregana ostane zunaj. Dijak izbere trditev o razdelitvi tega
+ozemlja, po oddaji pa se območja obarvajo in se ob razlagi izpišejo posledice za prebivalstvo.
 
 **Poljska med junijem 1939 in jesenjo 1941.** Dokaz pred oddajo ne ponavlja odgovora, ampak opisuje
-vidne razlike: na prerezu 1939 je Poljska obarvana kot država in ima polno državno mejo, na prerezu 1941 pa te
-barve in meje ni več, čez isti predvojni obris pa je položen sivo obarvan sloj s črtkano obrobo. Črtkana
-obroba je v legendi označena kot shematsko prikazano območje; notranjih upravnih mej ne rišemo, ker jih
-vir ne dokumentira na tej ravni podrobnosti.
+vidno razliko v polnilu: na prerezu 1939 je poljsko ozemlje obarvano z barvo države, na prerezu 1941 te barve
+ni več, čez isti predvojni obris pa je položen sivo obarvan sloj s črtkano obrobo. Ta sloj ima v legendi svoj
+ključ (shematsko prikazano območje), meje sosednjih držav pa ostanejo izrisane enako na obeh prerezih, zato
+dokaz tega ne zanika. Notranjih upravnih mej ne rišemo, ker jih vir ne dokumentira na tej ravni podrobnosti.
+
+**Vzhodna fronta med septembrom 1941 in junijem 1944.** Dokaz ne omenja mest, ker so imena pred oddajo
+skrita. Opiše, da se črta na obeh prerezih začne ob vzhodnem koncu Finskega zaliva in konča ob Črnem morju,
+da je leta 1941 njen srednji del daleč vzhodno od sivega shematskega območja, leta 1944 pa poteka čez to
+območje, in da je premik v sredini karte več kot 700 km, ob obeh morjih pa le okoli 100 km.
