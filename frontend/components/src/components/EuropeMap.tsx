@@ -173,7 +173,10 @@ const HISTORY_PLACE_LABELS_LAYER = 'history-place-labels';
 
 /* Barve držav, enake paleti kot pri ostalih načinih igre, da so meje ločljive. */
 const HISTORY_COUNTRY_PALETTE = ['#4bd472', '#da0468', '#d22a04', '#3807dc', '#d89206', '#daa208'];
-const HISTORY_LABEL_FONTS = ['Open Sans Regular', 'Arial Unicode MS Regular'];
+/* Pisave, ki jih ponuja slog podlage; napačna družina vrne 404 in oznake se ne izrišejo. */
+const HISTORY_LABEL_FONTS = ['Noto Sans Regular'];
+const HISTORY_LABEL_FONTS_BOLD = ['Noto Sans Bold'];
+const HISTORY_LABEL_FONTS_ITALIC = ['Noto Sans Italic'];
 
 const countryColor = (id: string) => {
   let hash = 0;
@@ -570,7 +573,7 @@ const syncHistoryLayers = (
         layout: {
           'symbol-placement': 'line',
           'text-field': ['get', 'name'],
-          'text-font': HISTORY_LABEL_FONTS,
+          'text-font': HISTORY_LABEL_FONTS_ITALIC,
           'text-size': ['interpolate', ['linear'], ['zoom'], 3, 8, 6, 10, 9, 12],
           'text-letter-spacing': 0.08,
           'text-max-angle': 40,
@@ -676,7 +679,7 @@ const syncHistoryLayers = (
       source: HISTORY_COUNTRY_LABELS_SOURCE,
       layout: {
         'text-field': ['get', 'label'],
-        'text-font': HISTORY_LABEL_FONTS,
+        'text-font': HISTORY_LABEL_FONTS_BOLD,
         'text-size': ['interpolate', ['linear'], ['zoom'], 3, 9, 5, 11, 7, 13],
         'text-transform': 'uppercase',
         'text-letter-spacing': 0.06,
