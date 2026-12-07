@@ -222,7 +222,8 @@ const HISTORY_BORDERS_LAYER = 'history-borders-line';
 const HISTORY_OVERLAYS_SOURCE = 'history-overlays-source';
 const HISTORY_OCCUPATION_FILL_LAYER = 'history-occupation-fill';
 const HISTORY_OCCUPATION_LINE_LAYER = 'history-occupation-line';
-/* Shematsko prikazana območja (npr. predvojni obris Poljske) dobijo črtkano obrobo. */
+/* Shematsko prikazana območja (npr. predvojni obris Poljske) dobijo svoje polnilo in črtkano obrobo. */
+const HISTORY_SCHEMATIC_FILL_LAYER = 'history-schematic-fill';
 const HISTORY_SCHEMATIC_LINE_LAYER = 'history-schematic-line';
 const HISTORY_FRONT_LAYER = 'history-front-line';
 const HISTORY_HIGHLIGHT_FILL_LAYER = 'history-highlight-fill';
@@ -342,6 +343,9 @@ const HISTORY_OCCUPATION_FILL_COLOR: ExpressionSpecification = [
   'ndh', HISTORY_ZONE_COLORS.ndh,
   '#6b7280',
 ];
+
+/* Nevtralna siva za shematska območja, ki niso dokumentirana cona. */
+const HISTORY_SCHEMATIC_FILL_COLOR = '#6b7280';
 
 export interface EuropeMapRefHandle {
   remove: (r: Marker | Popup) => void;
@@ -552,6 +556,7 @@ const removeHistoryLayers = (map: MapGL) => {
     HISTORY_HIGHLIGHT_FILL_LAYER,
     HISTORY_FRONT_LAYER,
     HISTORY_SCHEMATIC_LINE_LAYER,
+    HISTORY_SCHEMATIC_FILL_LAYER,
     HISTORY_OCCUPATION_LINE_LAYER,
     HISTORY_OCCUPATION_FILL_LAYER,
     HISTORY_BORDERS_LAYER,
@@ -583,6 +588,7 @@ const HISTORY_LAYER_ORDER = [
   HISTORY_OCCUPATION_FILL_LAYER,
   HISTORY_OCCUPATION_LINE_LAYER,
   HISTORY_SCHEMATIC_LINE_LAYER,
+  HISTORY_SCHEMATIC_FILL_LAYER,
   HISTORY_FRONT_LAYER,
   HISTORY_HIGHLIGHT_FILL_LAYER,
   HISTORY_HIGHLIGHT_LINE_LAYER,
@@ -733,7 +739,7 @@ const syncHistoryLayers = (
       id: HISTORY_OCCUPATION_FILL_LAYER,
       type: 'fill',
       source: HISTORY_OVERLAYS_SOURCE,
-      filter: ['==', ['get', 'kind'], 'occupation'],
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['has', 'zone']],
       paint: {
         'fill-color': HISTORY_OCCUPATION_FILL_COLOR,
         'fill-opacity': colors.occupationOpacity,
@@ -752,6 +758,20 @@ const syncHistoryLayers = (
         // Najmanjše območje (NDH) dobi debelejšo črto, da je vidno tudi v širšem pogledu
         'line-width': ['case', ['==', ['get', 'zone'], 'ndh'], 2.4, 1.6],
         'line-opacity': 0.85,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_SCHEMATIC_FILL_LAYER)) {
+    map.addLayer({
+      id: HISTORY_SCHEMATIC_FILL_LAYER,
+      type: 'fill',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['!', ['has', 'zone']]],
+      paint: {
+        'fill-color': HISTORY_SCHEMATIC_FILL_COLOR,
+        // Shematsko območje mora biti jasno ločeno od barv držav
+        'fill-opacity': colors.occupationOpacity + 0.2,
       },
     });
   }

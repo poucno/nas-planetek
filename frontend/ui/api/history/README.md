@@ -20,10 +20,16 @@ Dated slices used by the history quiz map. Every slice has two layers:
   (<https://okupacijskemeje.si/preface.html>, chapters <https://okupacijskemeje.si/exh06-ch07.html> and
   <https://okupacijskemeje.si/exh07-ch02.html>). The zones start at the Rapallo border of 1920 and follow the
   German-Italian demarcation line north of Ljubljana. Bela krajina and Kočevje stayed in the Italian Ljubljana Province.
-  The Independent State of Croatia (NDH) received only five villages on the right bank of the Sava south of Brežice
-  (Bregansko selo - today Slovenska vas, Nova vas pri Mokricah, Jesenice na Dolenjskem, Obrežje and Čedem, roughly 20 km²
-  and about 800 inhabitants), so the NDH zone is a small, disclosed approximation around those villages instead of a
-  region. The described borders are a teaching approximation, not a survey.
+  The Independent State of Croatia (NDH) received only five villages south of Brežice (Bregansko selo - today Slovenska
+  vas, Nova vas pri Mokricah, Jesenice na Dolenjskem, Obrežje and Čedem, roughly 20 km² and about 800 inhabitants).
+  Instead of one hull that bridged the sites, the slice now marks each village with its own small square: four of them
+  in a MultiPolygon feature (`zone-si-ndh`) and the separate Čedem (`zone-si-ndh-cedem`) on the Gorjanci ridge, so the
+  Čedem square is also cut out of the Italian zone instead of being painted on top of it. Coordinates come from the
+  settlement articles on en.wikipedia.org (Slovenska vas 45.8416 N 15.6647 E, Nova vas pri Mokricah 45.8473 N
+  15.6805 E, Jesenice na Dolenjskem 45.8590 N 15.6907 E, Čedem 45.8442 N 15.5586 E) and GeoNames feature 3194255 for
+  Obrežje (45.8484 N 15.6939 E). Croatian Bregana (45.8383 N 15.6881 E) stays outside every mark. The marks cover about
+  6 km² of drawn area, which is deliberately smaller than the documented 20 km² of the five cadastral areas; they are a
+  teaching approximation, not a survey.
 - **Occupied Poland in 1941 and 1944**: CShapes keeps the Polish state polygon in those slices, although no Polish state
   existed then. The Polish state is therefore removed from the 1941 and 1944 slices and replaced by one occupation
   overlay that simply reuses the prewar outline, labelled as a schematic footprint. The overlay is drawn in a neutral

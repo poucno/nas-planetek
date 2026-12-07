@@ -105,9 +105,15 @@ test('occupation zones and fronts carry labels for the map', () => {
   );
   const fronts = data('overlays-1917').features.filter(({ properties }) => properties.kind === 'front');
 
-  assert.equal(zones.length, 4);
-  assert.deepEqual(zones.map(({ properties }) => properties.zone).sort(), ['de', 'hu', 'it', 'ndh']);
-  assert.ok(zones.every(({ properties }) => properties.label.length > 2));
+  // Štiri dokumentirana območja; NDH ima ločeno oznako za vas Čedem brez napisa
+  assert.equal(zones.length, 5);
+  assert.deepEqual(
+    [...new Set(zones.map(({ properties }) => properties.zone))].sort(),
+    ['de', 'hu', 'it', 'ndh'],
+  );
+  const labelled = zones.filter(({ properties }) => properties.label.length > 0);
+  assert.equal(labelled.length, 4, 'one NDH label is enough for the map');
+  assert.ok(labelled.every(({ properties }) => properties.label.length > 2));
   assert.equal(fronts.length, 2);
   assert.ok(fronts.every(({ properties }) => properties.label.length > 5));
 });
@@ -193,32 +199,64 @@ test('the 1941 zones follow the occupiers and skip pre-war Italian land', () => 
   assert.equal(zoneAt([13.7302, 45.5481]), undefined, 'Koper');
 });
 
-test('the NDH area covers only the documented villages south of Brežice', () => {
+test('the NDH area marks every documented village and nothing else', () => {
   const zones = data('overlays-1941').features.filter(
-    ({ properties }) => properties.zone === 'ndh',
+    ({ properties }) => properties.kind === 'occupation',
   );
-  assert.equal(zones.length, 1);
-  const [ndh] = zones;
-  const zoneAt = (coordinates) => inPolygon(coordinates, ndh.geometry.coordinates);
+  const ndh = zones.filter(({ properties }) => properties.zone === 'ndh');
+  assert.equal(ndh.length, 2, 'the Sava cluster and the separate Čedem mark');
 
-  // Five villages on the right bank of the Sava, about 20 km2 in total
+  const covers = (coordinates) =>
+    ndh.some(({ geometry }) => {
+      const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+      return polygons.some((rings) => inPolygon(coordinates, rings));
+    });
+
+  // Real coordinates: en.wikipedia settlement articles and GeoNames 3194255 for Obrežje
   for (const [village, coordinates] of Object.entries({
-    'Jesenice na Dolenjskem': [15.6633, 45.84],
-    'Slovenska vas': [15.6822, 45.8478],
-    'Nova vas pri Mokricah': [15.6981, 45.84],
-    Obrezje: [15.7183, 45.8487],
-    Čedem: [15.7292, 45.8364],
+    'Slovenska vas (Bregansko selo)': [15.6647, 45.8416],
+    'Nova vas pri Mokricah': [15.6805, 45.8473],
+    'Jesenice na Dolenjskem': [15.6907, 45.859],
+    Obrežje: [15.6939, 45.8484],
+    Čedem: [15.5586, 45.8442],
   })) {
-    assert.ok(zoneAt(coordinates), `${village} is missing from the NDH area`);
+    assert.ok(covers(coordinates), `${village} is missing from the NDH area`);
   }
 
-  // The area stays small and close to the Sava, it must not swallow Bela krajina
-  const ring = ndh.geometry.coordinates[0];
-  const lngs = ring.map(([lng]) => lng);
-  const lats = ring.map(([, lat]) => lat);
-  assert.ok(Math.max(...lngs) - Math.min(...lngs) < 0.15, 'NDH area is too wide');
-  assert.ok(Math.max(...lats) - Math.min(...lats) < 0.1, 'NDH area is too tall');
-  assert.ok(ndh.properties.label.length > 2 && ndh.properties.label.length < 20, 'label must stay short');
+  // Croatian Bregana, Bela krajina and Kočevje stay outside the NDH marks
+  for (const place of [[15.6881, 45.8383], [15.19, 45.57], [15.31, 45.65], [14.86, 45.64]]) {
+    assert.ok(!covers(place), `${place} must not be inside the NDH area`);
+  }
+
+  const cedem = ndh.find(({ properties }) => properties.id === 'zone-si-ndh-cedem');
+  assert.ok(cedem, 'Čedem is marked separately from the Sava cluster');
+  assert.equal(cedem.properties.label, '', 'only one NDH label belongs on the map');
+  assert.ok(
+    Object.keys(cedem.properties).includes('note'),
+    'the separate mark has to explain what it approximates',
+  );
+
+  const cluster = ndh.find(({ properties }) => properties.id === 'zone-si-ndh');
+  assert.equal(cluster.geometry.type, 'MultiPolygon');
+  assert.equal(cluster.geometry.coordinates.length, 4, 'one mark per clustered village');
+  assert.equal(cluster.properties.label, 'NDH (približno)');
+});
+
+test('no point belongs to two occupation zones', () => {
+  const zones = data('overlays-1941').features.filter(
+    ({ properties }) => properties.kind === 'occupation' && properties.zone,
+  );
+  const hits = (coordinates) =>
+    zones.filter(({ geometry }) => {
+      const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+      return polygons.some((rings) => inPolygon(coordinates, rings));
+    }).map(({ properties }) => properties.zone);
+
+  // Čedem was cut out of the Italian zone instead of being drawn on top of it
+  assert.deepEqual(hits([15.5586, 45.8442]), ['ndh']);
+  assert.deepEqual(hits([15.19, 45.57]), ['it']);
+  assert.deepEqual(hits([14.5058, 46.0569]), ['it']);
+  assert.deepEqual(hits([15.5899, 45.9048]), ['de']);
 });
 
 test('occupied Poland reuses the prewar outline on the wartime slices', () => {
