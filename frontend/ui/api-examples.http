@@ -120,6 +120,7 @@ Accept: application/json
 # Expected response:
 # {
 #   "hits": 1,
+#   "score": 900,
 #   "totalQuestions": 10,
 #   "elapsedMs": 16419,
 #   "rounds": [

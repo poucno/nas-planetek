@@ -62,7 +62,7 @@ const correctnessForPoints = (points: number): Correctness =>
 
 // Vrste odmerimo ločeno in ohranimo naključni vrstni red iz poizvedbe.
 export const makeHistoryRound = (shuffledQuestions: HistoryQuestion[]) => {
-  const remaining = { location: 3, participants: 3 };
+  const remaining = { location: 5, participants: 5 };
   const round = shuffledQuestions.filter(({ data }) => {
     if (remaining[data.kind] === 0) return false;
     remaining[data.kind] -= 1;

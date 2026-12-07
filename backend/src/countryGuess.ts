@@ -9,3 +9,12 @@ const normalizeName = (name: string) =>
 
 export const isAcceptedCountryName = (answer: string, acceptedNames: string[]) =>
   acceptedNames.some((name) => normalizeName(name) === normalizeName(answer));
+
+
+export const COUNTRY_GUESS_POINTS_PER_HIT = 1000;
+export const COUNTRY_GUESS_MAX_TIME_PENALTY = 500;
+
+export const scoreCountryGuess = (hits: number, elapsedMs: number) => {
+  const timePenalty = Math.min(COUNTRY_GUESS_MAX_TIME_PENALTY, Math.round(elapsedMs / 1000));
+  return Math.max(0, hits * COUNTRY_GUESS_POINTS_PER_HIT - timePenalty);
+};

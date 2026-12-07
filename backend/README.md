@@ -163,7 +163,7 @@ Pri mestih je odgovor pravilen do 30 km od mesta in delno pravilen do 150 km. Pr
 
 ## Igra Ugotovi državo
 
-Strežnik vodi celotno igro: izbere države, preverja odgovore, šteje zadetke in meri čas brez pavz. Štoparica na frontendu je samo prikaz, končni čas pride iz `finish`.
+Strežnik vodi celotno igro: izbere države, preverja odgovore, šteje zadetke in meri čas brez pavz. Štoparica na frontendu je samo prikaz, končni čas pride iz `finish`. Vsak zadetek prinese 1000 točk, od skupnega seštevka pa se glede na čas odšteje do 500 točk (1 točka na sekundo).
 
 | Tabela | Kaj hrani |
 | --- | --- |

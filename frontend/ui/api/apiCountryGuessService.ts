@@ -95,6 +95,7 @@ export const finishCountryGuessGame = async (gameId: string): Promise<CountryGue
   if (
     !isRecord(data) ||
     typeof data.hits !== 'number' ||
+    typeof data.score !== 'number' ||
     typeof data.totalQuestions !== 'number' ||
     typeof data.elapsedMs !== 'number' ||
     !Array.isArray(data.rounds) ||
@@ -105,6 +106,7 @@ export const finishCountryGuessGame = async (gameId: string): Promise<CountryGue
 
   return {
     hits: data.hits,
+    score: data.score,
     totalQuestions: data.totalQuestions,
     elapsedMs: data.elapsedMs,
     rounds: data.rounds,

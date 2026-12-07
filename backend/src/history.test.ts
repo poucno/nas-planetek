@@ -68,15 +68,15 @@ test("seed questions have valid answers, sources and sufficient distractors", ()
   }
 });
 
-test("a round contains three questions per kind without answer data", () => {
+test("a round contains five questions per kind without answer data", () => {
   for (const era of ["ww1", "ww2"]) {
     const available = seedHistoryQuestions.filter((question) => question.era === era);
     const shuffled = [...available].reverse();
     const round = makeHistoryRound(shuffled);
     assert.deepEqual(round.map(({ id }) => id), shuffled.map(({ id }) => id));
-    assert.equal(new Set(round.map(({ id }) => id)).size, 6);
-    assert.equal(round.filter(({ kind }) => kind === "location").length, 3);
-    assert.equal(round.filter(({ kind }) => kind === "participants").length, 3);
+    assert.equal(new Set(round.map(({ id }) => id)).size, 10);
+    assert.equal(round.filter(({ kind }) => kind === "location").length, 5);
+    assert.equal(round.filter(({ kind }) => kind === "participants").length, 5);
     for (const question of round) {
       const publicKeys = ["hint", "id", "kind", "period", "prompt"];
       if (question.kind === "participants") publicKeys.push("options");

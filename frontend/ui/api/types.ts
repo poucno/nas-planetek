@@ -85,6 +85,7 @@ export interface CountryGuessFeedback {
 
 export interface CountryGuessResult {
   hits: number;
+  score: number;
   totalQuestions: number;
   elapsedMs: number;
   rounds: {

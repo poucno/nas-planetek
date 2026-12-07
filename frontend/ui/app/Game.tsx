@@ -89,7 +89,7 @@ const LEADERBOARD_TABS = GAME_MODES.map(({ id, name }) => ({
 }));
 
 const maxPointsPerQuestion = 1000;
-const pointsPerCountryHit = 1;
+const pointsPerCountryHit = 1000;
 const STOPWATCH_INTERVAL_MS = 100;
 const DEFAULT_DISPLAY: EuropeMapDisplay = { country: true };
 const HISTORY_ERAS: HistoryEra[] = ['ww1', 'ww2'];
@@ -221,6 +221,10 @@ function Game() {
       ? currentQuestion.mapCountries
       : null;
   const lastResult = game.questionResults[game.questionResults.length - 1];
+  const countryGuessTimePenalty =
+    isCountryGuess && isQuizComplete
+      ? Math.max(0, game.correctAnswers * pointsPerCountryHit - game.points)
+      : 0;
   const notices = [isLocalCoop ? null : activeLeaderboardError, game.error].filter(
     (notice): notice is string => notice !== null,
   );
@@ -511,6 +515,7 @@ function Game() {
     dispatch({
       type: 'countryGuessFinished',
       hits: result.hits,
+      score: result.score,
       elapsedMs: result.elapsedMs,
       questionResults: result.rounds.map((round) => ({
         prompt: gameText.countryGuess.prompt,
@@ -822,7 +827,13 @@ function Game() {
               content={isCountryGuess ? COUNTRY_GUESS_SUMMARY_CONTENT : RESULT_SUMMARY_CONTENT}
               stat={
                 isCountryGuess
-                  ? { label: gameText.countryGuess.timeLabel, value: formatTime(game.elapsedMs) }
+                  ? {
+                      label: gameText.countryGuess.timeLabel,
+                      value:
+                        countryGuessTimePenalty > 0
+                          ? `${formatTime(game.elapsedMs)} · −${formatScore(countryGuessTimePenalty)} točk`
+                          : formatTime(game.elapsedMs),
+                    }
                   : undefined
               }
             />
@@ -903,7 +914,7 @@ function Game() {
               <FloatingPanel position="top-right" className={styles.scorePanel}>
                 <aside className={styles.localScoreboard} aria-label={gameText.localCoop.leaderboard.title}>
                   <span className={styles.localScoreLabel}>
-                    {isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
+                    {gameText.playerPointsLabel}
                   </span>
                   <ul className={styles.localScoreList}>
                     {localPlayerScores.map(({ name, points, isActive }) => (
@@ -922,7 +933,7 @@ function Game() {
             ) : (
               <PlayerScore
                 points={game.points}
-                pointsLabel={isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
+                pointsLabel={gameText.playerPointsLabel}
                 className={styles.scorePanel}
               />
             )
