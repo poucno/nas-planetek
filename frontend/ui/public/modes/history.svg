@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7ebd1"/>
+      <stop offset="1" stop-color="#d9bc8d"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0.55" stop-color="#7a4b1e" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7a4b1e" stop-opacity="0.28"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="225" fill="url(#paper)"/>
+  <g fill="none" stroke="#b08b56" stroke-width="1.5" opacity="0.55">
+    <path d="M-20 40c44 16 68-6 107 12s62 2 101 18 73-6 112 10 65 4 120 18"/>
+    <path d="M-20 78c40 18 65-4 102 13s63 4 101 20 74-4 109 13 78-2 128 14"/>
+    <path d="M-20 118c42 15 66-5 105 12s65 3 103 19 72-5 110 12 70-3 122 14"/>
+    <path d="M-20 158c44 16 68-6 107 11s62 3 101 19 73-5 112 11 65-2 120 13"/>
+  </g>
+  <g fill="none" stroke="#9a7543" stroke-width="2" opacity="0.6">
+    <path d="M34 60c18-13 44-13 60 0 14 12 14 34-2 46-18 14-44 8-56-8-8-12-10-26-2-38Z"/>
+    <path d="M265 123c18-14 46-14 63 1 16 15 15 38-2 51-19 14-47 8-59-9-9-13-10-31-2-43Z"/>
+  </g>
+  <path d="M72 156c39-24 75-20 112-8 38 12 71 9 107-8 22-11 44-15 70-8" fill="none" stroke="#a33c2e" stroke-width="3" stroke-dasharray="7 8" stroke-linecap="round"/>
+  <g>
+    <circle cx="196" cy="109" r="41" fill="#f8efd8" stroke="#8e6634" stroke-width="3"/>
+    <circle cx="196" cy="109" r="31" fill="none" stroke="#b08b56" stroke-width="1.5"/>
+    <path d="M196 74l8 27 27 8-27 8-8 27-8-27-27-8 27-8Z" fill="#a33c2e"/>
+    <path d="M196 89l5 15 15 5-15 5-5 15-5-15-15-5 15-5Z" fill="#f8efd8"/>
+    <circle cx="196" cy="109" r="4" fill="#8e6634"/>
+  </g>
+  <g stroke="#6d4a22" stroke-width="4" stroke-linecap="round">
+    <path d="M82 50L129 92"/>
+    <path d="M129 50L82 92"/>
+  </g>
+  <g fill="#d9b25e" stroke="#6d4a22" stroke-width="2">
+    <path d="M78 43l7 5-4 8-8-3Z"/>
+    <path d="M133 43l-7 5 4 8 8-3Z"/>
+    <path d="M78 99l7-5-4-8-8 3Z"/>
+    <path d="M133 99l-7-5 4-8 8 3Z"/>
+  </g>
+  <rect width="400" height="225" fill="url(#vignette)"/>
+</svg>

@@ -20,6 +20,8 @@ const INITIAL_VIEW = {
   zoom: 3.6,
 };
 const NOTHING_FILTER: FilterSpecification = ['==', ['get', 'country'], ''];
+const GLOBE_BASE_SOURCE = 'globe-base-source';
+const GLOBE_BASE_LAYER = 'globe-base-layer';
 
 const COUNTRY_FILL_COLOR: ExpressionSpecification = [
   'match',
@@ -45,13 +47,15 @@ const COUNTRY_FILL_COLOR: ExpressionSpecification = [
 const MAP_THEMES = {
   light: {
     style: 'https://tiles.openfreemap.org/styles/liberty',
-    water: '#b9ddf0bf',
+    water: '#b9ddf0',
+    globeBase: '#f4f0e8',
     outline: '#f5f5f5',
     fillOpacity: 0.38,
   },
   dark: {
     style: 'https://tiles.openfreemap.org/styles/dark',
     water: '#0d2238',
+    globeBase: '#151c2e',
     outline: '#8a96b4',
     fillOpacity: 0.42,
   },
@@ -275,6 +279,7 @@ const containsPoint = (
   return false;
 };
 
+
 const createMap = (
   container: HTMLDivElement,
   { display, geojson, theme = 'light' }: MapProps,
@@ -303,6 +308,9 @@ const createMap = (
 
   map.once('style.load', () => {
     map.setProjection({ type: 'globe' });
+    if (map.getLayer('background')) {
+      map.setPaintProperty('background', 'background-color', 'rgba(3, 6, 18, 0.24)');
+    }
   });
 
   if (display?.navigation) {
@@ -326,6 +334,28 @@ const createMap = (
     if (map.getLayer('water')) {
       map.setPaintProperty('water', 'fill-color', mapTheme.water);
     }
+
+    map.addSource(GLOBE_BASE_SOURCE, {
+      type: 'geojson',
+      data: {
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[[-180, -89.9], [180, -89.9], [180, 89.9], [-180, 89.9], [-180, -89.9]]],
+        },
+      },
+    });
+
+    map.addLayer({
+      id: GLOBE_BASE_LAYER,
+      type: 'fill',
+      source: GLOBE_BASE_SOURCE,
+      paint: {
+        'fill-color': mapTheme.globeBase,
+        'fill-opacity': 1,
+      },
+    }, 'water');
 
     map.addSource('data', {
       type: 'geojson',
@@ -741,10 +771,31 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
           return null;
         }
 
-        const marker = new Marker(hideModernPoliticsRef.current ? { color: '#64748b' } : undefined)
+        const element = document.createElement('div');
+        element.className = [
+          styles.playerMarker,
+          hideModernPoliticsRef.current && styles.playerMarkerMuted,
+        ]
+          .filter(Boolean)
+          .join(' ');
+        element.setAttribute('aria-label', 'Izbrana lokacija');
+        element.innerHTML = `
+          <svg viewBox="0 0 24 25" aria-hidden="true">
+            <ellipse cx="12" cy="23.6" rx="4.2" ry="1.2" fill="rgba(15, 23, 42, 0.28)" />
+            <path
+              d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"
+              fill="currentColor"
+              stroke="#fff"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              paint-order="stroke"
+            />
+          </svg>
+        `;
+
+        const marker = new Marker({ element, anchor: 'bottom' })
           .setLngLat(lngLat)
           .addTo(mapInstance.current);
-        if (hideModernPoliticsRef.current) marker.getElement().setAttribute('aria-label', 'Izbrana lokacija');
         markers.current.push(marker);
         return marker;
       },

@@ -2,7 +2,7 @@ import { useId } from 'react';
 import FloatingPanel from './FloatingPanel';
 import LeaderboardEntries from './LeaderboardEntries';
 import LeaderboardHeader from './LeaderboardHeader';
-import LeaderboardTabs from './LeaderboardTabs';
+import LeaderboardModeSelect from './LeaderboardModeSelect';
 import type { LeaderboardsProps } from './leaderboardTypes';
 import styles from './Leaderboards.module.css';
 
@@ -26,9 +26,16 @@ const Leaderboards = ({
 }: LeaderboardsProps) => {
   const panelId = useId();
   const hasTabs = tabs !== undefined && tabs.length > 0;
-  const activeTabIndex = hasTabs
-    ? tabs.findIndex((tab) => tab.id === activeTabId)
-    : -1;
+  const modeSelect =
+    hasTabs && activeTabId !== undefined ? (
+      <LeaderboardModeSelect
+        tabs={tabs}
+        activeTabId={activeTabId}
+        panelId={panelId}
+        label={content.tabsLabel ?? 'Leaderboard categories'}
+        onTabChange={(tabId) => onTabChange?.(tabId)}
+      />
+    ) : undefined;
 
   return (
     <FloatingPanel position="top-right" mobilePosition="bottom-right" size="wide" className={className}>
@@ -37,28 +44,9 @@ const Leaderboards = ({
           eyebrow={content.eyebrow}
           title={content.title}
           subtitle={content.subtitle}
-          periodLabel={content.periodLabel}
+          action={modeSelect}
         />
-        {hasTabs && onTabChange && activeTabId !== undefined && (
-          <LeaderboardTabs
-            tabs={tabs}
-            activeTabId={activeTabId}
-            panelId={panelId}
-            label={content.tabsLabel ?? 'Leaderboard categories'}
-            onTabChange={onTabChange}
-          />
-        )}
-        <div
-          aria-labelledby={
-            activeTabIndex >= 0
-              ? `${panelId}-tab-${activeTabIndex}`
-              : undefined
-          }
-          aria-busy={isLoading}
-          className={styles.panel}
-          id={panelId}
-          role={hasTabs ? 'tabpanel' : undefined}
-        >
+        <div aria-busy={isLoading} className={styles.panel} id={panelId}>
           <LeaderboardEntries
             entries={entries}
             currentPlayerName={currentPlayerName}

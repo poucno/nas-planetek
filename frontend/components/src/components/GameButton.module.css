@@ -36,16 +36,12 @@
   background: var(--c-b9414b-bg);
 }
 
-.help,
-.darkMode,
-.lightMode {
+.help {
   background: var(--color-text-strong);
   color: var(--color-surface);
 }
 
-.help:hover,
-.darkMode:hover,
-.lightMode:hover {
+.help:hover {
   background: var(--color-text);
 }
 
