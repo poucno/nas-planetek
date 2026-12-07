@@ -8,11 +8,11 @@ export type LeaderboardEntry = {
 };
 
 export type LeaderboardContent = {
-  eyebrow: ReactNode;
+  eyebrow?: ReactNode;
   title: ReactNode;
-  subtitle: ReactNode;
-  periodLabel: ReactNode;
-  scoreNote: ReactNode;
+  subtitle?: ReactNode;
+  periodLabel?: ReactNode;
+  scoreNote?: ReactNode;
   youLabel: ReactNode;
   pointsLabel: ReactNode;
   emptyState: ReactNode;

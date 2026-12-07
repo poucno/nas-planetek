@@ -33,14 +33,10 @@ export const gameText = {
   leaderboard: {
     tabsLabel: 'Lestvice po načinu igre',
     loadingState: 'Nalaganje lestvice…',
-    eyebrow: 'RAZREDNI IZZIV',
-    title: 'Najboljši raziskovalci',
-    subtitle: 'Vsak kviz te približa vrhu.',
-    periodLabel: 'TEDENSKO',
-    scoreNote: 'Z raziskovanjem zemljevida zbiraš točke',
+    title: 'Lestvica',
     youLabel: 'TI',
     pointsLabel: 'točk',
-    emptyState: 'Na lestvici še ni rezultatov. Bodi prvi, ki bo igral!',
+    emptyState: 'Na lestvici še ni rezultatov.',
     currentPlayerSummary: (rank: number) => `Trenutno si na ${rank}. mestu.`,
   },
   map: {
