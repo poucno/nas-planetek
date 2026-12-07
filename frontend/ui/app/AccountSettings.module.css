@@ -12,8 +12,8 @@
 }
 
 .danger {
-  border-color: #f0c9c5;
-  background: #fff8f7;
+  border-color: var(--c-f0c9c5-bd);
+  background: var(--c-fff8f7-bg);
 }
 
 .title {
@@ -62,7 +62,7 @@
   min-width: 0;
   height: 2.5rem;
   padding: 0 0.8rem;
-  border: 1px solid #d5dcec;
+  border: 1px solid var(--color-border-strong);
   border-radius: 0.65rem;
   background: var(--color-surface);
   color: var(--color-text);
@@ -105,7 +105,7 @@
 .primary {
   border: 0;
   background: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-on-fill);
 }
 
 .primary:hover:not(:disabled) {
@@ -113,35 +113,35 @@
 }
 
 .secondary {
-  border: 1px solid #d5dcec;
+  border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text-strong);
 }
 
 .secondary:hover:not(:disabled) {
-  background: #edf2ff;
-  border-color: #b9c4dc;
+  background: var(--color-hover);
+  border-color: var(--color-border-hover);
 }
 
 .destructive {
   border: 0;
-  background: #b3261e;
+  background: var(--color-danger-fill);
   color: #fff;
 }
 
 .destructive:hover:not(:disabled) {
-  background: #8f1d17;
+  background: var(--c-8f1d17-bg);
 }
 
 .destructiveOutline {
-  border: 1px solid #e3a9a4;
+  border: 1px solid var(--c-e3a9a4-bd);
   background: var(--color-surface);
-  color: #b3261e;
+  color: var(--color-danger);
 }
 
 .destructiveOutline:hover {
-  background: #fdeceb;
-  border-color: #b3261e;
+  background: var(--c-fdeceb-bg);
+  border-color: var(--color-danger-border);
 }
 
 .primary:disabled,
@@ -159,11 +159,11 @@
 }
 
 .error {
-  color: #b3261e;
+  color: var(--color-danger);
 }
 
 .success {
-  color: #1c7a45;
+  color: var(--c-1c7a45-fg);
 }
 
 @media (max-width: 600px) {

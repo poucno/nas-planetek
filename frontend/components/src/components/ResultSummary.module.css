@@ -4,7 +4,7 @@
   max-height: calc(100dvh - 2rem);
   flex-direction: column;
   overflow: hidden;
-  color: #141414;
+  color: var(--c-141414-fg);
 }
 
 .header {
@@ -15,7 +15,7 @@
 .eyebrow {
   composes: eyebrow from '../shared.module.css';
 
-  --eyebrow-color: #606875;
+  --eyebrow-color: var(--c-606875-fg);
   --eyebrow-size: 0.68rem;
   --eyebrow-weight: 850;
   --eyebrow-spacing: 0.15em;
@@ -24,7 +24,7 @@
 
 .points {
   margin: 0.9rem 0 0;
-  color: #111;
+  color: var(--c-111111-fg);
   font-size: clamp(4rem, 11vw, 6.5rem);
   font-weight: 900;
   letter-spacing: -0.07em;
@@ -33,7 +33,7 @@
 
 .pointsLabel {
   margin: 0.7rem 0 0;
-  color: #626873;
+  color: var(--c-626873-fg);
   font-size: 0.95rem;
 }
 
@@ -44,13 +44,13 @@
   margin: 1rem 0 0;
   padding: 0.45rem 1rem;
   border-radius: 999px;
-  background: rgb(40 45 55 / 8%);
-  color: #626873;
+  background: var(--tint-soft);
+  color: var(--c-626873-fg);
   font-size: 0.85rem;
 }
 
 .stat strong {
-  color: #111;
+  color: var(--c-111111-fg);
   font-size: 1.25rem;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
@@ -58,7 +58,7 @@
 
 .resultMessage {
   margin: 1.4rem 0 0;
-  color: #424a56;
+  color: var(--c-424a56-fg);
   font-size: 1rem;
   font-weight: 650;
 }
@@ -76,7 +76,7 @@
   gap: 0.15rem;
   overflow: hidden;
   border-radius: 999px;
-  background: rgb(40 45 55 / 12%);
+  background: var(--tint-strong);
 }
 
 .progress span {
@@ -85,21 +85,21 @@
 
 .goodSegment,
 .goodDot {
-  background: #16845b;
+  background: var(--color-success-fill);
 }
 
 .mediumSegment,
 .mediumDot {
-  background: #d99a19;
+  background: var(--c-d99a19-bg);
 }
 
 .badSegment,
 .badDot {
-  background: #d64b4b;
+  background: var(--color-error-fill);
 }
 
 .emptySegment {
-  background: #d7d9de;
+  background: var(--c-d7d9de-bg);
 }
 
 .legend {
@@ -107,7 +107,7 @@
   justify-content: center;
   gap: 1.2rem;
   margin-top: 0.6rem;
-  color: #424a56;
+  color: var(--c-424a56-fg);
   font-size: 0.75rem;
 }
 
@@ -151,23 +151,23 @@
   min-width: 0;
   flex-direction: column;
   padding: 0.9rem;
-  border: 1px solid rgb(30 40 55 / 12%);
+  border: 1px solid var(--tint-strong);
   border-radius: 1rem;
-  background: rgb(255 255 255 / 84%);
+  background: var(--panel-translucent);
   text-align: left;
   text-shadow: none;
 }
 
 .questionGood {
-  border-bottom: 3px solid #16845b;
+  border-bottom: 3px solid var(--c-16845b-bd);
 }
 
 .questionMedium {
-  border-bottom: 3px solid #d99a19;
+  border-bottom: 3px solid var(--c-d99a19-bd);
 }
 
 .questionBad {
-  border-bottom: 3px solid #d64b4b;
+  border-bottom: 3px solid var(--c-d64b4b-bd);
 }
 
 .cardHeader {
@@ -180,8 +180,8 @@
 .questionNumber {
   padding: 0.3rem 0.5rem;
   border-radius: 0.4rem;
-  background: #edf0f2;
-  color: #414953;
+  background: var(--c-edf0f2-bg);
+  color: var(--c-414953-fg);
   font-size: 0.67rem;
   font-weight: 800;
 }
@@ -195,20 +195,20 @@
 }
 
 .goodLabel {
-  color: #16845b;
+  color: var(--color-success);
 }
 
 .mediumLabel {
-  color: #a8750e;
+  color: var(--c-a8750e-fg);
 }
 
 .badLabel {
-  color: #c13d3d;
+  color: var(--c-c13d3d-fg);
 }
 
 .prompt {
   margin: 0.85rem 0 0;
-  color: #17191e;
+  color: var(--c-17191e-fg);
   font-size: 0.86rem;
   font-weight: 750;
   line-height: 1.35;
@@ -217,14 +217,14 @@
 .submittedAnswer,
 .correctAnswer {
   margin: 0.35rem 0 0;
-  color: #16845b;
+  color: var(--color-success);
   font-size: 0.78rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .correctAnswer {
-  color: #176b3a;
+  color: var(--c-176b3a-fg);
   font-weight: 650;
 }
 
@@ -240,15 +240,15 @@
 }
 
 .distanceGood {
-  color: #16845b;
+  color: var(--color-success);
 }
 
 .distanceMedium {
-  color: #a8750e;
+  color: var(--c-a8750e-fg);
 }
 
 .distanceBad {
-  color: #c13d3d;
+  color: var(--c-c13d3d-fg);
 }
 
 .cardScore {
@@ -258,20 +258,20 @@
   gap: 0.5rem;
   margin-top: auto;
   padding-top: 1rem;
-  color: #596477;
+  color: var(--c-596477-fg);
   font-size: 0.68rem;
 }
 
 .questionGood .cardScore strong {
-  color: #16845b;
+  color: var(--color-success);
 }
 
 .questionMedium .cardScore strong {
-  color: #a8750e;
+  color: var(--c-a8750e-fg);
 }
 
 .questionBad .cardScore strong {
-  color: #c13d3d;
+  color: var(--c-c13d3d-fg);
 }
 
 .cardProgress {
@@ -279,7 +279,7 @@
   margin-top: 0.55rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #ececef;
+  background: var(--c-ececef-bg);
 }
 
 .cardProgress span {
@@ -290,15 +290,15 @@
 }
 
 .cardProgressGood {
-  background: #16845b;
+  background: var(--color-success-fill);
 }
 
 .cardProgressMedium {
-  background: #d99a19;
+  background: var(--c-d99a19-bg);
 }
 
 .cardProgressBad {
-  background: #d64b4b;
+  background: var(--color-error-fill);
 }
 
 .actions {
@@ -310,13 +310,13 @@
 
 .actions button {
   padding: 0.8rem 1.25rem;
-  background: #111;
+  background: var(--c-111111-bg);
   box-shadow: none;
   font-size: 0.85rem;
 }
 
 .actions button:hover {
-  background: #303030;
+  background: var(--c-303030-bg);
 }
 
 @media (max-width: 800px) {

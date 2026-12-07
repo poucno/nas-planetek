@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import GameButton from './GameButton';
+import { formatScore } from '../formatScore';
 import styles from './ResultSummary.module.css';
 
 export type QuestionResult = {
@@ -55,7 +56,7 @@ const ResultSummary = ({
     <section className={styles.summary}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>{content.heading}</p>
-        <h1 className={styles.points}>{points}</h1>
+        <h1 className={styles.points}>{formatScore(points)}</h1>
         <p className={styles.pointsLabel}>{content.pointsLabel(maximumPoints)}</p>
 
         {stat && (
@@ -178,7 +179,7 @@ const ResultSummary = ({
                 )}
 
                 <div className={styles.cardScore}>
-                  <strong>{earnedPoints}</strong>
+                  <strong>{formatScore(earnedPoints)}</strong>
                   <span>{content.pointsUnit}</span>
                 </div>
 

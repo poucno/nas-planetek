@@ -1,5 +1,8 @@
 import type { LngLat } from '@/api/types';
 
+// Enak zapis števil kot formatScore v knjižnici komponent (6.400, ne 6400)
+const scoreFormat = new Intl.NumberFormat('sl-SI', { useGrouping: 'always' });
+
 export const gameText = {
   metadata: {
     title: 'Naš planetek | Razišči Evropo',
@@ -48,7 +51,7 @@ export const gameText = {
   },
   results: {
     heading: 'Konec igre',
-    pointsLabel: (maximumPoints: number) => `od ${maximumPoints} točk`,
+    pointsLabel: (maximumPoints: number) => `od ${scoreFormat.format(maximumPoints)} točk`,
     resultMessage: (correctAnswers: number, totalQuestions: number, percentage: number) =>
       percentage === 100
         ? 'Odlično — pravilno si odgovoril na vsa vprašanja.'
@@ -193,6 +196,10 @@ export const gameText = {
       passwordLength: 'Geslo mora imeti od 8 do 128 znakov.',
       unavailable: 'Strežnik trenutno ni dosegljiv. Poskusi znova.',
     },
+  },
+  theme: {
+    toDark: 'Temni način',
+    toLight: 'Svetli način',
   },
   profile: {
     eyebrow: 'PROFIL RAZISKOVALCA',
