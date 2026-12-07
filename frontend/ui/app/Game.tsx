@@ -824,17 +824,17 @@ function Game() {
         </div>
       )}
       {gameState === 'ready' && !isHelpOpen && (
-        <FloatingPanel position="top-left" priority="high" className={styles.readyControls}>
-          <div className={styles.accountStack}>
-            <AccountControls
-              user={auth.user}
-              onLogin={() => setIsAuthOpen(true)}
-              onOpenProfile={() => setIsProfileOpen(true)}
-              onLogout={() => {
-                setIsProfileOpen(false);
-                auth.logout();
-              }}
-            />
+        <>
+          <FloatingPanel position="top-left" priority="high" className={styles.readyControls}>
+            <button
+              type="button"
+              className={`${styles.account} ${isLocalCoop ? styles.localCoopActive : ''}`}
+              onClick={() => setIsLocalCoopOpen(true)}
+            >
+              {isLocalCoop
+                ? gameText.localCoop.activeButtonLabel(localPlayers.length)
+                : gameText.localCoop.buttonLabel}
+            </button>
             <span className={styles.helpControl}>
               <GameButton
                 type="help"
@@ -845,21 +845,22 @@ function Game() {
                 {gameText.instructions.eyebrow}
               </span>
             </span>
-          </div>
-          <button
-            type="button"
-            className={`${styles.account} ${isLocalCoop ? styles.localCoopActive : ''}`}
-            onClick={() => setIsLocalCoopOpen(true)}
-          >
-            {isLocalCoop
-              ? gameText.localCoop.activeButtonLabel(localPlayers.length)
-              : gameText.localCoop.buttonLabel}
-          </button>
-        </FloatingPanel>
+          </FloatingPanel>
+          <FloatingPanel position="top-right" priority="high">
+            <AccountControls
+              user={auth.user}
+              onLogin={() => setIsAuthOpen(true)}
+              onOpenProfile={() => setIsProfileOpen(true)}
+              onLogout={() => {
+                setIsProfileOpen(false);
+                auth.logout();
+              }}
+            />
+          </FloatingPanel>
+        </>
       )}
       {gameState === 'started' && (
         <FloatingPanel position="top-left" priority="high" className={styles.gameControls}>
-          <span className={styles.activeMode}>{game.activeMode?.name}</span>
           {isLocalCoop && (
             <span className={styles.activeMode}>
               {gameText.localCoop.turnBadge(game.questionIndex + 1, game.questions.length, currentPlayer)}
@@ -990,7 +991,7 @@ function Game() {
           onTabChange={selectLeaderboardMode}
           isLoading={isLocalCoop ? false : isLoadingLeaderboards}
           loadingLabel={<AppLoadingSpinner label={gameText.leaderboard.loadingState} />}
-          className={`${styles.leaderboardPanel} ${isQuizComplete ? styles.leaderboardOnResults : ''}`}
+          className={`${styles.leaderboardPanel} ${!game.activeMode ? styles.leaderboardBelowAccount : ''} ${isQuizComplete ? styles.leaderboardOnResults : ''}`}
         />
       )}
       <CardsModal
@@ -1105,10 +1106,6 @@ function Game() {
           onClose={() => setIsLocalCoopOpen(false)}
         />
       )}
-      <footer className={styles.projectFooter}>
-        <strong>{gameText.footer.name}</strong>
-        <span>{gameText.footer.description}</span>
-      </footer>
     </main>
   );
 }

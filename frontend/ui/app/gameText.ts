@@ -279,10 +279,6 @@ export const gameText = {
       emptyState: 'Na lokalni lestvici še ni rezultatov. Začni igro!',
     },
   },
-  footer: {
-    name: 'Naš planetek',
-    description: 'Šolski projekt',
-  },
 } as const;
 
 export const formatTime = (milliseconds: number) => {
