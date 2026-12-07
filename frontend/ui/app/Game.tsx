@@ -16,6 +16,7 @@ import {
   formatScore,
   GameButton,
   GameplayInstructions,
+  HistoryMapLegend,
   Leaderboards,
   LoadingSpinner,
   Overlay,
@@ -24,15 +25,20 @@ import {
   ResultSummary,
 } from '@nas-planetek/components';
 import type {
+  EuropeMapHistory,
+  HistoryMapSliceData,
+  HistoryZone,
   LeaderboardContent,
   LeaderboardEntry as ComponentLeaderboardEntry,
+  QuestionResultReview,
   ResultSummaryContent,
 } from '@nas-planetek/components';
 import { getBundledMapGeoData } from '@/api/mapGeoData';
+import { getHistoryMapLand, getHistoryMapSlice, HISTORY_MAP_ATTRIBUTION } from '@/api/historyMapData';
 import { ApiError } from '@/api/api';
 import { checkHistoryAnswer, getHistoryQuestions } from '@/api/apiHistoryService';
 import { saveGameResult } from '@/api/apiProfileService';
-import { QuestionType, type HistoryAnswer, type HistoryEra } from '@/api/types';
+import { QuestionType, type HistoryAnswer, type HistoryEra, type HistoryMapSliceId } from '@/api/types';
 import {
   checkCountryGuess,
   createCountryGuessGame,
@@ -43,6 +49,7 @@ import {
 } from '@/service/countryGuessService';
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
+import { useCompactViewport } from './useCompactViewport';
 import { GAME_MODES, HISTORY_MODE, type GameData, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
 import { useTheme } from './useTheme';
 import { useAuth } from './useAuth';
@@ -146,6 +153,30 @@ const COUNTRY_TO_GEOJSON: Record<string, string[]> = {
 
 // Europe map shipped with the app, it never changes at runtime
 const geojson = getBundledMapGeoData();
+const historyLand = getHistoryMapLand();
+
+const HISTORY_ZONE_IDS: HistoryZone[] = ['de', 'it', 'hu'];
+
+const HISTORY_LEGEND_LABELS = {
+  border: gameText.history.legend.border,
+  occupation: gameText.history.legend.occupation,
+  front: gameText.history.legend.front,
+  compare: gameText.history.legend.switcher,
+  attribution: gameText.history.legend.attribution,
+};
+
+/** Review block of one answered question, shown after the round. */
+const reviewFor = (review: QuestionResult['review'] | undefined): QuestionResultReview | undefined =>
+  review && {
+    placeLabel: gameText.results.placeLabel,
+    place: review.place,
+    explanationLabel: gameText.results.explanationLabel,
+    explanation: review.explanation,
+    significanceLabel: gameText.results.significanceLabel,
+    significance: review.significance,
+    sourcesLabel: gameText.results.sourcesLabel,
+    sources: review.sources,
+  };
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 const historyErrorMessage = (error: unknown) => error instanceof ApiError ? error.message : gameText.history.retry;
@@ -209,6 +240,49 @@ function Game() {
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
   const isHistory = game.activeMode?.kind === 'history';
   const historyQuestion = isHistory && currentQuestion && 'kind' in currentQuestion ? currentQuestion : null;
+  const isCompactViewport = useCompactViewport();
+  const historyMapView = historyQuestion?.map ?? null;
+  const activeHistorySliceId: HistoryMapSliceId | null =
+    historyMapView ? (game.historySlice ?? historyMapView.slice) : null;
+  const historySlice: HistoryMapSliceData | null = activeHistorySliceId
+    ? getHistoryMapSlice(activeHistorySliceId)
+    : null;
+  const historySlices: HistoryMapSliceData[] = historySlice ? [historySlice] : [];
+  const historyMap: EuropeMapHistory | undefined =
+    historySlice && historyMapView
+      ? {
+          slices: historySlices,
+          activeSliceId: historySlice.id,
+          highlightIds: game.historyHighlightIds,
+          attribution: HISTORY_MAP_ATTRIBUTION.text,
+        }
+      : undefined;
+  const historyZones = HISTORY_ZONE_IDS.filter((zone) =>
+    (historySlice?.overlays.features ?? []).some(({ properties }) => properties?.zone === zone),
+  ).map((zone) => ({ zone, label: gameText.history.zones[zone] }));
+  const historyHasFront = (historySlice?.overlays.features ?? []).some(
+    ({ properties }) => properties?.kind === 'front',
+  );
+  const historySliceOptions = historyMapView
+    ? [historyMapView.slice, historyMapView.compareSlice]
+        .filter((slice, index, list): slice is HistoryMapSliceId =>
+          Boolean(slice) && list.indexOf(slice) === index)
+        .map((slice) => ({ id: slice, label: getHistoryMapSlice(slice).date }))
+    : [];
+  const historyLegend = historySlice ? (
+    <HistoryMapLegend
+      slices={historySliceOptions}
+      activeSliceId={historySlice.id}
+      onSelectSlice={(sliceId) => dispatch({ type: 'historySlice', slice: sliceId as HistoryMapSliceId })}
+      date={historySlice.date}
+      caption={historySlice.caption}
+      borderNote={historySlice.borderNote}
+      zones={historyZones}
+      hasFront={historyHasFront}
+      labels={HISTORY_LEGEND_LABELS}
+      attribution={HISTORY_MAP_ATTRIBUTION}
+    />
+  ) : null;
   const isCountryGuessRunning = isCountryGuess && game.phase === 'started';
   const highlightedCountries =
     (isCountryGuessRunning || (isCountryGuess && isPaused)) && currentQuestion && 'mapCountries' in currentQuestion
@@ -222,6 +296,14 @@ function Game() {
   useEffect(() => {
     gameStateRef.current = game.phase;
   }, [game.phase]);
+
+  // Vsak zgodovinski nalog odpre svoj datirani prerez in približa obravnavano območje
+  useEffect(() => {
+    if (!historyMapView) return;
+    dispatch({ type: 'historySlice', slice: historyMapView.slice });
+    if (!isMapLoaded) return;
+    mapRef.current?.focusHistory(historyMapView.center, historyMapView.zoom);
+  }, [historyMapView, isMapLoaded, dispatch]);
 
   const clearMap = () => {
     selectedMarker.current = null;
@@ -439,6 +521,11 @@ function Game() {
       if (!game.selectedCoordinates) return;
       answer = { kind: 'location', coordinates: game.selectedCoordinates };
       submittedAnswer = formatCoordinates(game.selectedCoordinates);
+    } else if (historyQuestion.kind === 'interpretation') {
+      const [optionId] = game.selectedHistoryOptions;
+      if (!optionId) return;
+      answer = { kind: 'interpretation', optionId };
+      submittedAnswer = historyQuestion.options.find(({ id }) => id === optionId)?.label ?? '';
     } else {
       if (game.selectedHistoryOptions.length === 0) return;
       answer = { kind: 'participants', optionIds: game.selectedHistoryOptions };
@@ -464,6 +551,9 @@ function Game() {
         mapRef.current?.addAnswerMarker(correctLocation);
       }
 
+      // Po oddaji se karta prestavi na prerez z označbami, ki utemeljujejo odgovor
+      mapRef.current?.focusHistory(result.reveal.center, result.reveal.zoom);
+
       const correct = result.correctness === 'yes';
       const partial = result.correctness === 'partially';
       dispatch({
@@ -478,6 +568,12 @@ function Game() {
           pointsEarned: result.points,
           quality: correct ? 'good' : partial ? 'medium' : 'bad',
           distanceKm: result.kind === 'location' ? result.distanceKm : undefined,
+          review: {
+            place: result.answerLabel,
+            explanation: result.explanation,
+            significance: result.significance,
+            sources: result.sources,
+          },
         },
       });
     } catch (error) {
@@ -746,6 +842,8 @@ function Game() {
           ref={mapRef}
           theme={theme}
           geojson={geojson}
+          land={historyLand}
+          history={historyMap}
           display={display}
           style={{ width: '100vw', height: '100vh' }}
           onClick={selectMapLocation}
@@ -799,7 +897,10 @@ function Game() {
               correctAnswers={game.correctAnswers}
               totalQuestions={game.questions.length}
               maxPointsPerQuestion={isCountryGuess ? pointsPerCountryHit : maxPointsPerQuestion}
-              questionResults={game.questionResults}
+              questionResults={game.questionResults.map((result) => ({
+                ...result,
+                review: reviewFor(result.review),
+              }))}
               onReplay={newGame}
               content={isCountryGuess ? COUNTRY_GUESS_SUMMARY_CONTENT : RESULT_SUMMARY_CONTENT}
               stat={
@@ -972,14 +1073,25 @@ function Game() {
                 result={game.historyFeedback}
                 feedback={feedback}
                 submitting={isHistorySubmitting}
+                legend={isCompactViewport ? historyLegend : undefined}
                 onToggle={(optionId) => {
                   if (!checkingAnswer.current && !isAnswerSubmitted) {
                     dispatch({ type: 'toggleHistoryOption', optionId });
                   }
                 }}
+                onSelect={(optionId) => {
+                  if (!checkingAnswer.current && !isAnswerSubmitted) {
+                    dispatch({ type: 'selectHistoryOption', optionId });
+                  }
+                }}
                 onSubmit={() => void submitHistoryAnswer()}
                 onNext={nextQuestion}
               />
+            </FloatingPanel>
+          )}
+          {gameState === 'started' && historyLegend && !isCompactViewport && (
+            <FloatingPanel position="bottom-right" className={styles.historyLegendPanel}>
+              {historyLegend}
             </FloatingPanel>
           )}
           {gameState === 'started' && !isCountryGuess && !isHistory && (

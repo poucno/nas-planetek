@@ -43,10 +43,33 @@
 }
 
 .result,
-.instruction {
+.instruction,
+.evidence {
   margin: 0.5rem 0 0;
   text-align: left;
   font-size: 0.85rem;
+}
+
+.evidence {
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: 0.35rem;
+  background: var(--tint-soft);
+  color: var(--color-text);
+}
+
+.resultSummary {
+  cursor: pointer;
+  font-weight: 750;
+  color: var(--color-text-strong);
+}
+
+.result[open] .resultSummary {
+  margin-bottom: 0.35rem;
+}
+
+.sourcesLabel {
+  margin-bottom: 0.2rem;
 }
 
 .result p {
@@ -67,8 +90,8 @@
     align-self: stretch;
   }
 
-  .result {
-    max-height: 26dvh;
+  .result[open] {
+    max-height: 32dvh;
     overflow-y: auto;
   }
 }

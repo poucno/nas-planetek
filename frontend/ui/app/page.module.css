@@ -474,3 +474,8 @@ button.account:focus-visible,
     transition: none;
   }
 }
+
+/* Legenda zgodovinske karte na širokih zaslonih; na telefonih je v vprašalniku */
+.historyLegendPanel {
+  max-width: min(22rem, calc(100vw - 2.5rem));
+}
