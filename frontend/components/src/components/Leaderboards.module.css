@@ -245,14 +245,23 @@
 }
 
 .rank {
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  place-items: center;
   color: var(--c-8790a7-fg);
   font-size: 0.8rem;
   font-weight: 800;
   text-align: center;
 }
 
-.rank [role="img"] {
-  font-size: 1.15rem;
+.rankTop {
+  border: 1px solid var(--c-b6d2ff-bd);
+  border-radius: 0.45rem;
+  background: var(--c-eff6ff-bg);
+  color: var(--c-385eae-fg);
+  font-size: 0.75rem;
+  font-weight: 900;
 }
 
 .avatar {
@@ -312,24 +321,9 @@
   text-align: center;
 }
 
-.footer {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 1.4rem;
-  padding: 0.9rem 0 1.1rem;
+.currentPlayer {
+  padding: 0.85rem 0.9rem 1rem;
   border-top: 1px solid var(--c-edf0f7-bd);
-  color: var(--c-69748f-fg);
-  font-size: 0.72rem;
-}
-
-.footer strong {
-  color: var(--c-385eae-fg);
-}
-
-.footerStar {
-  color: var(--c-f1b728-fg);
-  font-size: 1rem;
 }
 
 @media (max-width: 420px) {
@@ -337,8 +331,7 @@
     padding: 1.15rem 1.1rem 0.9rem;
   }
 
-  .scoreNote,
-  .footer {
+  .scoreNote {
     margin-right: 1.1rem;
     margin-left: 1.1rem;
   }

@@ -3,8 +3,6 @@ import type { LeaderboardContent, LeaderboardEntry } from './leaderboardTypes';
 import { formatScore } from '../formatScore';
 import styles from './Leaderboards.module.css';
 
-const MEDALS = ['🥇', '🥈', '🥉'];
-
 type LeaderboardEntriesProps = {
   entries: LeaderboardEntry[];
   currentPlayerName: string;
@@ -12,6 +10,8 @@ type LeaderboardEntriesProps = {
   isLoading: boolean;
   loadingLabel: ReactNode;
 };
+
+const TOP_ENTRIES = 5;
 
 const LeaderboardEntries = ({
   entries,
@@ -21,6 +21,7 @@ const LeaderboardEntries = ({
   loadingLabel,
 }: LeaderboardEntriesProps) => {
   const currentPlayer = entries.find((entry) => entry.name === currentPlayerName);
+  const visibleEntries = entries.slice(0, TOP_ENTRIES);
 
   return (
     <>
@@ -34,8 +35,8 @@ const LeaderboardEntries = ({
       <ol className={styles.entries}>
         {isLoading ? (
           <li className={styles.emptyState}>{loadingLabel}</li>
-        ) : entries.length > 0 ? (
-          entries.map((entry) => (
+        ) : visibleEntries.length > 0 ? (
+          visibleEntries.map((entry) => (
             <LeaderboardEntryRow
               content={content}
               currentPlayerName={currentPlayerName}
@@ -48,10 +49,14 @@ const LeaderboardEntries = ({
         )}
       </ol>
 
-      {currentPlayer && !isLoading && (
-        <footer className={styles.footer}>
-          <span className={styles.footerStar}>★</span>
-          <span>{content.currentPlayerSummary(currentPlayer.rank)}</span>
+      {currentPlayer && currentPlayer.rank > TOP_ENTRIES && !isLoading && (
+        <footer className={styles.currentPlayer}>
+          <LeaderboardEntryRow
+            as="div"
+            content={content}
+            currentPlayerName={currentPlayerName}
+            entry={currentPlayer}
+          />
         </footer>
       )}
     </>
@@ -62,25 +67,27 @@ type LeaderboardEntryRowProps = {
   entry: LeaderboardEntry;
   currentPlayerName: string;
   content: LeaderboardContent;
+  as?: 'li' | 'div';
 };
 
 const LeaderboardEntryRow = ({
   entry,
   currentPlayerName,
   content,
+  as: Tag = 'li',
 }: LeaderboardEntryRowProps) => {
   const isCurrentPlayer = entry.name === currentPlayerName;
   const rankClass =
     entry.rank <= 3 ? styles[`entry--top-${entry.rank}`] : '';
 
   return (
-    <li
+    <Tag
       className={[styles.entry, rankClass, isCurrentPlayer ? styles['entry--current'] : '']
         .filter(Boolean)
         .join(' ')}
     >
-      <span className={styles.rank}>
-        {entry.rank <= 3 ? MEDALS[entry.rank - 1] : entry.rank}
+      <span className={[styles.rank, entry.rank <= 3 ? styles.rankTop : ''].filter(Boolean).join(' ')}>
+        {entry.rank}
       </span>
       <span className={styles.avatar}>{entry.name.slice(0, 1).toUpperCase()}</span>
       <span className={styles.playerName}>
@@ -90,7 +97,7 @@ const LeaderboardEntryRow = ({
       <span className={styles.points}>
         {formatScore(entry.score)} <span>{content.pointsLabel}</span>
       </span>
-    </li>
+    </Tag>
   );
 };
 
