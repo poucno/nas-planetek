@@ -50,6 +50,14 @@ const QuestionPanel = ({
   className,
 }: QuestionPanelProps) => {
   const isAnswerSubmitted = feedback !== undefined;
+  const actionFeedbackClass =
+    feedback === 'incorrect'
+      ? styles.actionIncorrect
+      : feedback === 'close'
+        ? styles.actionClose
+        : feedback === 'correct'
+          ? styles.actionCorrect
+          : undefined;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -84,16 +92,18 @@ const QuestionPanel = ({
         .join(' ')}
     >
       <QuestionContent question={question} questionLabel={questionLabel} footer={children} />
-      {isAnswerSubmitted ? (
-        onNext && <GameButton type="next" onClick={onNext} label={nextLabel} />
-      ) : (
-        <GameButton
-          type="submit"
-          disabled={!selectedAnswer || !question || submitting}
-          onClick={() => question && selectedAnswer && onSubmit(selectedAnswer)}
-          label={submitLabel}
-        />
-      )}
+      <div className={[styles.action, actionFeedbackClass].filter(Boolean).join(' ')}>
+        {isAnswerSubmitted ? (
+          onNext && <GameButton type="next" onClick={onNext} label={nextLabel} />
+        ) : (
+          <GameButton
+            type="submit"
+            disabled={!selectedAnswer || !question || submitting}
+            onClick={() => question && selectedAnswer && onSubmit(selectedAnswer)}
+            label={submitLabel}
+          />
+        )}
+      </div>
     </section>
   );
 };

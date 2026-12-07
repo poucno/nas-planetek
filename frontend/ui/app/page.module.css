@@ -555,6 +555,38 @@ button.account:focus-visible,
   }
 }
 
+.questionPanel.questionPanel {
+  /* Nad atribucijo zemljevida na dnu zaslona. */
+  bottom: 3.25rem;
+}
+
+.answerFeedback {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 0.65rem;
+  margin: 0.55rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.answerFeedback strong {
+  font-weight: 800;
+}
+
+.answerFeedbackGood strong {
+  color: #2f7d4d;
+}
+
+.answerFeedbackClose strong {
+  color: #96650a;
+}
+
+.answerFeedbackBad strong {
+  color: #b9414b;
+}
+
 @media (max-width: 600px) {
   .scorePanel.scorePanel {
     /* Pod gumbi za igro, da se ne prekrivajo z dolgimi imeni načinov. */
@@ -562,8 +594,6 @@ button.account:focus-visible,
   }
 
   .questionPanel.questionPanel {
-    /* Nad kompaktno atribucijo zemljevida in brez prekrivanja noge strani. */
-    bottom: 3.25rem;
     max-height: calc(100dvh - 6.5rem);
     overflow-y: auto;
   }

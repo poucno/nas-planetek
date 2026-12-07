@@ -50,7 +50,6 @@ import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
 import HistoryQuestionPanel from './HistoryQuestionPanel';
 import LocalCoopDialog from './LocalCoopDialog';
-import PointsAward from './PointsAward';
 import ProfileDialog from './ProfileDialog';
 import {
   DEFAULT_LOCAL_ROUNDS,
@@ -149,6 +148,11 @@ const geojson = getBundledMapGeoData();
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 const historyErrorMessage = (error: unknown) => error instanceof ApiError ? error.message : gameText.history.retry;
 
+const formatDistance = (distanceKm: number) =>
+  distanceKm < 1
+    ? `${Math.round(distanceKm * 1000)} m`
+    : `${Math.round(distanceKm)} km`;
+
 function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
@@ -198,7 +202,8 @@ function Game() {
   const activeLeaderboardError =
     loadingLeaderboardModeId === null ? leaderboardError : null;
   const currentQuestion = game.questions[game.questionIndex];
-  const isAnswerSubmitted = game.questionResults[game.questionIndex] !== undefined;
+  const currentResult = game.questionResults[game.questionIndex];
+  const isAnswerSubmitted = currentResult !== undefined;
   const feedback = game.answerFeedbacks[game.questionIndex];
   const isQuizComplete = game.phase === 'completed';
   const isPaused = game.phase === 'paused';
@@ -371,11 +376,7 @@ function Game() {
   mapRef.current?.addAnswerMarker(correctLocation);
 
   const distance = result.distanceKm;
-
-  const distanceLabel =
-    distance < 1
-      ? `${Math.round(distance * 1000)} m`
-      : `${Math.round(distance)} km`;
+  const distanceLabel = formatDistance(distance);
 
   const locationName =
     currentQuestion.locationName ??
@@ -919,18 +920,14 @@ function Game() {
               </FloatingPanel>
             ) : (
               <PlayerScore
-                name={currentPlayer}
                 points={game.points}
                 pointsLabel={isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
                 className={styles.scorePanel}
               />
             )
           )}
-          {isAnswerSubmitted && !isCountryGuess && (
-            <PointsAward points={game.questionResults[game.questionIndex].pointsEarned} />
-          )}
           {isCountryGuessRunning && currentQuestion && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
+            <FloatingPanel position="bottom-center" className={styles.questionPanel}>
               <CountryGuessPanel
                 key={currentQuestion.id}
                 prompt={currentQuestion.prompt}
@@ -954,7 +951,7 @@ function Game() {
             </FloatingPanel>
           )}
           {gameState === 'started' && historyQuestion && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
+            <FloatingPanel position="bottom-center" className={styles.questionPanel}>
               <HistoryQuestionPanel
                 key={historyQuestion.id}
                 question={historyQuestion}
@@ -975,7 +972,7 @@ function Game() {
             </FloatingPanel>
           )}
           {gameState === 'started' && !isCountryGuess && !isHistory && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
+            <FloatingPanel position="bottom-center" className={styles.questionPanel}>
               <QuestionPanel
                 question={currentQuestion}
                 selectedAnswer={game.selectedAnswer ?? undefined}
@@ -983,7 +980,33 @@ function Game() {
                 feedback={feedback}
                 onNext={nextQuestion}
                 questionLabel={gameText.question.label(game.questionIndex + 1, game.questions.length)}
-              />
+              >
+                {currentResult && (
+                  <p
+                    className={`${styles.answerFeedback} ${
+                      currentResult.quality === 'good'
+                        ? styles.answerFeedbackGood
+                        : currentResult.quality === 'medium'
+                          ? styles.answerFeedbackClose
+                          : styles.answerFeedbackBad
+                    }`}
+                  >
+                    <strong>
+                      {currentResult.quality === 'good'
+                        ? gameText.results.correctLabel
+                        : currentResult.quality === 'medium'
+                          ? gameText.results.partiallyCorrectLabel
+                          : gameText.results.incorrectLabel}
+                    </strong>
+                    {currentResult.distanceKm !== undefined && (
+                      <span>{gameText.feedback.distance(formatDistance(currentResult.distanceKm))}</span>
+                    )}
+                    <span>
+                      {gameText.feedback.points(currentResult.pointsEarned, maxPointsPerQuestion)}
+                    </span>
+                  </p>
+                )}
+              </QuestionPanel>
             </FloatingPanel>
           )}
         </>

@@ -403,7 +403,7 @@ const App = () => {
                   style={{ width: '100%', height: '100%' }}
                   onClick={handleMapClick}
                 />
-                <PlayerScore name="Explorer" points={120} pointsLabel="POINTS" />
+                <PlayerScore points={120} pointsLabel="POINTS" />
                 <FloatingPanel position="bottom-center" className={styles.mapCaption}>
                   <span className={styles.mapCaptionDot} />
                   <span>EUROPE · LIVE MAP</span>
@@ -638,7 +638,7 @@ const App = () => {
                   <span className={styles.componentTag}>PlayerScore</span>
                 </div>
                 <div className={styles.scoreStage}>
-                  <PlayerScore name="Alex Morgan" points={240} pointsLabel="POINTS" />
+                  <PlayerScore points={240} pointsLabel="POINTS" />
                   <span className={styles.stageHint}>FLOATING SCORE PANEL</span>
                 </div>
               </div>

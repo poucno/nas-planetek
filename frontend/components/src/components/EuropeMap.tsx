@@ -750,10 +750,24 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
           return null;
         }
 
-        const marker = new Marker(hideModernPoliticsRef.current ? { color: '#64748b' } : undefined)
+        const element = document.createElement('div');
+        element.className = [
+          styles.playerMarker,
+          hideModernPoliticsRef.current && styles.playerMarkerMuted,
+        ]
+          .filter(Boolean)
+          .join(' ');
+        element.setAttribute('aria-label', 'Izbrana lokacija');
+        element.innerHTML = `
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.2" fill="currentColor" />
+            <path d="M4.8 20c.8-4.2 3.2-6.3 7.2-6.3s6.4 2.1 7.2 6.3" fill="currentColor" />
+          </svg>
+        `;
+
+        const marker = new Marker({ element, anchor: 'bottom' })
           .setLngLat(lngLat)
           .addTo(mapInstance.current);
-        if (hideModernPoliticsRef.current) marker.getElement().setAttribute('aria-label', 'Izbrana lokacija');
         markers.current.push(marker);
         return marker;
       },

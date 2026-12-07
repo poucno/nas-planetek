@@ -125,6 +125,8 @@ export const gameText = {
     correct: 'Pravilno!',
     partiallyCorrect: 'Skoraj — odgovor je delno pravilen.',
     correctLocation: (coordinates: string) => `Pravilna lokacija je ${coordinates}.`,
+    distance: (distance: string) => `Razdalja: ${distance}`,
+    points: (earned: number, maximum: number) => `${earned} od ${maximum} točk`,
   },
   instructions: {
     backLabel: 'Nazaj',
