@@ -1,16 +1,18 @@
-import React, { useEffect, useRef, useImperativeHandle } from 'react';
+import React, { useEffect, useRef, useImperativeHandle, useState } from 'react';
 import {
   Map as MapGL,
   NavigationControl,
   Marker,
   Popup,
   LngLatBounds,
+  type GeoJSONSource,
   type Point,
   type FilterSpecification,
   type LayerSpecification,
   type LngLat,
   type ExpressionSpecification,
 } from 'maplibre-gl';
+import { HISTORY_ZONE_COLORS } from './historyZoneColors';
 import styles from './EuropeMap.module.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry, LineString, Position } from 'geojson';
@@ -48,12 +50,30 @@ const MAP_THEMES = {
     water: '#b9ddf0bf',
     outline: '#f5f5f5',
     fillOpacity: 0.38,
+    history: {
+      land: '#f4eee1',
+      landOpacity: 0.94,
+      border: '#38425c',
+      borderOpacity: 0.9,
+      occupationOpacity: 0.38,
+      front: '#b8460f',
+      highlight: '#0b7285',
+    },
   },
   dark: {
     style: 'https://tiles.openfreemap.org/styles/dark',
     water: '#0d2238',
     outline: '#8a96b4',
     fillOpacity: 0.42,
+    history: {
+      land: '#1d2839',
+      landOpacity: 0.94,
+      border: '#c3cee6',
+      borderOpacity: 0.85,
+      occupationOpacity: 0.5,
+      front: '#ff9a5a',
+      highlight: '#63d4e0',
+    },
   },
 } as const;
 /* Barva, ki se ne ponovi v paleti držav, da je iskana država nedvoumna. */
@@ -121,6 +141,26 @@ const getCountryColor = (country: unknown) =>
 const ANSWER_LINE_SOURCE = 'answer-connector-source';
 const ANSWER_LINE_LAYER = 'answer-connector-layer';
 
+const HISTORY_LAND_SOURCE = 'history-land-source';
+const HISTORY_LAND_LAYER = 'history-land-fill';
+const HISTORY_BORDERS_SOURCE = 'history-borders-source';
+const HISTORY_BORDERS_LAYER = 'history-borders-line';
+const HISTORY_OVERLAYS_SOURCE = 'history-overlays-source';
+const HISTORY_OCCUPATION_FILL_LAYER = 'history-occupation-fill';
+const HISTORY_OCCUPATION_LINE_LAYER = 'history-occupation-line';
+const HISTORY_FRONT_LAYER = 'history-front-line';
+const HISTORY_HIGHLIGHT_FILL_LAYER = 'history-highlight-fill';
+const HISTORY_HIGHLIGHT_LINE_LAYER = 'history-highlight-line';
+
+const HISTORY_OCCUPATION_FILL_COLOR: ExpressionSpecification = [
+  'match',
+  ['get', 'zone'],
+  'de', HISTORY_ZONE_COLORS.de,
+  'it', HISTORY_ZONE_COLORS.it,
+  'hu', HISTORY_ZONE_COLORS.hu,
+  '#6b7280',
+];
+
 export interface EuropeMapRefHandle {
   remove: (r: Marker | Popup) => void;
   addMarker: (lngLat: LngLat) => Marker | null;
@@ -130,6 +170,8 @@ export interface EuropeMapRefHandle {
   focusCountries: (countries: string[] | null) => void;
   showAnswerLocation: (lngLat: LngLat) => void;
   addDottedLine: (start: LngLat, end: LngLat) => void;
+  /** Moves the map to a dated slice view, used by the history quiz. */
+  focusHistory: (center: LngLat, zoom: number) => void;
 
   addAnswerMarker: (lngLat: LngLat) => Marker | null;
   addAnswerPopup: (
@@ -158,11 +200,40 @@ export type EuropeMapDisplay = {
 
 export type EuropeMapTheme = 'light' | 'dark';
 
+export type HistoryMapLayerProperties = {
+  id: string;
+  kind: 'border' | 'occupation' | 'front';
+  zone?: 'de' | 'it' | 'hu';
+  label?: string;
+};
+
+/** One dated historical slice rendered on top of the physical base. */
+export type HistoryMapSliceData = {
+  id: string;
+  date: string;
+  caption: string;
+  borderNote: string;
+  borders: FeatureCollection<Geometry, GeoJsonProperties>;
+  overlays: FeatureCollection<Geometry, GeoJsonProperties>;
+};
+
+export type EuropeMapHistory = {
+  slices: HistoryMapSliceData[];
+  activeSliceId: string;
+  /** Feature ids highlighted after the answer is checked. */
+  highlightIds?: string[];
+  attribution: string;
+};
+
 type MapProps = {
   display?: EuropeMapDisplay;
   geojson: FeatureCollection<Geometry, GeoJsonProperties>;
   /** Chosen when the map is created, remount the map (change its key) to switch theme. */
   theme?: EuropeMapTheme;
+  /** Physical base of the historical slices, for example Natural Earth land polygons. */
+  land?: FeatureCollection<Geometry, GeoJsonProperties>;
+  /** Dated historical layers, rendered from the data the app passes in. */
+  history?: EuropeMapHistory;
 
   onLoaded?: () => void;
   onClick?: (data: EuropeMapClickEvent) => void;
@@ -275,6 +346,174 @@ const containsPoint = (
   return false;
 };
 
+const historyHighlightFilter = (ids: string[] | undefined): FilterSpecification =>
+  ids && ids.length > 0 ? ['in', ['get', 'id'], ['literal', ids]] : NOTHING_FILTER;
+
+const removeHistoryLayers = (map: MapGL) => {
+  for (const layer of [
+    HISTORY_HIGHLIGHT_LINE_LAYER,
+    HISTORY_HIGHLIGHT_FILL_LAYER,
+    HISTORY_FRONT_LAYER,
+    HISTORY_OCCUPATION_LINE_LAYER,
+    HISTORY_OCCUPATION_FILL_LAYER,
+    HISTORY_BORDERS_LAYER,
+    HISTORY_LAND_LAYER,
+  ]) {
+    if (map.getLayer(layer)) map.removeLayer(layer);
+  }
+
+  for (const source of [HISTORY_OVERLAYS_SOURCE, HISTORY_BORDERS_SOURCE, HISTORY_LAND_SOURCE]) {
+    if (map.getSource(source)) map.removeSource(source);
+  }
+};
+
+const syncHistoryLayers = (
+  map: MapGL,
+  { land, history, theme }: { land?: FeatureCollection<Geometry, GeoJsonProperties>; history?: EuropeMapHistory; theme: EuropeMapTheme },
+) => {
+  const colors = MAP_THEMES[theme].history;
+  const slice = history
+    ? (history.slices.find(({ id }) => id === history.activeSliceId) ?? history.slices[0])
+    : undefined;
+
+  if (!history || !slice) {
+    removeHistoryLayers(map);
+    return;
+  }
+
+  if (land) {
+    const data = land as FeatureCollection<Geometry, GeoJsonProperties>;
+    if (map.getSource(HISTORY_LAND_SOURCE)) {
+      (map.getSource(HISTORY_LAND_SOURCE) as GeoJSONSource).setData(data);
+    } else {
+      map.addSource(HISTORY_LAND_SOURCE, { type: 'geojson', data });
+    }
+
+    if (!map.getLayer(HISTORY_LAND_LAYER)) {
+      map.addLayer({
+        id: HISTORY_LAND_LAYER,
+        type: 'fill',
+        source: HISTORY_LAND_SOURCE,
+        paint: {
+          'fill-color': colors.land,
+          'fill-opacity': colors.landOpacity,
+        },
+      });
+    }
+  }
+
+  if (map.getSource(HISTORY_BORDERS_SOURCE)) {
+    (map.getSource(HISTORY_BORDERS_SOURCE) as GeoJSONSource).setData(slice.borders);
+  } else {
+    map.addSource(HISTORY_BORDERS_SOURCE, {
+      type: 'geojson',
+      data: slice.borders,
+      attribution: history.attribution,
+    });
+  }
+
+  if (map.getSource(HISTORY_OVERLAYS_SOURCE)) {
+    (map.getSource(HISTORY_OVERLAYS_SOURCE) as GeoJSONSource).setData(slice.overlays);
+  } else {
+    map.addSource(HISTORY_OVERLAYS_SOURCE, { type: 'geojson', data: slice.overlays });
+  }
+
+  if (!map.getLayer(HISTORY_BORDERS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_BORDERS_LAYER,
+      type: 'line',
+      source: HISTORY_BORDERS_SOURCE,
+      paint: {
+        'line-color': colors.border,
+        'line-width': 1.5,
+        'line-opacity': colors.borderOpacity,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_OCCUPATION_FILL_LAYER)) {
+    map.addLayer({
+      id: HISTORY_OCCUPATION_FILL_LAYER,
+      type: 'fill',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['==', ['get', 'kind'], 'occupation'],
+      paint: {
+        'fill-color': HISTORY_OCCUPATION_FILL_COLOR,
+        'fill-opacity': colors.occupationOpacity,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_OCCUPATION_LINE_LAYER)) {
+    map.addLayer({
+      id: HISTORY_OCCUPATION_LINE_LAYER,
+      type: 'line',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['==', ['get', 'kind'], 'occupation'],
+      paint: {
+        'line-color': HISTORY_OCCUPATION_FILL_COLOR,
+        'line-width': 1.6,
+        'line-opacity': 0.85,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_FRONT_LAYER)) {
+    map.addLayer({
+      id: HISTORY_FRONT_LAYER,
+      type: 'line',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['==', ['get', 'kind'], 'front'],
+      layout: {
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-color': colors.front,
+        'line-width': 2.8,
+        'line-dasharray': [2, 1.4],
+      },
+    });
+  }
+
+  const filter = historyHighlightFilter(history.highlightIds);
+
+  if (!map.getLayer(HISTORY_HIGHLIGHT_FILL_LAYER)) {
+    map.addLayer({
+      id: HISTORY_HIGHLIGHT_FILL_LAYER,
+      type: 'fill',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter,
+      paint: {
+        'fill-color': colors.highlight,
+        'fill-opacity': 0.24,
+      },
+    });
+  } else {
+    map.setFilter(HISTORY_HIGHLIGHT_FILL_LAYER, filter);
+  }
+
+  if (!map.getLayer(HISTORY_HIGHLIGHT_LINE_LAYER)) {
+    map.addLayer({
+      id: HISTORY_HIGHLIGHT_LINE_LAYER,
+      type: 'line',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter,
+      paint: {
+        'line-color': colors.highlight,
+        'line-width': 3.4,
+        'line-opacity': 1,
+      },
+    });
+  } else {
+    map.setFilter(HISTORY_HIGHLIGHT_LINE_LAYER, filter);
+  }
+
+  if (map.getLayer(HISTORY_BORDERS_LAYER)) {
+    map.setPaintProperty(HISTORY_BORDERS_LAYER, 'line-color', colors.border);
+  }
+};
+
 const createMap = (
   container: HTMLDivElement,
   { display, geojson, theme = 'light' }: MapProps,
@@ -381,7 +620,7 @@ const createMap = (
 };
 
 const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
-  const { display, geojson, theme, onClick, onLoaded, ...rest } = props;
+  const { display, geojson, theme, land, history, onClick, onLoaded, ...rest } = props;
 
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<MapGL>(null);
@@ -390,6 +629,7 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
   const handlersRef = useRef({ onClick, onLoaded });
   const geojsonRef = useRef(geojson);
   const answerColorRef = useRef('#daa208');
+  const [mapReady, setMapReady] = useState(false);
   const hideModernPolitics = display?.hideModernPolitics ?? false;
   const hideModernPoliticsRef = useRef(hideModernPolitics);
   const lockNavigation = display?.lockNavigation ?? false;
@@ -415,7 +655,10 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
     if (mapContainer.current && !mapInstance.current) {
       const instance = createMap(mapContainer.current, { display, geojson, theme });
 
-      instance.on('idle', () => handlersRef.current.onLoaded?.());
+      instance.on('idle', () => {
+        setMapReady(true);
+        handlersRef.current.onLoaded?.();
+      });
       instance.on('click', (event) => {
         const features = instance.queryRenderedFeatures(event.point);
         const relevantFeatures = features.filter((feature) => feature.layer.id === 'data-layer');
@@ -482,6 +725,13 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
       restoreVisibility.forEach((restore) => restore());
     };
   }, [hideModernPolitics]);
+
+  // Dated historical slices, drawn above the basemap once it has loaded
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map || !mapReady) return;
+    syncHistoryLayers(map, { land, history, theme: theme ?? 'light' });
+  }, [history, land, mapReady, theme]);
 
   useImperativeHandle(
     ref,
@@ -589,6 +839,11 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
             'line-dasharray': [0.1, 1.5],
           },
         });
+      },
+      focusHistory: (center, zoom) => {
+        const map = mapInstance.current;
+        if (!map) return;
+        map.easeTo({ center, zoom, duration: 700 });
       },
       addAnswerMarker: (lngLat) => {
         const map = mapInstance.current;

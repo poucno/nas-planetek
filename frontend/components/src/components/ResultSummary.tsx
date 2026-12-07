@@ -3,6 +3,18 @@ import GameButton from './GameButton';
 import { formatScore } from '../formatScore';
 import styles from './ResultSummary.module.css';
 
+/** Extra text shown when the player reopens an answer after the round. */
+export type QuestionResultReview = {
+  placeLabel?: ReactNode;
+  place?: ReactNode;
+  explanationLabel?: ReactNode;
+  explanation?: ReactNode;
+  significanceLabel?: ReactNode;
+  significance?: ReactNode;
+  sourcesLabel?: ReactNode;
+  sources?: { title: string; url: string }[];
+};
+
 export type QuestionResult = {
   prompt: ReactNode;
   submittedAnswer: ReactNode;
@@ -11,6 +23,7 @@ export type QuestionResult = {
   pointsEarned?: number;
   quality: 'good' | 'medium' | 'bad';
   distanceKm?: number;
+  review?: QuestionResultReview;
 };
 
 export type ResultSummaryContent = {
@@ -176,6 +189,44 @@ const ResultSummary = ({
                       </p>
                     )}
                   </>
+                )}
+
+                {result.review && (
+                  <details className={styles.reviewDetails}>
+                    <summary className={styles.reviewSummary}>{content.reviewLabel}</summary>
+                    {result.review.place && (
+                      <p className={styles.reviewPlace}>
+                        <span>{result.review.placeLabel}</span>
+                        <strong>{result.review.place}</strong>
+                      </p>
+                    )}
+                    {result.review.explanation && (
+                      <p className={styles.reviewText}>
+                        <span>{result.review.explanationLabel}</span>
+                        {result.review.explanation}
+                      </p>
+                    )}
+                    {result.review.significance && (
+                      <p className={styles.reviewText}>
+                        <span>{result.review.significanceLabel}</span>
+                        {result.review.significance}
+                      </p>
+                    )}
+                    {result.review.sources && result.review.sources.length > 0 && (
+                      <div className={styles.reviewText}>
+                        <span>{result.review.sourcesLabel}</span>
+                        <ul className={styles.reviewSources}>
+                          {result.review.sources.map(({ title, url }) => (
+                            <li key={url}>
+                              <a href={url} target="_blank" rel="noreferrer">
+                                {title}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </details>
                 )}
 
                 <div className={styles.cardScore}>
