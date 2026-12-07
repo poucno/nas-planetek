@@ -17,7 +17,18 @@ Dated slices used by the history quiz map. Every slice has two layers:
   <https://beta.icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf>.
 - **Physical base**: Natural Earth 1:50m land, public domain, <https://www.naturalearthdata.com/about/terms-of-use/>.
 - **1941 occupation zones in Slovenia**: approximate polygons drawn after the research project *Okupacijske meje*
-  (<https://okupacijskemeje.si/preface.html>). The described borders are a teaching approximation, not a survey.
+  (<https://okupacijskemeje.si/preface.html>). The zones start at the Rapallo border of 1920, follow the German-Italian
+  demarcation line north of Ljubljana and include the area of Bela krajina that was annexed by the Independent State of
+  Croatia (NDH). The described borders are a teaching approximation, not a survey.
+- **Rapallo border of 1920**: CShapes only moves Trieste to Italy, so the Julian March (Gorica, Idrija, Postojna,
+  Tolmin, Kobarid, Ilirska Bistrica) is added to Italy by hand for the 1921, 1939, 1941 and 1944 slices after the
+  museum teaching material *Določitev slovenske zahodne meje v 20. stoletju*
+  (<https://www.muzej-nz.si/izobrazevanje/interaktivne-vsebine/ucna-gradiva/dolocitev-slovenske-zahodne-meje-v-20-stoletju/>).
+  The line follows the ridge of the Julian Alps and the watershed between the Soča and the Sava; it is approximate.
+- **Czechoslovakia in 1939-1944**: after 15 March 1939 the country no longer existed, so the slice splits CShapes
+  Czechoslovakia into the Protectorate of Bohemia and Moravia and the Slovak Republic, and moves Carpathian Ruthenia to
+  Hungary, following the key dates of the U.S. Holocaust Memorial Museum
+  (<https://encyclopedia.ushmm.org/content/en/article/1939-key-dates>).
 - **Rivers and cities**: Natural Earth 1:10m rivers/lake centerlines and 1:50m populated places,
   public domain. Rivers that Natural Earth does not carry (Soča, Somme, Vardar) are drawn by hand from
   known place coordinates and are approximate. City names are the Slovenian exonyms used in the quiz.
@@ -30,14 +41,19 @@ Dated slices used by the history quiz map. Every slice has two layers:
    `1917-10-01`, `1921-06-01`, `1939-06-01`, `1941-09-01`, `1944-06-06`).
 2. Polygons are clipped to the map window (25° W - 45° E, 33° N - 72° N), simplified with Douglas-Peucker (0.02°) and
    coordinates are rounded to three decimals.
-3. CShapes keeps Austria as a separate state after the 1938 Anschluss, so Austria is merged into Germany on the 1939,
-   1941 and 1944 slices. CShapes does not represent wartime annexations and occupations (Poland, Czechoslovakia and
+3. Two hand corrections are applied on top of CShapes: the Julian March is added to Italy on the 1921-1944 slices, and
+   Czechoslovakia is split into the Protectorate and the Slovak Republic (with Carpathian Ruthenia going to Hungary) on
+   the 1939-1944 slices.
+4. CShapes keeps Austria as a separate state after the 1938 Anschluss, so Austria is also merged into Germany on the
+   1939, 1941 and 1944 slices. CShapes does not represent other wartime annexations and occupations (Poland and
    Yugoslavia keep their pre-war outlines); each slice therefore carries a note in the legend.
-4. The 1941 Slovene occupation zones are cut from the modern Slovene outline along the approximate German-Italian
-   demarcation line (Julian Alps - Žiri - Polhov Gradec - Ljubljana - Sava) and the Mura river (Prekmurje).
-5. Land polygons come from Natural Earth 1:50m land, clipped to the same window and simplified (0.008°).
+5. The 1941 Slovene occupation zones start from the modern Slovene outline minus the pre-war Italian territory, then
+   split along the approximate German-Italian demarcation line (north of Ljubljana, along the Sava), the Mura river
+   (Prekmurje) and the Gorjanci - Kolpa line (Bela krajina, annexed by the NDH). The pre-war Italian Littoral is shown as
+   Italian state territory, not as an occupation zone.
+6. Land polygons come from Natural Earth 1:50m land, clipped to the same window and simplified (0.008°).
 
 Feature properties: `id` (stable identifier used for highlighting after an answer), `kind` (`border`, `occupation`
-or `front`), optional `zone` (`de`, `it`, `hu`), `label` (the Slovenian name shown on the map, era-correct: the 1914 and
+or `front`), optional `zone` (`de`, `it`, `hu`, `ndh`), `label` (the Slovenian name shown on the map, era-correct: the 1914 and
 1917 slices say *Nemško cesarstvo*, *Avstro-Ogrska*, *Rusko cesarstvo* and *Osmansko cesarstvo*, later slices use the
 interwar and wartime names) and, for borders, `labelLng`/`labelLat` (the representative point where the name is drawn).

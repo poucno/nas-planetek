@@ -35,28 +35,29 @@ const SLICES: Record<HistoryMapSliceId, Omit<HistoryMapSlice, 'borders' | 'overl
     id: '1921',
     date: 'leto 1921',
     caption: 'Evropa po mirovnih pogodbah',
-    borderNote: 'Državne meje po pariških mirovnih pogodbah, tudi po rapalski leta 1920 (CShapes 2.0).',
+    borderNote:
+      'Državne meje po pariških mirovnih pogodbah, tudi po rapalski leta 1920 (CShapes 2.0). Rapalska meja je prikazana približno: Gorica, Idrija, Postojna in Posočje so italijanski.',
   },
   '1939': {
     id: '1939',
     date: 'junij 1939',
     caption: 'Evropa tik pred drugo svetovno vojno',
     borderNote:
-      'Državne meje pred vojno (CShapes 2.0). Nemčija je prikazana skupaj s priključeno Avstrijo, poznejših okupacij karta ne vsebuje.',
+      'Državne meje junija 1939 (CShapes 2.0, ročno dopolnjeno). Nemčija je prikazana skupaj s priključeno Avstrijo, Češka in Moravska sta ločeni od Slovaške, Karpatska Ukrajina pa je prikazana pri Madžarski. Poznejših okupacij karta ne vsebuje.',
   },
   '1941': {
     id: '1941',
     date: 'jesen 1941',
     caption: 'Okupirana Evropa leta 1941',
     borderNote:
-      'CShapes 2.0 ne vsebuje vojnih sprememb, zato so državne meje prikazane po stanju pred vojno. Okupacijska območja v Sloveniji in fronta so približni.',
+      'Državne meje so po stanju pred vojno (CShapes 2.0, ročno dopolnjeno). Okupacijska območja v Sloveniji so približna: izhajajo iz rapalske meje leta 1920, Primorska je torej italijanska že pred vojno in ni prikazana kot okupirano območje. Fronta je približna.',
   },
   '1944': {
     id: '1944',
     date: 'junij 1944',
     caption: 'Evropa po izkrcanju v Normandiji',
     borderNote:
-      'CShapes 2.0 ne vsebuje vojnih sprememb, zato so državne meje prikazane po stanju pred vojno. Potek vzhodne fronte je približen.',
+      'Državne meje so po stanju pred vojno (CShapes 2.0, ročno dopolnjeno). Potek vzhodne fronte je približen.',
   },
 };
 
