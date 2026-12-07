@@ -200,10 +200,6 @@ export const gameText = {
       unavailable: 'Strežnik trenutno ni dosegljiv. Poskusi znova.',
     },
   },
-  theme: {
-    toDark: 'Temni način',
-    toLight: 'Svetli način',
-  },
   profile: {
     eyebrow: 'PROFIL RAZISKOVALCA',
     closeLabel: 'Zapri',

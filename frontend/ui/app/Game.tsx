@@ -157,7 +157,7 @@ const formatDistance = (distanceKm: number) =>
 function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const [isLocalCoop, setIsLocalCoop] = useState(false);
   const [isLocalCoopOpen, setIsLocalCoopOpen] = useState(false);
   const [localPlayers, setLocalPlayers] = useState<string[]>(defaultLocalPlayers);
@@ -855,16 +855,6 @@ function Game() {
               />
               <span className={styles.helpLabel} aria-hidden="true">
                 {gameText.instructions.eyebrow}
-              </span>
-            </span>
-            <span className={styles.helpControl}>
-              <GameButton
-                type={theme === 'dark' ? 'light-mode' : 'dark-mode'}
-                ariaLabel={theme === 'dark' ? gameText.theme.toLight : gameText.theme.toDark}
-                onClick={toggleTheme}
-              />
-              <span className={styles.helpLabel} aria-hidden="true">
-                {theme === 'dark' ? gameText.theme.toLight : gameText.theme.toDark}
               </span>
             </span>
           </FloatingPanel>
