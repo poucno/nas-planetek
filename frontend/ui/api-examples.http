@@ -132,35 +132,6 @@ Accept: application/json
 #   ]
 # }
 
-### Get map GeoJSON
-GET {{baseUrl}}/geojson
-Accept: application/json
-# Authorization: Bearer {{accessToken}}
-
-# Expected response (abbreviated):
-# {
-#   "type": "FeatureCollection",
-#   "features": [
-#     {
-#       "type": "Feature",
-#       "properties": {
-#         "country": "Example country"
-#       },
-#       "geometry": {
-#         "type": "Polygon",
-#         "coordinates": [
-#           [
-#             [14.0, 46.0],
-#             [15.0, 46.0],
-#             [15.0, 47.0],
-#             [14.0, 46.0]
-#           ]
-#         ]
-#       }
-#     }
-#   ]
-# }
-
 ### Register a new user
 POST {{baseUrl}}/auth/register
 Content-Type: application/json

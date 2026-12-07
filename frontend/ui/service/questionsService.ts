@@ -16,8 +16,6 @@ import type {
   QuestionType,
 } from "../api/types";
 
-console.log('mock', process.env.NEXT_PUBLIC_USE_MOCK_QUESTIONS);
-
 const service = process.env.NEXT_PUBLIC_USE_MOCK_QUESTIONS === "true"
   ? {
       checkQuestionAnswer: checkMockQuestionAnswer,
