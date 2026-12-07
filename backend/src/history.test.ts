@@ -216,6 +216,99 @@ test("the pre-answer evidence describes the map without repeating the solution",
   }
 });
 
+test("interpretation clues describe only what is visible before the answer", () => {
+  const hiddenLabelInstructions = [
+    "preberi imena",
+    "izpisana imena",
+    "izpisanih imen",
+    "v legendi preberi",
+    "preberi v legendi",
+    "ime države",
+    "imena držav",
+  ];
+  const sliceOf = (question: (typeof seedHistoryQuestions)[number]) =>
+    question.data.kind === "location" ? undefined : question.data.map;
+
+  for (const question of seedHistoryQuestions) {
+    const map = sliceOf(question);
+    if (!map) continue;
+    const text = `${question.data.kind === "interpretation" ? question.data.evidence : ""} ${question.hint}`.toLowerCase();
+    for (const phrase of hiddenLabelInstructions) {
+      assert.ok(!text.includes(phrase), `question ${question.id} asks for names that only appear after submitting`);
+    }
+  }
+
+  // Vsaka interpretacijska naloga mora opisati oba prereza, ki jih primerja
+  for (const question of seedHistoryQuestions) {
+    if (question.data.kind !== "interpretation") continue;
+    const { map, evidence } = question.data;
+    assert.ok(map.compareSlice, `question ${question.id} has no slice to compare with`);
+    assert.ok(
+      evidence.includes(map.slice) || evidence.includes(`19${map.slice.slice(2)}`),
+      `question ${question.id} does not describe slice ${map.slice}`,
+    );
+    assert.ok(
+      evidence.includes(map.compareSlice) || evidence.includes(`19${map.compareSlice.slice(2)}`),
+      `question ${question.id} does not describe slice ${map.compareSlice}`,
+    );
+  }
+});
+
+test("the 1941 Slovene question keeps Bela krajina Italian and the NDH area small", () => {
+  const question = seedHistoryQuestions.find(({ id }) => id === 22);
+  assert.ok(question && question.data.kind === "interpretation");
+  const { options, correctOptionId } = question.data;
+  const correct = options.find(({ id }) => id === correctOptionId);
+  assert.ok(correct);
+
+  for (const text of [correct.label, question.answerLabel, question.explanation]) {
+    assert.ok(
+      !/Bela krajina[^.]{0,60}NDH/i.test(text),
+      "Bela krajina must not be attributed to the NDH",
+    );
+  }
+  assert.match(correct.label, /južno od Brežic/);
+  assert.match(question.explanation, /Bela krajina/);
+  assert.match(question.explanation, /20 km/);
+
+  // vsaka napačna možnost mora ostati napačna
+  for (const option of options) {
+    const points: number | undefined = gradeHistoryAnswer(question, {
+      kind: "interpretation",
+      optionId: option.id,
+    })?.points;
+    assert.equal(points, option.id === correctOptionId ? 1000 : 0, `option ${option.id}`);
+  }
+});
+
+test("the Poland question compares a state with an occupied territory", () => {
+  const question = seedHistoryQuestions.find(({ id }) => id === 24);
+  assert.ok(question && question.data.kind === "interpretation");
+  const { map, evidence, options, correctOptionId, revealSlice, revealHighlightIds } = question.data;
+
+  assert.equal(map.slice, "1939");
+  assert.equal(map.compareSlice, "1941");
+  assert.equal(revealSlice, "1941");
+  assert.ok(revealHighlightIds.includes("poland-occupied-1941"));
+  assert.match(evidence, /1939/);
+  assert.match(evidence, /1941/);
+  assert.match(evidence, /okupacijsko območje/);
+  assert.match(question.prompt, /Nemčija in Sovjetska zveza/);
+  assert.match(question.explanation, /1\. septembra 1939/);
+  assert.match(question.explanation, /17\. septembra/);
+
+  const correct = options.find(({ id }) => id === correctOptionId);
+  assert.ok(correct);
+  assert.match(correct.label, /okupirano/);
+  for (const option of options) {
+    const points: number | undefined = gradeHistoryAnswer(question, {
+      kind: "interpretation",
+      optionId: option.id,
+    })?.points;
+    assert.equal(points, option.id === correctOptionId ? 1000 : 0, `option ${option.id}`);
+  }
+});
+
 test("interpretation questions point at features that exist in the shipped map data", () => {
   const borders = new Map<string, Set<string>>();
   const overlays = new Map<string, Set<string>>();

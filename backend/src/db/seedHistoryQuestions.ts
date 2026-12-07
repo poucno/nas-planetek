@@ -322,7 +322,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     data: interpretation({
       map: { slice: "1914", compareSlice: "1921", center: { lat: 46.15, lng: 13.85 }, zoom: 6.4 },
       evidence:
-        "Primerjaj potek državne meje med Alpami in Jadranom na obeh prerezih. Leta 1914 sega Avstro-Ogrska do morja, leta 1921 si območje delita Italija in Kraljevina Srbov, Hrvatov in Slovencev. Na karti preveri, na kateri strani meje ležijo Trst, Gorica, Idrija in Postojna.",
+        "Primerjaj potek državne meje med Alpami in Jadranom na obeh prerezih. Leta 1914 sega Avstro-Ogrska do morja, leta 1921 pa si isto območje delita Italija in Kraljevina Srbov, Hrvatov in Slovencev. Na vsakem prerezu poglej, kako daleč proti vzhodu sega zahodna država.",
       revealSlice: "1921",
       revealHighlightIds: ["italy-sardinia", "yugoslavia"],
       options: [
@@ -379,7 +379,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     data: interpretation({
       map: { slice: "1921", compareSlice: "1914", center: { lat: 47.6, lng: 17.5 }, zoom: 4.4 },
       evidence:
-        "Na prerezu 1914 je v srednji Evropi ena velika država z enotnim ozemljem. Na prerezu 1921 primerjaj iste meje in preberi imena držav, izpisana na tem ozemlju.",
+        "Na prerezu 1914 je v srednji Evropi ena velika država z enotnim ozemljem. Na prerezu 1921 primerjaj isti prostor: meje so drugačne, na ozemlju je več samostojnih območij z različnimi barvami.",
       revealHighlightIds: ["austria", "hungary", "czechoslovakia", "yugoslavia"],
       options: [
         {
@@ -575,21 +575,21 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
     prompt: "Kaj pokaže primerjava slovenskega ozemlja med letoma 1939 in 1941?",
     hint: "Na prerezu 1941 poišči barvna območja in jih primerjaj s celotnim ozemljem leta 1939.",
     answerLabel:
-      "Slovenija je bila razdeljena na nemško, italijansko in madžarsko okupacijsko območje, Bela krajina pa je pripadla NDH.",
-    explanation: "Po napadu na Jugoslavijo aprila 1941 so si okupatorji razdelili slovensko pokrajino. Nemčija je zasedla Štajersko in Gorenjsko, Italija Ljubljano z Notranjsko in Dolenjsko, Madžarska Prekmurje, Bela krajina pa je bila priključena Neodvisni državi Hrvaški. Primorska je bila že pred vojno italijanska.",
+      "Slovenija je bila razdeljena na nemško, italijansko in madžarsko okupacijsko območje, ob Savi južno od Brežic pa je bilo majhno območje NDH.",
+    explanation: "Po napadu na Jugoslavijo aprila 1941 so si okupatorji razdelili slovensko pokrajino. Nemčija je zasedla Štajersko in Gorenjsko, Italija pa je izza rapalske meje pridobila Ljubljano z Notranjsko in Dolenjsko ter ustanovila Ljubljansko pokrajino, v kateri je bila tudi Bela krajina. Madžarska je dobila Prekmurje. Neodvisna država Hrvaška je dobila pet vasi na desnem bregu Save južno od Brežic, skupaj približno 20 km².",
     significance:
       "Okupacijske meje so ločile slovenske pokrajine in prekinile vsakdanje povezave. Na okupiranih območjih so potekali izgoni, nasilje in upor, ki je prerasel v narodnoosvobodilni boj.",
     sources: [okupacijaSlovenije, jugoslavija],
     data: interpretation({
       map: { slice: "1941", compareSlice: "1939", center: { lat: 46.1, lng: 14.8 }, zoom: 7 },
       evidence:
-        "Na prerezu 1939 je slovensko ozemlje del ene države brez notranjih mej. Na prerezu 1941 so na tem ozemlju obarvana območja; v legendi preveri, kateri okupatorji so prikazani, in primerjaj obseg z letom 1939.",
+        "Na prerezu 1939 je slovensko ozemlje del ene države brez notranjih mej. Na prerezu 1941 je isto ozemlje razdeljeno na več barvnih območij. Eno od njih je majhno in leži ob Savi južno od Brežic.",
       revealHighlightIds: ["zone-si-de", "zone-si-it", "zone-si-hu", "zone-si-ndh"],
       options: [
         {
           id: "razdeljena",
           label:
-            "Slovenija je bila razdeljena na nemško, italijansko in madžarsko okupacijsko območje, Bela krajina pa je pripadla NDH.",
+            "Slovenija je bila razdeljena na nemško, italijansko in madžarsko okupacijsko območje, ob Savi južno od Brežic pa je bilo majhno območje NDH.",
         },
         { id: "enotna", label: "Slovenija je po okupaciji ostala enotna pokrajina pod italijansko upravo." },
         { id: "samo-nemcija", label: "Celotno slovensko ozemlje je pripadlo Nemčiji, Italija pa je dobila le Trst." },
@@ -613,7 +613,7 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
       map: { slice: "1941", compareSlice: "1944", center: { lat: 52, lng: 27.5 }, zoom: 4 },
       revealSlice: "1944",
       evidence:
-        "Na obeh prerezih poišči črtkano črto fronte. Primerjaj, kako daleč poteka od Leningrada, Moskve, Minska in Varšave.",
+        "Na prerezu septembra 1941 poišči črtkano črto fronte in jo primerjaj s prerezom junija 1944: kako daleč poteka od Leningrada, Moskve, Minska in Varšave.",
       revealHighlightIds: ["front-east-1944"],
       options: [
         {
@@ -630,29 +630,34 @@ export const seedHistoryQuestions: HistoryQuestion[] = [
   {
     id: 24,
     era: "ww2",
-    period: "Junij 1939",
-    prompt: "Kaj iz zemljevida lahko sklepaš o položaju Poljske leta 1939?",
-    hint: "Poglej, katere države obdajajo Poljsko in kje so njene meje.",
-    answerLabel: "Poljska je ležala med Nemčijo in Sovjetsko zvezo, zato je bila septembra 1939 izpostavljena napadoma z zahoda in vzhoda.",
-    explanation: "Poljska je imela dolgo mejo z Nemčijo na zahodu in severu ter s Sovjetsko zvezo na vzhodu. Ker ni imela močnih naravnih ovir, je bila hitro izpostavljena napadom z obeh strani.",
+    period: "Primerjava junij 1939 in jesen 1941",
+    prompt:
+      "Septembra 1939 sta Poljsko napadli Nemčija in Sovjetska zveza. Kaj pokaže primerjava prereza junija 1939 in prereza jeseni 1941?",
+    hint: "Primerjaj, kako je isto območje prikazano na obeh prerezih.",
+    answerLabel:
+      "Jeseni 1941 je bilo poljsko ozemlje okupirano; samostojne države Poljske na karti ni več, predvojni obris pa je označen kot okupacijsko območje.",
+    explanation:
+      "Nemčija je Poljsko napadla 1. septembra 1939 z zahoda in severa, Sovjetska zveza pa 17. septembra z vzhoda. Država je bila razdeljena med dva okupatorja, po napadu na Sovjetsko zvezo junija 1941 pa je bilo celotno predvojno poljsko ozemlje pod nemško upravo. Karta zato na prerezu 1941 prikaže predvojni obris kot okupacijsko območje.",
     significance:
       "Zemljepisni položaj je odločilno vplival na potek vojne. Zavezniki na zahodu Poljski niso mogli pomagati po kopnem, zato je država hitro padla.",
     sources: [poljska1939],
     data: interpretation({
       map: { slice: "1939", compareSlice: "1941", center: { lat: 52.3, lng: 19.5 }, zoom: 4.2 },
       evidence:
-        "Na prerezu 1939 poišči Poljsko in preberi imena držav ob njenih mejah na zahodu, severu, vzhodu in jugu. Nato preklopi na prerez 1941 in primerjaj, kaj se je z državo zgodilo.",
-      revealHighlightIds: ["poland", "germany--prussia", "russia--soviet-union"],
+        "Prerez junija 1939 prikazuje Poljsko kot samostojno državo z državno mejo. Na prerezu jeseni 1941 državne meje Poljske ni več, isti predvojni obris pa je označen kot okupacijsko območje.",
+      revealSlice: "1941",
+      revealHighlightIds: ["poland-occupied-1941", "germany--prussia", "russia--soviet-union"],
       options: [
         {
-          id: "med-silama",
-          label: "Poljska je ležala med Nemčijo in Sovjetsko zvezo, zato je bila septembra 1939 izpostavljena napadoma z zahoda in vzhoda.",
+          id: "okupirana",
+          label:
+            "Jeseni 1941 je bilo poljsko ozemlje okupirano; samostojne države Poljske na karti ni več, predvojni obris pa je označen kot okupacijsko območje.",
         },
-        { id: "atlantik", label: "Poljska je imela dostop do Atlantika, zato so se boji začeli na morju." },
-        { id: "varna", label: "Poljska je mejila le na Madžarsko in Romunijo, zato je bila varna pred neposrednim napadom." },
-        { id: "pomoc", label: "Poljska je imela skupno mejo s Francijo, zato je lahko takoj dobila kopensko pomoč." },
+        { id: "razsirila", label: "Poljska je med letoma 1939 in 1941 pridobila ozemlje na vzhodu, ker je premagala Sovjetsko zvezo." },
+        { id: "zaveznica", label: "Poljska je leta 1941 postala nemška zaveznica, zato je na karti še vedno prikazana kot samostojna država." },
+        { id: "nespremenjena", label: "Meje Poljske med letoma 1939 in 1941 so ostale enake in država je ostala neodvisna." },
       ],
-      correctOptionId: "med-silama",
+      correctOptionId: "okupirana",
     }),
   },
 ];

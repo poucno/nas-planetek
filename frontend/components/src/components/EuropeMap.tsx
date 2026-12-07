@@ -741,7 +741,8 @@ const syncHistoryLayers = (
       filter: ['==', ['get', 'kind'], 'occupation'],
       paint: {
         'line-color': HISTORY_OCCUPATION_FILL_COLOR,
-        'line-width': 1.6,
+        // Najmanjše območje (NDH) dobi debelejšo črto, da je vidno tudi v širšem pogledu
+        'line-width': ['case', ['==', ['get', 'zone'], 'ndh'], 2.4, 1.6],
         'line-opacity': 0.85,
       },
     });
@@ -848,6 +849,8 @@ const syncHistoryLayers = (
         'text-size': ['interpolate', ['linear'], ['zoom'], 5, 9, 7, 11, 9, 13],
         'text-max-width': 7,
         'text-padding': 4,
+        // Oznaka majhnega območja NDH se ne sme izgubiti v gneči
+        'text-allow-overlap': ['case', ['==', ['get', 'zone'], 'ndh'], true, false],
         visibility: labelVisibility,
       },
       paint: {
