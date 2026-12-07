@@ -10,6 +10,117 @@
 
 .map {
   position: relative;
+  overflow: hidden;
+  background: #050816;
+}
+
+.starfield {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 38%, #152348 0%, #070b1a 48%, #02030a 100%);
+  pointer-events: none;
+}
+
+.starfield::before,
+.starfield::after {
+  position: absolute;
+  inset: -60%;
+  background-repeat: repeat;
+  content: "";
+}
+
+.starfield::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 16px 24px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 92px 48px, #dbe7ff 50%, transparent 51%),
+    radial-gradient(2px 2px at 157px 128px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 232px 203px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 301px 74px, #b8c7ff 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 338px 247px, #ffffff 50%, transparent 51%),
+    radial-gradient(0.9px 0.9px at 44px 216px, #e6eeff 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 126px 256px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 210px 16px, #ffe8c9 50%, transparent 51%),
+    radial-gradient(1px 1px at 276px 150px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 330px 30px, #dbe7ff 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 64px 110px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 24px 160px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 84px 18px, #e6eeff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 118px 196px, #ffffff 50%, transparent 51%),
+    radial-gradient(0.9px 0.9px at 148px 58px, #b8c7ff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 190px 238px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 256px 108px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 286px 222px, #dbe7ff 50%, transparent 51%),
+    radial-gradient(0.8px 0.8px at 312px 190px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 348px 116px, #ffffff 50%, transparent 51%),
+    radial-gradient(2.4px 2.4px at 204px 94px, #ffffff 50%, transparent 51%);
+  background-size: 360px 280px;
+  opacity: 0.95;
+  animation: starDriftX 140s linear infinite, starTwinkle 5s ease-in-out infinite alternate;
+}
+
+.starfield::after {
+  background-image:
+    radial-gradient(1px 1px at 30px 55px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 140px 22px, #cdd9ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 260px 140px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 370px 70px, #aabaff 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 460px 250px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 510px 170px, #e6eeff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 90px 300px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 200px 350px, #dbe7ff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 320px 260px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 430px 330px, #b8c7ff 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 60px 180px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 120px 260px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 180px 90px, #dbe7ff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 240px 220px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 300px 40px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 360px 300px, #e6eeff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 420px 190px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 500px 60px, #ffffff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 520px 300px, #dbe7ff 50%, transparent 51%);
+  background-size: 540px 380px;
+  opacity: 0.85;
+  animation: starDriftY 190s linear infinite, starTwinkle 9s ease-in-out infinite alternate;
+}
+
+@keyframes starDriftX {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-360px, 0, 0);
+  }
+}
+
+@keyframes starDriftY {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -380px, 0);
+  }
+}
+
+@keyframes starTwinkle {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.map :global(.maplibregl-ctrl-attrib) {
+  border-radius: 0.55rem;
+  background: rgb(5 9 24 / 72%);
+  color: #dce6ff;
+}
+
+.map :global(.maplibregl-ctrl-attrib a) {
+  color: #dce6ff;
 }
 
 .startOverlay {
@@ -156,12 +267,52 @@
 }
 
 button.account {
+  border-color: #c7d7ff;
+  color: #2f4aa5;
   cursor: pointer;
+  font-weight: 800;
   transition: transform 140ms;
+}
+
+button.account svg {
+  stroke: currentColor;
 }
 
 button.account:hover {
   transform: translateY(-2px);
+}
+
+.localGame {
+  display: flex;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.9rem;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 55%);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: background-color 140ms, transform 140ms;
+}
+
+.localGame:hover {
+  transform: translateY(-2px);
+  background: var(--color-surface);
+}
+
+.localGame svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 }
 
 .localCoopActive {
@@ -270,6 +421,7 @@ button.account:hover {
 }
 
 button.account:focus-visible,
+.localGame:focus-visible,
 .logout:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
@@ -454,5 +606,10 @@ button.account:focus-visible,
   .helpLabel,
   button.account {
     transition: none;
+  }
+
+  .starfield::before,
+  .starfield::after {
+    animation: none;
   }
 }

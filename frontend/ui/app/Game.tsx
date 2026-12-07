@@ -739,6 +739,7 @@ function Game() {
   return (
     <main className={styles.shell}>
       <div className={styles.map}>
+        <div aria-hidden="true" className={styles.starfield} />
         <EuropeMap
           ref={mapRef}
           geojson={geojson}
@@ -828,9 +829,15 @@ function Game() {
           <FloatingPanel position="top-left" priority="high" className={styles.readyControls}>
             <button
               type="button"
-              className={`${styles.account} ${isLocalCoop ? styles.localCoopActive : ''}`}
+              className={`${styles.localGame} ${isLocalCoop ? styles.localCoopActive : ''}`}
               onClick={() => setIsLocalCoopOpen(true)}
             >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.2" />
+                <path d="M3.5 19c.9-3.4 3-5.1 5.5-5.1s4.6 1.7 5.5 5.1" />
+                <circle cx="17" cy="9" r="2.4" />
+                <path d="M15.5 14.4c2.6.1 4.3 1.7 5 4.6" />
+              </svg>
               {isLocalCoop
                 ? gameText.localCoop.activeButtonLabel(localPlayers.length)
                 : gameText.localCoop.buttonLabel}

@@ -20,6 +20,8 @@ const INITIAL_VIEW = {
   zoom: 3.6,
 };
 const NOTHING_FILTER: FilterSpecification = ['==', ['get', 'country'], ''];
+const GLOBE_BASE_SOURCE = 'globe-base-source';
+const GLOBE_BASE_LAYER = 'globe-base-layer';
 
 const COUNTRY_FILL_COLOR: ExpressionSpecification = [
   'match',
@@ -257,6 +259,7 @@ const containsPoint = (
   return false;
 };
 
+
 const createMap = (
   container: HTMLDivElement,
   { display, geojson }: MapProps,
@@ -284,6 +287,9 @@ const createMap = (
 
   map.once('style.load', () => {
     map.setProjection({ type: 'globe' });
+    if (map.getLayer('background')) {
+      map.setPaintProperty('background', 'background-color', 'rgba(3, 6, 18, 0.24)');
+    }
   });
 
   if (display?.navigation) {
@@ -305,8 +311,30 @@ const createMap = (
     });
 
     if (map.getLayer('water')) {
-      map.setPaintProperty('water', 'fill-color', '#b9ddf0bf');
+      map.setPaintProperty('water', 'fill-color', '#b9ddf0');
     }
+
+    map.addSource(GLOBE_BASE_SOURCE, {
+      type: 'geojson',
+      data: {
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[[-180, -89.9], [180, -89.9], [180, 89.9], [-180, 89.9], [-180, -89.9]]],
+        },
+      },
+    });
+
+    map.addLayer({
+      id: GLOBE_BASE_LAYER,
+      type: 'fill',
+      source: GLOBE_BASE_SOURCE,
+      paint: {
+        'fill-color': '#f4f0e8',
+        'fill-opacity': 1,
+      },
+    }, 'water');
 
     map.addSource('data', {
       type: 'geojson',
