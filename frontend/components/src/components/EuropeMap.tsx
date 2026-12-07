@@ -164,6 +164,7 @@ const HISTORY_COUNTRY_FILL_LAYER = 'history-country-fill';
 const HISTORY_COUNTRY_LABELS_SOURCE = 'history-country-labels-source';
 const HISTORY_COUNTRY_LABELS_LAYER = 'history-country-labels';
 const HISTORY_ZONE_LABELS_LAYER = 'history-zone-labels';
+const HISTORY_FRONT_LABELS_SOURCE = 'history-front-labels-source';
 const HISTORY_FRONT_LABELS_LAYER = 'history-front-labels';
 const HISTORY_RIVERS_SOURCE = 'history-rivers-source';
 const HISTORY_RIVERS_LAYER = 'history-rivers-line';
@@ -216,6 +217,46 @@ const labelPointCollection = (
       type: 'Feature' as const,
       properties: { id: feature.properties?.id, kind: 'country-label', label },
       geometry: { type: 'Point' as const, coordinates: [labelLng, labelLat] },
+    }];
+  }),
+});
+
+const frontLabelPointCollection = (
+  features: Feature<Geometry, GeoJsonProperties>[],
+): FeatureCollection<Geometry, GeoJsonProperties> => ({
+  type: 'FeatureCollection',
+  features: features.flatMap((feature) => {
+    const { label, kind, id } = feature.properties ?? {};
+    if (kind !== 'front' || typeof label !== 'string' || feature.geometry.type !== 'LineString') {
+      return [];
+    }
+    /* Oznaka fronte se izriše na sredini črte; krajše fronte tako dobijo ime, ki se ne izgubi. */
+    const coordinates = feature.geometry.coordinates as [number, number][];
+    const segments: number[] = [];
+    let total = 0;
+    for (let index = 1; index < coordinates.length; index += 1) {
+      const [lngA, latA] = coordinates[index - 1];
+      const [lngB, latB] = coordinates[index];
+      const length = Math.hypot(lngB - lngA, latB - latA);
+      segments.push(length);
+      total += length;
+    }
+    let remaining = total / 2;
+    let midpoint = coordinates[Math.floor(coordinates.length / 2)];
+    for (let index = 0; index < segments.length; index += 1) {
+      if (remaining <= segments[index]) {
+        const [lngA, latA] = coordinates[index];
+        const [lngB, latB] = coordinates[index + 1];
+        const ratio = segments[index] === 0 ? 0 : remaining / segments[index];
+        midpoint = [lngA + (lngB - lngA) * ratio, latA + (latB - latA) * ratio];
+        break;
+      }
+      remaining -= segments[index];
+    }
+    return [{
+      type: 'Feature' as const,
+      properties: { id, kind: 'front-label', label },
+      geometry: { type: 'Point' as const, coordinates: midpoint },
     }];
   }),
 });
@@ -445,6 +486,7 @@ const removeHistoryLayers = (map: MapGL) => {
 
   for (const source of [
     HISTORY_PLACES_SOURCE,
+    HISTORY_FRONT_LABELS_SOURCE,
     HISTORY_COUNTRY_LABELS_SOURCE,
     HISTORY_RIVERS_SOURCE,
     HISTORY_OVERLAYS_SOURCE,
@@ -533,6 +575,7 @@ const syncHistoryLayers = (
   setSource(HISTORY_BORDERS_SOURCE, borders, history.attribution);
   setSource(HISTORY_OVERLAYS_SOURCE, overlays);
   setSource(HISTORY_COUNTRY_LABELS_SOURCE, labelPointCollection(borders.features));
+  setSource(HISTORY_FRONT_LABELS_SOURCE, frontLabelPointCollection(overlays.features));
   if (history.rivers) setSource(HISTORY_RIVERS_SOURCE, history.rivers as FeatureCollection<Geometry, GeoJsonProperties>);
   if (history.places) setSource(HISTORY_PLACES_SOURCE, history.places as FeatureCollection<Geometry, GeoJsonProperties>);
 
@@ -721,15 +764,16 @@ const syncHistoryLayers = (
     map.addLayer({
       id: HISTORY_FRONT_LABELS_LAYER,
       type: 'symbol',
-      source: HISTORY_OVERLAYS_SOURCE,
-      filter: ['==', ['get', 'kind'], 'front'],
+      source: HISTORY_FRONT_LABELS_SOURCE,
       layout: {
-        'symbol-placement': 'line',
         'text-field': ['get', 'label'],
         'text-font': HISTORY_LABEL_FONTS,
         'text-size': ['interpolate', ['linear'], ['zoom'], 3, 9, 6, 11, 8, 13],
         'text-letter-spacing': 0.05,
-        'text-max-angle': 30,
+        'text-max-width': 8,
+        'text-padding': 3,
+        /* Imena front se ne smejo izgubiti ob gneči z imeni mest. */
+        'text-allow-overlap': true,
         visibility: labelVisibility,
       },
       paint: {
