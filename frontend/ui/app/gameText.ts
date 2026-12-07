@@ -265,7 +265,6 @@ export const gameText = {
       title: 'Lokalna lestvica',
       subtitle: 'Rezultati te naprave — spletna lestvica se ne posodablja.',
       periodLabel: 'LOKALNO',
-      scoreNote: 'Točke veljajo samo za lokalno sejo',
       emptyState: 'Na lokalni lestvici še ni rezultatov. Začni igro!',
     },
   },
