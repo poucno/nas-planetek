@@ -303,8 +303,10 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   flex: 0 0 auto;
+  gap: 0.75rem;
   padding-top: 1rem;
 }
 

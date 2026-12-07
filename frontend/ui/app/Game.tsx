@@ -824,6 +824,7 @@ function Game() {
               maxPointsPerQuestion={isCountryGuess ? pointsPerCountryHit : maxPointsPerQuestion}
               questionResults={game.questionResults}
               onReplay={newGame}
+              onHome={() => resetGame('ready')}
               content={isCountryGuess ? COUNTRY_GUESS_SUMMARY_CONTENT : RESULT_SUMMARY_CONTENT}
               stat={
                 isCountryGuess

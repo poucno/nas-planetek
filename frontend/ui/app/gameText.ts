@@ -71,6 +71,7 @@ export const gameText = {
     correctAnswerLabel: (answer: string) => `Odgovor: ${answer}`,
     pointsUnit: 'točk',
     replayLabel: 'Igraj znova',
+    homeLabel: 'Domov',
   },
   playerName: 'Raziskovalec',
   playerPointsLabel: 'Točke',
