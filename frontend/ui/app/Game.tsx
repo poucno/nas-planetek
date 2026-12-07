@@ -162,7 +162,7 @@ const historyLand = getHistoryMapLand();
 const historyRivers = getHistoryMapRivers();
 const historyPlaces = getHistoryMapPlaces();
 
-const HISTORY_ZONE_IDS: HistoryZone[] = ['de', 'it', 'hu'];
+const HISTORY_ZONE_IDS: HistoryZone[] = ['de', 'it', 'hu', 'ndh'];
 
 const HISTORY_LEGEND_LABELS = {
   border: gameText.history.legend.border,

@@ -225,6 +225,9 @@ const HISTORY_OCCUPATION_LINE_LAYER = 'history-occupation-line';
 const HISTORY_FRONT_LAYER = 'history-front-line';
 const HISTORY_HIGHLIGHT_FILL_LAYER = 'history-highlight-fill';
 const HISTORY_HIGHLIGHT_LINE_LAYER = 'history-highlight-line';
+/* Države, ki jih vprašanje zahteva, so v sloju meja in ne v sloju območij. */
+const HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER = 'history-country-highlight-fill';
+const HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER = 'history-country-highlight-line';
 const HISTORY_COUNTRY_FILL_LAYER = 'history-country-fill';
 const HISTORY_COUNTRY_LABELS_SOURCE = 'history-country-labels-source';
 const HISTORY_COUNTRY_LABELS_LAYER = 'history-country-labels';
@@ -332,6 +335,7 @@ const HISTORY_OCCUPATION_FILL_COLOR: ExpressionSpecification = [
   'de', HISTORY_ZONE_COLORS.de,
   'it', HISTORY_ZONE_COLORS.it,
   'hu', HISTORY_ZONE_COLORS.hu,
+  'ndh', HISTORY_ZONE_COLORS.ndh,
   '#6b7280',
 ];
 
@@ -537,6 +541,8 @@ const removeHistoryLayers = (map: MapGL) => {
     HISTORY_COUNTRY_LABELS_LAYER,
     HISTORY_FRONT_LABELS_LAYER,
     HISTORY_ZONE_LABELS_LAYER,
+    HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER,
+    HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER,
     HISTORY_HIGHLIGHT_LINE_LAYER,
     HISTORY_HIGHLIGHT_FILL_LAYER,
     HISTORY_FRONT_LAYER,
@@ -573,6 +579,8 @@ const HISTORY_LAYER_ORDER = [
   HISTORY_FRONT_LAYER,
   HISTORY_HIGHLIGHT_FILL_LAYER,
   HISTORY_HIGHLIGHT_LINE_LAYER,
+  HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER,
+  HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER,
   HISTORY_COUNTRY_LABELS_LAYER,
   HISTORY_ZONE_LABELS_LAYER,
   HISTORY_FRONT_LABELS_LAYER,
@@ -755,6 +763,30 @@ const syncHistoryLayers = (
   }
 
   const filter = historyHighlightFilter(history.highlightIds);
+
+  if (!map.getLayer(HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER)) {
+    map.addLayer({
+      id: HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER,
+      type: 'fill',
+      source: HISTORY_BORDERS_SOURCE,
+      filter,
+      paint: { 'fill-color': colors.highlight, 'fill-opacity': 0.18 },
+    });
+  } else {
+    map.setFilter(HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER, filter);
+  }
+
+  if (!map.getLayer(HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER)) {
+    map.addLayer({
+      id: HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER,
+      type: 'line',
+      source: HISTORY_BORDERS_SOURCE,
+      filter,
+      paint: { 'line-color': colors.highlight, 'line-width': 3.2, 'line-opacity': 1 },
+    });
+  } else {
+    map.setFilter(HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER, filter);
+  }
 
   if (!map.getLayer(HISTORY_HIGHLIGHT_FILL_LAYER)) {
     map.addLayer({
