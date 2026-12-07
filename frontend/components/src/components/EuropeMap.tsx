@@ -232,6 +232,8 @@ const HISTORY_COUNTRY_FILL_LAYER = 'history-country-fill';
 const HISTORY_COUNTRY_LABELS_SOURCE = 'history-country-labels-source';
 const HISTORY_COUNTRY_LABELS_LAYER = 'history-country-labels';
 const HISTORY_ZONE_LABELS_LAYER = 'history-zone-labels';
+/* Najmanjše območje (NDH) dobi svojo plast, da se oznaka ne izgubi v gneči. */
+const HISTORY_NDH_LABELS_LAYER = 'history-ndh-label';
 const HISTORY_FRONT_LABELS_SOURCE = 'history-front-labels-source';
 const HISTORY_FRONT_LABELS_LAYER = 'history-front-labels';
 const HISTORY_RIVERS_SOURCE = 'history-rivers-source';
@@ -541,6 +543,7 @@ const removeHistoryLayers = (map: MapGL) => {
     HISTORY_COUNTRY_LABELS_LAYER,
     HISTORY_FRONT_LABELS_LAYER,
     HISTORY_ZONE_LABELS_LAYER,
+    HISTORY_NDH_LABELS_LAYER,
     HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER,
     HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER,
     HISTORY_HIGHLIGHT_LINE_LAYER,
@@ -583,6 +586,7 @@ const HISTORY_LAYER_ORDER = [
   HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER,
   HISTORY_COUNTRY_LABELS_LAYER,
   HISTORY_ZONE_LABELS_LAYER,
+  HISTORY_NDH_LABELS_LAYER,
   HISTORY_FRONT_LABELS_LAYER,
   HISTORY_RIVER_LABELS_LAYER,
   HISTORY_PLACE_LABELS_LAYER,
@@ -849,14 +853,36 @@ const syncHistoryLayers = (
         'text-size': ['interpolate', ['linear'], ['zoom'], 5, 9, 7, 11, 9, 13],
         'text-max-width': 7,
         'text-padding': 4,
-        // Oznaka majhnega območja NDH se ne sme izgubiti v gneči
-        'text-allow-overlap': ['case', ['==', ['get', 'zone'], 'ndh'], true, false],
         visibility: labelVisibility,
       },
       paint: {
         'text-color': colors.label,
         'text-halo-color': colors.labelHalo,
         'text-halo-width': 1.4,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_NDH_LABELS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_NDH_LABELS_LAYER,
+      type: 'symbol',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['==', ['get', 'zone'], 'ndh']],
+      layout: {
+        'text-field': ['get', 'label'],
+        'text-font': HISTORY_LABEL_FONTS_BOLD,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 6, 9, 8, 11, 10, 13],
+        'text-max-width': 7,
+        // Oznaka majhnega območja se ne sme izgubiti, tudi kadar se stika z drugimi
+        'text-allow-overlap': true,
+        'text-ignore-placement': true,
+        visibility: labelVisibility,
+      },
+      paint: {
+        'text-color': HISTORY_ZONE_COLORS.ndh,
+        'text-halo-color': colors.labelHalo,
+        'text-halo-width': 1.6,
       },
     });
   }
@@ -914,6 +940,7 @@ const syncHistoryLayers = (
   for (const labelLayer of [
     HISTORY_COUNTRY_LABELS_LAYER,
     HISTORY_ZONE_LABELS_LAYER,
+    HISTORY_NDH_LABELS_LAYER,
     HISTORY_FRONT_LABELS_LAYER,
     HISTORY_PLACE_LABELS_LAYER,
   ]) {
