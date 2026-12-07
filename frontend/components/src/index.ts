@@ -1,5 +1,6 @@
 import './theme.css';
 
+export { formatScore } from './formatScore';
 export { default as Card } from './components/Card';
 export type { CardProps } from './components/Card';
 export { default as CardsModal } from './components/CardsModal';

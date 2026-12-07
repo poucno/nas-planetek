@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import styles from './PlayerScore.module.css';
 import FloatingPanel from './FloatingPanel';
+import { formatScore } from '../formatScore';
 
 export type PlayerScoreProps = {
   name: ReactNode;
@@ -20,7 +21,7 @@ const PlayerScore = ({ name, points, pointsLabel, className }: PlayerScoreProps)
         <div className={styles.points}>
           <span className={styles.scoreLabel}>{pointsLabel}</span>
           <strong className={styles.scoreValue}>
-            {points.toLocaleString('sl-SI')}
+            {formatScore(points)}
           </strong>
         </div>
       </aside>
