@@ -33,6 +33,11 @@ export const gameText = {
       icon: '🏛️',
       image: '/modes/landmarks.svg',
     },
+    usa: {
+      name: 'ZDA',
+      description: 'Poišči ameriška mesta in znamenitosti v Združenih državah Amerike.',
+      icon: '🗽',
+    },
     startAction: 'Začni igrati',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',

@@ -11,6 +11,7 @@ const gameModeCategories = {
   cities: "capitals",
   countries: "countries",
   landmarks: "landmarks",
+  usa: "usa",
 } as const;
 
 const isGameMode = (value: unknown): value is keyof typeof gameModeCategories =>
