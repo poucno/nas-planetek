@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import styles from './GameButton.module.css';
 
-export type GameButtonType = 'start' | 'pause' | 'stop' | 'new-game' | 'resume' | 'submit' | 'back' | 'next' | 'help';
+export type GameButtonType = 'start' | 'pause' | 'stop' | 'new-game' | 'resume' | 'submit' | 'back' | 'next' | 'help' | 'dark-mode' | 'light-mode';
 
 export type GameButtonProps = {
   type: GameButtonType;
@@ -68,10 +68,21 @@ const GameButton = ({
           <path d="M9.8 9a2.25 2.25 0 1 1 3.8 1.6c-.9.8-1.6 1.2-1.6 2.4M12 16.5v.1" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
         </svg>
       )}
+      {type === 'dark-mode' && (
+        <svg viewBox="0 0 24 24">
+          <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+        </svg>
+      )}
+      {type === 'light-mode' && (
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+        </svg>
+      )}
     </>
   );
 
-  const variantClass = type === 'new-game' ? styles.newGame : styles[type];
+  const variantClass = type === 'new-game' ? styles.newGame : type === 'dark-mode' ? styles.darkMode : type === 'light-mode' ? styles.lightMode : styles[type];
   return (
     <button
       className={[styles.button, variantClass, hasLabel && styles.withLabel]

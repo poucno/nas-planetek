@@ -10,7 +10,7 @@
   border-radius: 50%;
   background: var(--color-primary);
   box-shadow: var(--shadow-button);
-  color: var(--color-surface);
+  color: var(--color-on-fill);
   cursor: pointer;
   font-weight: 800;
   pointer-events: auto;
@@ -33,25 +33,30 @@
 }
 
 .stop {
-  background: #b9414b;
+  background: var(--c-b9414b-bg);
 }
 
-.help {
+.help,
+.darkMode,
+.lightMode {
   background: var(--color-text-strong);
+  color: var(--color-surface);
 }
 
-.help:hover {
+.help:hover,
+.darkMode:hover,
+.lightMode:hover {
   background: var(--color-text);
 }
 
 .stop:hover {
-  background: #96313a;
+  background: var(--c-96313a-bg);
 }
 
 .button:disabled,
 .button:disabled:hover {
   transform: none;
-  background: #aeb8d0;
+  background: var(--color-disabled);
   cursor: not-allowed;
 }
 

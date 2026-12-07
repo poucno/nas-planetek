@@ -99,6 +99,12 @@
   gap: 0.5rem;
 }
 
+.iconRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .helpControl {
   position: relative;
   display: inline-flex;
@@ -176,7 +182,7 @@ button.account:hover {
 
 .localCoopActive {
   border-color: var(--color-primary);
-  background: #edf2ff;
+  background: var(--color-hover);
   color: var(--color-primary);
 }
 
@@ -184,7 +190,7 @@ button.account:hover {
   width: min(220px, calc(100vw - 1.5rem));
   padding: 1rem;
   border: var(--border-glass);
-  border-bottom: 3px solid #2878c7;
+  border-bottom: 3px solid var(--c-2878c7-bd);
   border-radius: 1.1rem;
   background: var(--color-surface);
   box-shadow: var(--shadow-floating);
@@ -219,7 +225,7 @@ button.account:hover {
 }
 
 .localScoreRow[aria-current='true'] {
-  background: #edf2ff;
+  background: var(--color-hover);
   font-weight: 800;
 }
 
@@ -230,7 +236,7 @@ button.account:hover {
 
 .localScoreValue {
   flex-shrink: 0;
-  color: #2878c7;
+  color: var(--c-2878c7-fg);
   font-variant-numeric: tabular-nums;
 }
 
@@ -318,7 +324,7 @@ button.account:focus-visible,
   place-items: center;
   margin-bottom: 1rem;
   border-radius: 0.85rem;
-  background: #edf2ff;
+  background: var(--color-hover);
   font-size: 1.35rem;
 }
 
@@ -349,11 +355,11 @@ button.account:focus-visible,
   left: 50%;
   width: min(36rem, calc(100% - 2rem));
   transform: translateX(-50%);
-  border: 1px solid #f1c5a5;
+  border: 1px solid var(--c-f1c5a5-bd);
   border-radius: 0.75rem;
-  background: #fff8f1;
+  background: var(--c-fff8f1-bg);
   box-shadow: var(--shadow-floating);
-  color: #713e20;
+  color: var(--c-713e20-fg);
   font-size: 0.85rem;
   line-height: 1.45;
 }
@@ -364,7 +370,7 @@ button.account:focus-visible,
 }
 
 .notices p + p {
-  border-top: 1px solid #f1c5a5;
+  border-top: 1px solid var(--c-f1c5a5-bd);
 }
 
 .projectFooter {
@@ -379,7 +385,7 @@ button.account:focus-visible,
   font-size: 0.75rem;
   line-height: 1.2;
   pointer-events: none;
-  text-shadow: 0 1px 5px rgb(255 255 255 / 85%);
+  text-shadow: 0 1px 5px var(--text-halo);
 }
 
 .projectFooter strong {

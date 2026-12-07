@@ -63,8 +63,8 @@
   height: 3.4rem;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-primary), #7b95ee);
-  color: var(--color-surface);
+  background: linear-gradient(135deg, var(--color-primary), var(--c-7b95ee-bg));
+  color: var(--color-on-fill);
   font-size: 1.5rem;
   font-weight: 850;
   box-shadow: 0 0.35rem 0.9rem rgb(69 104 212 / 30%);
@@ -120,7 +120,7 @@
 
 .eyebrow {
   margin: 0 0 0.35rem;
-  color: #526bc0;
+  color: var(--color-eyebrow);
   font-size: 0.7rem;
   font-weight: 850;
   letter-spacing: 0.14em;
@@ -170,7 +170,7 @@
   border: 0;
   border-radius: 0.65rem;
   background: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-on-fill);
   cursor: pointer;
   font-size: 0.85rem;
   font-weight: 700;
@@ -286,13 +286,13 @@
 }
 
 .filterChip:hover {
-  border-color: #b9c4dc;
+  border-color: var(--color-border-hover);
   color: var(--color-text);
 }
 
 .filterChipActive {
   border-color: var(--color-primary);
-  background: #edf2ff;
+  background: var(--color-hover);
   color: var(--color-primary);
 }
 
@@ -329,7 +329,7 @@
   flex: none;
   place-items: center;
   border-radius: 0.6rem;
-  background: #edf2ff;
+  background: var(--color-hover);
   font-size: 1rem;
 }
 
@@ -415,11 +415,11 @@
 }
 
 .detailGood {
-  color: #1b7f4b;
+  color: var(--c-1b7f4b-fg);
 }
 
 .detailBad {
-  color: #b3261e;
+  color: var(--color-danger);
 }
 
 @media (max-width: 600px) {

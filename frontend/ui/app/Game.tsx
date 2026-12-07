@@ -44,6 +44,7 @@ import {
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, HISTORY_MODE, type GameData, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import { useTheme } from './useTheme';
 import { useAuth } from './useAuth';
 import AccountControls from './AccountControls';
 import AppLoadingSpinner from './AppLoadingSpinner';
@@ -152,6 +153,7 @@ const historyErrorMessage = (error: unknown) => error instanceof ApiError ? erro
 function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [isLocalCoop, setIsLocalCoop] = useState(false);
   const [isLocalCoopOpen, setIsLocalCoopOpen] = useState(false);
   const [localPlayers, setLocalPlayers] = useState<string[]>(defaultLocalPlayers);
@@ -740,7 +742,9 @@ function Game() {
     <main className={styles.shell}>
       <div className={styles.map}>
         <EuropeMap
+          key={theme}
           ref={mapRef}
+          theme={theme}
           geojson={geojson}
           display={display}
           style={{ width: '100vw', height: '100vh' }}
@@ -835,16 +839,28 @@ function Game() {
                 auth.logout();
               }}
             />
-            <span className={styles.helpControl}>
-              <GameButton
-                type="help"
-                ariaLabel={gameText.instructions.eyebrow}
-                onClick={() => setIsHelpOpen(true)}
-              />
-              <span className={styles.helpLabel} aria-hidden="true">
-                {gameText.instructions.eyebrow}
+            <div className={styles.iconRow}>
+              <span className={styles.helpControl}>
+                <GameButton
+                  type="help"
+                  ariaLabel={gameText.instructions.eyebrow}
+                  onClick={() => setIsHelpOpen(true)}
+                />
+                <span className={styles.helpLabel} aria-hidden="true">
+                  {gameText.instructions.eyebrow}
+                </span>
               </span>
-            </span>
+              <span className={styles.helpControl}>
+                <GameButton
+                  type={theme === 'dark' ? 'light-mode' : 'dark-mode'}
+                  ariaLabel={theme === 'dark' ? gameText.theme.toLight : gameText.theme.toDark}
+                  onClick={toggleTheme}
+                />
+                <span className={styles.helpLabel} aria-hidden="true">
+                  {theme === 'dark' ? gameText.theme.toLight : gameText.theme.toDark}
+                </span>
+              </span>
+            </div>
           </div>
           <button
             type="button"
