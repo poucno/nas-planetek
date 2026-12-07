@@ -136,6 +136,7 @@ export const gameText = {
       occupation: 'okupacijsko območje',
       front: 'približen potek fronte',
       switcher: 'Izberi prerez zemljevida',
+      summary: 'Legenda, prereza in viri karte',
       attribution: 'Viri karte',
       labelsHidden: 'Imena držav, mest, okupacijskih območij in fronte se prikažejo po oddaji odgovora.',
       labelsShown: 'Na karti so izpisana imena držav, mest, rek in fronte.',

@@ -1081,7 +1081,14 @@ function Game() {
                 result={game.historyFeedback}
                 feedback={feedback}
                 submitting={isHistorySubmitting}
-                legend={isCompactViewport ? historyLegend : undefined}
+                legend={
+                  isCompactViewport ? (
+                    <details className={styles.compactLegend}>
+                      <summary>{gameText.history.legend.summary}</summary>
+                      {historyLegend}
+                    </details>
+                  ) : undefined
+                }
                 onToggle={(optionId) => {
                   if (!checkingAnswer.current && !isAnswerSubmitted) {
                     dispatch({ type: 'toggleHistoryOption', optionId });

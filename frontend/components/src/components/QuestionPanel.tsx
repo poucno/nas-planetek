@@ -67,7 +67,7 @@ const QuestionPanel = ({
       if (
         target instanceof HTMLElement &&
         (target.isContentEditable ||
-          target.closest('input, textarea, select, button, a, [role="button"]'))
+          target.closest('input, textarea, select, button, a, [role="button"], summary, details'))
       ) {
         return;
       }
