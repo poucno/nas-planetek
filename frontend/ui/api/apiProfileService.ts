@@ -102,3 +102,18 @@ export const updateProfileUsername = async (username: string): Promise<AuthUser>
 
   return data.user;
 };
+
+const sendJson = (path: string, method: 'POST' | 'DELETE', body: unknown) =>
+  requestJson(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+export const changePassword = async (currentPassword: string, newPassword: string): Promise<void> => {
+  await sendJson('/profile/password', 'POST', { currentPassword, newPassword });
+};
+
+export const deleteAccount = async (password: string): Promise<void> => {
+  await sendJson('/profile', 'DELETE', { password });
+};

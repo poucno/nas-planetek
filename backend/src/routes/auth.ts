@@ -3,13 +3,11 @@ import { Router } from "express";
 import { checkPassword, createToken, hashPassword, requireAuth } from "../auth.js";
 import { db } from "../db/index.js";
 import { users, type User } from "../db/schema.js";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "../account.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_PATTERN = /^[\p{L}\p{N}_.-]{3,50}$/u;
 const MAX_EMAIL_LENGTH = 255;
-const MIN_PASSWORD_LENGTH = 8;
-// Zgornja meja, da zelo dolga gesla ne zasedejo strežnika z računanjem hasha
-const MAX_PASSWORD_LENGTH = 128;
 
 const duplicateErrors: Record<string, string> = {
   users_email_lower_idx: "E-pošta je že v uporabi",

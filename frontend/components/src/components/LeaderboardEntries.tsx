@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LeaderboardContent, LeaderboardEntry } from './leaderboardTypes';
+import { formatScore } from '../formatScore';
 import styles from './Leaderboards.module.css';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -85,7 +86,7 @@ const LeaderboardEntryRow = ({
         {isCurrentPlayer && <span className={styles.youBadge}>{content.youLabel}</span>}
       </span>
       <span className={styles.points}>
-        {entry.score.toLocaleString()} <span>{content.pointsLabel}</span>
+        {formatScore(entry.score)} <span>{content.pointsLabel}</span>
       </span>
     </li>
   );
