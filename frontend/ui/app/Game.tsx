@@ -15,7 +15,6 @@ import {
   FloatingPanel,
   formatScore,
   GameButton,
-  GameplayInstructions,
   Leaderboards,
   LoadingSpinner,
   Overlay,
@@ -178,7 +177,6 @@ function Game() {
   const answerRequestId = useRef(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isMapMountReady, setIsMapMountReady] = useState(false);
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isStopConfirmOpen, setIsStopConfirmOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -213,7 +211,7 @@ function Game() {
   const isQuizComplete = game.phase === 'completed';
   const isPaused = game.phase === 'paused';
   const isModalOpen = game.phase === 'selecting' || isPaused;
-  const isReadyToStart = game.phase === 'ready' && !isHelpOpen && isMapLoaded;
+  const isReadyToStart = game.phase === 'ready' && isMapLoaded;
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
   const isHistory = game.activeMode?.kind === 'history';
   const historyQuestion = isHistory && currentQuestion && 'kind' in currentQuestion ? currentQuestion : null;
@@ -795,17 +793,14 @@ function Game() {
               : undefined
           }
         >
-          {gameState === 'ready' && !isHelpOpen && (
+          {gameState === 'ready' && (
             <div className={styles.startButton}>
               <GameButton
                 type="start"
                 disabled={!isMapLoaded}
                 ariaLabel={gameText.modes.startAction}
                 title={gameText.modes.startAction}
-                onClick={() => {
-                  setIsHelpOpen(false);
-                  start();
-                }}
+                onClick={start}
               />
               {!isMapLoaded && (
                 <LoadingSpinner
@@ -834,15 +829,6 @@ function Game() {
           )}
         </Overlay>
       )}
-      <GameplayInstructions
-        isOpen={gameState === 'ready' && isHelpOpen}
-        onClose={() => setIsHelpOpen(false)}
-        backLabel={gameText.instructions.backLabel}
-        eyebrow={gameText.instructions.eyebrow}
-        title={gameText.instructions.title}
-        description={gameText.instructions.description}
-        steps={[...gameText.instructions.steps]}
-      />
       {notices.length > 0 && (
         <div className={styles.notices}>
           {notices.map((notice) => (
@@ -850,7 +836,7 @@ function Game() {
           ))}
         </div>
       )}
-      {gameState === 'ready' && !isHelpOpen && (
+      {gameState === 'ready' && (
         <>
           <FloatingPanel position="top-left" priority="high" className={styles.readyControls}>
             <button
@@ -868,16 +854,6 @@ function Game() {
                 ? gameText.localCoop.activeButtonLabel(localPlayers.length)
                 : gameText.localCoop.buttonLabel}
             </button>
-            <span className={styles.helpControl}>
-              <GameButton
-                type="help"
-                ariaLabel={gameText.instructions.eyebrow}
-                onClick={() => setIsHelpOpen(true)}
-              />
-              <span className={styles.helpLabel} aria-hidden="true">
-                {gameText.instructions.eyebrow}
-              </span>
-            </span>
           </FloatingPanel>
           <FloatingPanel position="top-right" priority="high">
             <AccountControls
