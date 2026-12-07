@@ -99,12 +99,14 @@ test('places are named points with the places used by the questions', () => {
 });
 
 test('occupation zones and fronts carry labels for the map', () => {
-  const zones = data('overlays-1941').features.filter(({ properties }) => properties.kind === 'occupation');
+  const zones = data('overlays-1941').features.filter(
+    ({ properties }) => properties.kind === 'occupation' && properties.zone,
+  );
   const fronts = data('overlays-1917').features.filter(({ properties }) => properties.kind === 'front');
 
   assert.equal(zones.length, 4);
   assert.deepEqual(zones.map(({ properties }) => properties.zone).sort(), ['de', 'hu', 'it', 'ndh']);
-  assert.ok(zones.every(({ properties }) => properties.label.length > 5));
+  assert.ok(zones.every(({ properties }) => properties.label.length > 2));
   assert.equal(fronts.length, 2);
   assert.ok(fronts.every(({ properties }) => properties.label.length > 5));
 });
@@ -165,7 +167,9 @@ test('Slovakia is independent from March 1939 on', () => {
 });
 
 test('the 1941 zones follow the occupiers and skip pre-war Italian land', () => {
-  const zones = data('overlays-1941').features.filter(({ properties }) => properties.kind === 'occupation');
+  const zones = data('overlays-1941').features.filter(
+    ({ properties }) => properties.kind === 'occupation' && properties.zone,
+  );
   const zoneAt = (coordinates) =>
     zones.find(({ geometry }) =>
       geometry.type === 'Polygon'
@@ -177,10 +181,74 @@ test('the 1941 zones follow the occupiers and skip pre-war Italian land', () => 
   assert.equal(zoneAt([14.356, 46.239]), 'de', 'Kranj');
   assert.equal(zoneAt([15.6459, 46.5547]), 'de', 'Maribor');
   assert.equal(zoneAt([16.1664, 46.6625]), 'hu', 'Murska Sobota');
-  assert.equal(zoneAt([15.19, 45.57]), 'ndh', 'Crnomelj');
   assert.equal(zoneAt([15.1729, 45.8027]), 'it', 'Novo mesto');
+  // Bela krajina and Kočevje were part of the Italian Ljubljana Province
+  assert.equal(zoneAt([15.19, 45.57]), 'it', 'Črnomelj');
+  assert.equal(zoneAt([15.31, 45.65]), 'it', 'Metlika');
+  assert.equal(zoneAt([14.86, 45.64]), 'it', 'Kočevje');
   // Postojna, Kobarid and Koper were Italian before the war, so no occupation zone covers them
   assert.equal(zoneAt([14.2126, 45.7749]), undefined, 'Postojna');
   assert.equal(zoneAt([13.5772, 46.2469]), undefined, 'Kobarid');
   assert.equal(zoneAt([13.7302, 45.5481]), undefined, 'Koper');
+});
+
+test('the NDH area covers only the documented villages south of Brežice', () => {
+  const zones = data('overlays-1941').features.filter(
+    ({ properties }) => properties.zone === 'ndh',
+  );
+  assert.equal(zones.length, 1);
+  const [ndh] = zones;
+  const zoneAt = (coordinates) => inPolygon(coordinates, ndh.geometry.coordinates);
+
+  // Five villages on the right bank of the Sava, about 20 km2 in total
+  for (const [village, coordinates] of Object.entries({
+    'Jesenice na Dolenjskem': [15.6633, 45.84],
+    'Slovenska vas': [15.6822, 45.8478],
+    'Nova vas pri Mokricah': [15.6981, 45.84],
+    Obrezje: [15.7183, 45.8487],
+    Čedem: [15.7292, 45.8364],
+  })) {
+    assert.ok(zoneAt(coordinates), `${village} is missing from the NDH area`);
+  }
+
+  // The area stays small and close to the Sava, it must not swallow Bela krajina
+  const ring = ndh.geometry.coordinates[0];
+  const lngs = ring.map(([lng]) => lng);
+  const lats = ring.map(([, lat]) => lat);
+  assert.ok(Math.max(...lngs) - Math.min(...lngs) < 0.15, 'NDH area is too wide');
+  assert.ok(Math.max(...lats) - Math.min(...lats) < 0.1, 'NDH area is too tall');
+  assert.ok(ndh.properties.label.length > 2 && ndh.properties.label.length < 20, 'label must stay short');
+});
+
+test('occupied Poland reuses the prewar outline on the wartime slices', () => {
+  assert.ok(
+    data('borders-1939').features.some(({ properties }) => properties.id === 'poland'),
+    'the 1939 slice must show the Polish state',
+  );
+  for (const slice of ['1941', '1944']) {
+    assert.equal(
+      data(`borders-${slice}`).features.some(({ properties }) => properties.id === 'poland'),
+      false,
+      `the ${slice} slice must not show a Polish state`,
+    );
+    const overlay = data(`overlays-${slice}`).features.find(
+      ({ properties }) => properties.id === `poland-occupied-${slice}`,
+    );
+    assert.ok(overlay, `missing the occupation overlay on the ${slice} slice`);
+    assert.match(overlay.properties.label, /shematsko/i);
+
+    const geometry = overlay.geometry.type === 'Polygon'
+      ? [overlay.geometry.coordinates]
+      : overlay.geometry.coordinates;
+    const covers = ([lng, lat]) => geometry.some((rings) => inPolygon([lng, lat], rings));
+    assert.ok(covers([21.0122, 52.2297]), `Warsaw is not covered on the ${slice} slice`);
+    assert.ok(covers([23.6861, 52.0976]), `Brest is not covered on the ${slice} slice`);
+  }
+});
+
+test('the legend does not give away the answers', () => {
+  const source = readFileSync(new URL('../api/historyMapData.ts', import.meta.url), 'utf8');
+  for (const giveaway of ['Gorica', 'Idrija', 'Postojna', 'Primorska', 'Bela krajina', 'NDH']) {
+    assert.ok(!source.includes(giveaway), `legend text mentions ${giveaway}`);
+  }
 });

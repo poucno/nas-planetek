@@ -145,7 +145,7 @@ export const gameText = {
       de: 'nemško okupacijsko območje',
       it: 'italijansko okupacijsko območje',
       hu: 'madžarsko okupacijsko območje',
-      ndh: 'območje NDH',
+      ndh: 'območje NDH ob Savi (približno)',
     },
   },
   errors: {

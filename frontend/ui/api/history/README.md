@@ -17,9 +17,18 @@ Dated slices used by the history quiz map. Every slice has two layers:
   <https://beta.icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf>.
 - **Physical base**: Natural Earth 1:50m land, public domain, <https://www.naturalearthdata.com/about/terms-of-use/>.
 - **1941 occupation zones in Slovenia**: approximate polygons drawn after the research project *Okupacijske meje*
-  (<https://okupacijskemeje.si/preface.html>). The zones start at the Rapallo border of 1920, follow the German-Italian
-  demarcation line north of Ljubljana and include the area of Bela krajina that was annexed by the Independent State of
-  Croatia (NDH). The described borders are a teaching approximation, not a survey.
+  (<https://okupacijskemeje.si/preface.html>, chapters <https://okupacijskemeje.si/exh06-ch07.html> and
+  <https://okupacijskemeje.si/exh07-ch02.html>). The zones start at the Rapallo border of 1920 and follow the
+  German-Italian demarcation line north of Ljubljana. Bela krajina and Kočevje stayed in the Italian Ljubljana Province.
+  The Independent State of Croatia (NDH) received only five villages on the right bank of the Sava south of Brežice
+  (Bregansko selo - today Slovenska vas, Nova vas pri Mokricah, Jesenice na Dolenjskem, Obrežje and Čedem, roughly 20 km²
+  and about 800 inhabitants), so the NDH zone is a small, disclosed approximation around those villages instead of a
+  region. The described borders are a teaching approximation, not a survey.
+- **Occupied Poland in 1941 and 1944**: CShapes keeps the Polish state polygon in those slices, although no Polish state
+  existed then. The Polish state is therefore removed from the 1941 and 1944 slices and replaced by one occupation
+  overlay that simply reuses the prewar outline, labelled as a schematic footprint. No internal administrative lines are
+  invented; the occupation itself is documented by the U.S. Holocaust Memorial Museum
+  (<https://encyclopedia.ushmm.org/content/en/article/invasion-of-poland-fall-1939>).
 - **Rapallo border of 1920**: CShapes only moves Trieste to Italy, so the Julian March (Gorica, Idrija, Postojna,
   Tolmin, Kobarid, Ilirska Bistrica) is added to Italy by hand for the 1921, 1939, 1941 and 1944 slices after the
   museum teaching material *Določitev slovenske zahodne meje v 20. stoletju*
@@ -48,10 +57,11 @@ Dated slices used by the history quiz map. Every slice has two layers:
    1939, 1941 and 1944 slices. CShapes does not represent other wartime annexations and occupations (Poland and
    Yugoslavia keep their pre-war outlines); each slice therefore carries a note in the legend.
 5. The 1941 Slovene occupation zones start from the modern Slovene outline minus the pre-war Italian territory, then
-   split along the approximate German-Italian demarcation line (north of Ljubljana, along the Sava), the Mura river
-   (Prekmurje) and the Gorjanci - Kolpa line (Bela krajina, annexed by the NDH). The pre-war Italian Littoral is shown as
-   Italian state territory, not as an occupation zone.
-6. Land polygons come from Natural Earth 1:50m land, clipped to the same window and simplified (0.008°).
+   split along the approximate German-Italian demarcation line (north of Ljubljana, along the Sava) and the Mura river
+   (Prekmurje). The small NDH area is drawn separately as a buffered convex hull of the five documented villages, and the
+   pre-war Italian Littoral is shown as Italian state territory, not as an occupation zone.
+6. On the 1941 and 1944 slices the Polish state polygon is replaced by the occupation overlay described above.
+7. Land polygons come from Natural Earth 1:50m land, clipped to the same window and simplified (0.008°).
 
 Feature properties: `id` (stable identifier used for highlighting after an answer), `kind` (`border`, `occupation`
 or `front`), optional `zone` (`de`, `it`, `hu`, `ndh`), `label` (the Slovenian name shown on the map, era-correct: the 1914 and

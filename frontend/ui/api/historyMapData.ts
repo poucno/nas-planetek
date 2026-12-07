@@ -36,28 +36,28 @@ const SLICES: Record<HistoryMapSliceId, Omit<HistoryMapSlice, 'borders' | 'overl
     date: 'leto 1921',
     caption: 'Evropa po mirovnih pogodbah',
     borderNote:
-      'Državne meje po pariških mirovnih pogodbah, tudi po rapalski leta 1920 (CShapes 2.0). Rapalska meja je prikazana približno: Gorica, Idrija, Postojna in Posočje so italijanski.',
+      'Državne meje po pariških mirovnih pogodbah, tudi po rapalski leta 1920 (CShapes 2.0). Rapalska meja je prikazana približno.',
   },
   '1939': {
     id: '1939',
     date: 'junij 1939',
     caption: 'Evropa tik pred drugo svetovno vojno',
     borderNote:
-      'Državne meje junija 1939 (CShapes 2.0, ročno dopolnjeno). Nemčija je prikazana skupaj s priključeno Avstrijo, Češka in Moravska sta ločeni od Slovaške, Karpatska Ukrajina pa je prikazana pri Madžarski. Poznejših okupacij karta ne vsebuje.',
+      'Državne meje junija 1939 (CShapes 2.0, ročno dopolnjeno: Nemčija je prikazana skupaj s priključeno Avstrijo, Češka in Moravska sta ločeni od Slovaške, Karpatska Ukrajina je pri Madžarski).',
   },
   '1941': {
     id: '1941',
     date: 'jesen 1941',
     caption: 'Okupirana Evropa leta 1941',
     borderNote:
-      'Državne meje so po stanju pred vojno (CShapes 2.0, ročno dopolnjeno). Okupacijska območja v Sloveniji so približna: izhajajo iz rapalske meje leta 1920, Primorska je torej italijanska že pred vojno in ni prikazana kot okupirano območje. Fronta je približna.',
+      'Državne meje so po stanju pred vojno (CShapes 2.0, ročno dopolnjeno). Okupacijska območja so prikazana približno, fronta pa je približna črta.',
   },
   '1944': {
     id: '1944',
     date: 'junij 1944',
     caption: 'Evropa po izkrcanju v Normandiji',
     borderNote:
-      'Državne meje so po stanju pred vojno (CShapes 2.0, ročno dopolnjeno). Potek vzhodne fronte je približen.',
+      'Državne meje so po stanju pred vojno (CShapes 2.0, ročno dopolnjeno); okupirano Poljsko prikazujemo shematsko s predvojnim obrisom. Potek vzhodne fronte je približen.',
   },
 };
 

@@ -33,7 +33,8 @@ Zemljevid v načinu Zgodovina sestavljata fizična podlaga in datirani političn
 | --- | --- | --- |
 | Fizična podlaga (kopno) | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), 1:50m land | javna domena |
 | Državne meje 1914, 1917, 1921, 1939, 1941, 1944 | [CShapes 2.0](https://icr.ethz.ch/data/cshapes/), ETH Zürich | brezplačno za nekomercialno rabo |
-| Okupacijska območja v Sloveniji leta 1941 | [Okupacijske meje](https://okupacijskemeje.si/preface.html) | približni prikaz po raziskavi |
+| Okupacijska območja v Sloveniji leta 1941 | [Okupacijske meje](https://okupacijskemeje.si/preface.html) in [poglavje o NDH](https://okupacijskemeje.si/exh06-ch07.html) | približni prikaz po raziskavi |
+| Okupirana Poljska 1941 in 1944 (predvojni obris) | [U.S. Holocaust Memorial Museum](https://encyclopedia.ushmm.org/content/en/article/invasion-of-poland-fall-1939) | shematski prikaz |
 | Potek fronte 1917, 1941, 1944 | približne črte med znanimi kraji | približni prikaz |
 
 Legenda ob karti navaja avtorstvo in licenco, opozorilo o približnosti pa je zapisano v vsakem
@@ -50,14 +51,17 @@ ob vsakem odgovoru.
 
 ## Dva primera
 
-**Kobarid (prva svetovna vojna).** Lokacijsko vprašanje odpre prerez 1914 in približa Zgornje Posočje.
-Dijak označi Kobarid, po oddaji pa karta pokaže pravilno točko in razdaljo, razlaga pa poveže kraj s
-prelomom soške fronte oktobra 1917. Interpretacijsko vprašanje nato preklopi med prerezoma 1914 in
+**Kobarid (prva svetovna vojna).** Lokacijsko vprašanje odpre prerez 1914 v širokem nevtralnem pogledu na
+Evropo, da karta ne izda odgovora; dijak mora Zgornje Posočje poiskati sam. Po oddaji se karta približa
+Kobaridu, pokaže pravilno točko in razdaljo, razlaga pa poveže kraj s prelomom soške fronte oktobra 1917. Interpretacijsko vprašanje nato preklopi med prerezoma 1914 in
 1917, kjer je črtkana črta fronte narisana od Rombona mimo Tolmina in Gorice do Tržaškega zaliva;
 dijak izbere trditev, da je fronta potekala neposredno na slovenskem ozemlju.
 
 **Okupacijske meje leta 1941 (druga svetovna vojna).** Vprašanje odpre prerez 1941 in omogoči
 primerjavo s prerezom 1939. Na severu je nemško območje (Štajerska, Gorenjska), na jugu in zahodu
-italijansko (Ljubljana, Notranjska, Dolenjska), v Prekmurju pa madžarsko. Dijak izbere trditev o
-razdelitvi slovenskega ozemlja, po oddaji pa se območja obarvajo in se ob razlagi izpišejo posledice
-za prebivalstvo.
+italijansko (Ljubljana z Notranjsko in Dolenjsko, torej tudi Bela krajina in Kočevje), v Prekmurju pa
+madžarsko. Neodvisna država Hrvaška je dobila le pet vasi na desnem bregu Save južno od Brežic
+(približno 20 km²), zato je to območje na karti majhno in označeno kot približek. Dijak izbere trditev o
+razdelitvi slovenskega ozemlja, po oddaji pa se območja obarvajo in se ob razlagi izpišejo posledice za
+prebivalstvo. Na primerjavi Poljske med junijem 1939 in jesenjo 1941 se predvojni obris prikaže kot
+shematsko okupacijsko območje, ker države Poljske takrat ni bilo več.
