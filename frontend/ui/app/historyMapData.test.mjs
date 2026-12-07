@@ -24,6 +24,43 @@ test('every dated slice can be coloured and labelled per country', () => {
   }
 });
 
+test('country labels are Slovenian and match the era', () => {
+  const labels = (slice) =>
+    new Map(
+      data(`borders-${slice}`).features.map(({ properties }) => [properties.id, properties.label]),
+    );
+
+  const common = {
+    france: 'Francija',
+    'united-kingdom': 'Velika Britanija',
+    belgium: 'Belgija',
+    luxembourg: 'Luksemburg',
+    netherlands: 'Nizozemska',
+    serbia: 'Srbija',
+    switzerland: 'Švica',
+  };
+
+  for (const slice of SLICES) {
+    const byId = labels(slice);
+    for (const [id, name] of Object.entries(common)) {
+      if (byId.has(id)) {
+        assert.equal(byId.get(id), name, `${slice} labels ${id} in English`);
+      }
+    }
+  }
+
+  const ww1 = labels('1914');
+  assert.equal(ww1.get('germany--prussia'), 'Nemško cesarstvo');
+  assert.equal(ww1.get('austria-hungary'), 'Avstro-Ogrska');
+  assert.equal(ww1.get('russia--soviet-union'), 'Rusko cesarstvo');
+  assert.equal(ww1.get('turkey--ottoman-empire'), 'Osmansko cesarstvo');
+
+  const ww2 = labels('1941');
+  assert.match(ww2.get('germany--prussia'), /^Nemčija/);
+  assert.equal(ww2.get('russia--soviet-union'), 'Sovjetska zveza');
+  assert.equal(ww2.get('turkey--ottoman-empire'), 'Turčija');
+});
+
 test('rivers carry Slovenian names and drawable lines', () => {
   const { features } = data('rivers-europe');
   const names = new Set(features.map(({ properties }) => properties.name));
@@ -38,7 +75,7 @@ test('rivers carry Slovenian names and drawable lines', () => {
   }
 
   // Reke, na katere se sklicujejo namigi in vprašanja
-  for (const river of ['Soča', 'Sava', 'Mura', 'Drava', 'Meuse', 'Somme', 'Volga', 'Donava', 'Visla', 'Ren']) {
+  for (const river of ['Soča', 'Sava', 'Mura', 'Drava', 'Meza', 'Somme', 'Volga', 'Donava', 'Visla', 'Ren']) {
     assert.ok(names.has(river), `missing river ${river}`);
   }
 });

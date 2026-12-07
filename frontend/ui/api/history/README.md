@@ -38,4 +38,6 @@ Dated slices used by the history quiz map. Every slice has two layers:
 5. Land polygons come from Natural Earth 1:50m land, clipped to the same window and simplified (0.008°).
 
 Feature properties: `id` (stable identifier used for highlighting after an answer), `kind` (`border`, `occupation`
-or `front`), optional `zone` (`de`, `it`, `hu`) and `label`.
+or `front`), optional `zone` (`de`, `it`, `hu`), `label` (the Slovenian name shown on the map, era-correct: the 1914 and
+1917 slices say *Nemško cesarstvo*, *Avstro-Ogrska*, *Rusko cesarstvo* and *Osmansko cesarstvo*, later slices use the
+interwar and wartime names) and, for borders, `labelLng`/`labelLat` (the representative point where the name is drawn).
