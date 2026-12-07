@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
+import { historyLegendZones } from '../api/historyLegend.ts';
 
 const data = (name) =>
   JSON.parse(readFileSync(new URL(`../api/history/${name}.json`, import.meta.url), 'utf8'));
@@ -251,4 +252,15 @@ test('the legend does not give away the answers', () => {
   for (const giveaway of ['Gorica', 'Idrija', 'Postojna', 'Primorska', 'Bela krajina', 'NDH']) {
     assert.ok(!source.includes(giveaway), `legend text mentions ${giveaway}`);
   }
+});
+
+test('occupation zone names stay out of the legend until the answer is in', () => {
+  const zones = [
+    { zone: 'de', label: 'nemško okupacijsko območje' },
+    { zone: 'it', label: 'italijansko okupacijsko območje' },
+    { zone: 'ndh', label: 'območje NDH ob Savi (približno)' },
+  ];
+
+  assert.deepEqual(historyLegendZones(zones, false), []);
+  assert.deepEqual(historyLegendZones(zones, true), zones);
 });

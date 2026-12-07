@@ -41,6 +41,7 @@ import {
   getHistoryMapSlice,
   HISTORY_MAP_ATTRIBUTION,
 } from '@/api/historyMapData';
+import { historyLegendZones } from '@/api/historyLegend';
 import { ApiError } from '@/api/api';
 import { checkHistoryAnswer, getHistoryQuestions } from '@/api/apiHistoryService';
 import { saveGameResult } from '@/api/apiProfileService';
@@ -294,7 +295,7 @@ function Game() {
       date={historySlice.date}
       caption={historySlice.caption}
       borderNote={historySlice.borderNote}
-      zones={historyZones}
+      zones={historyLegendZones(historyZones, game.historyFeedback !== null)}
       hasFront={historyHasFront}
       labelsNote={
         game.historyFeedback ? gameText.history.legend.labelsShown : gameText.history.legend.labelsHidden
