@@ -194,10 +194,14 @@ export const finishMockCountryGuessGame = async (gameId: string): Promise<Countr
   const game = findGame(gameId);
   await resumeMockCountryGuessGame(gameId);
   game.finishedAt ??= Date.now();
+  const hits = game.rounds.filter(({ isCorrect }) => isCorrect).length;
+  const elapsedMs = game.finishedAt - game.startedAt - game.pausedMs;
+  const timePenalty = Math.min(500, Math.round(elapsedMs / 1000));
   return {
-    hits: game.rounds.filter(({ isCorrect }) => isCorrect).length,
+    hits,
+    score: Math.max(0, hits * 1000 - timePenalty),
     totalQuestions: game.countries.length,
-    elapsedMs: game.finishedAt - game.startedAt - game.pausedMs,
+    elapsedMs,
     rounds: game.rounds,
   };
 };

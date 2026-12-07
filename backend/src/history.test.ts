@@ -399,7 +399,7 @@ test("interpretation questions point at features that exist in the shipped map d
   assert.ok(overlayHighlights > 0, "no question highlights an occupation zone or a front");
 });
 
-test("a round holds three location, two participants and one interpretation question", () => {
+test("a round holds five location, three participants and two interpretation questions", () => {
   const perEra = (era: string) => seedHistoryQuestions.filter((question) => question.era === era);
 
   for (const era of ["ww1", "ww2"]) {
@@ -410,10 +410,10 @@ test("a round holds three location, two participants and one interpretation ques
     assert.equal(available.filter(({ data }) => data.kind === "interpretation").length, 3);
 
     const round = makeHistoryRound([...available].reverse());
-    assert.equal(round.length, 6);
-    assert.equal(round.filter(({ kind }) => kind === "location").length, 3);
-    assert.equal(round.filter(({ kind }) => kind === "participants").length, 2);
-    assert.equal(round.filter(({ kind }) => kind === "interpretation").length, 1);
+    assert.equal(round.length, 10);
+    assert.equal(round.filter(({ kind }) => kind === "location").length, 5);
+    assert.equal(round.filter(({ kind }) => kind === "participants").length, 3);
+    assert.equal(round.filter(({ kind }) => kind === "interpretation").length, 2);
 
     for (const question of round) {
       const publicKeys = ["hint", "id", "kind", "map", "period", "prompt"];
@@ -431,9 +431,9 @@ test("the draw keeps the queried order and can surface every question", () => {
 
   // Picks the same questions by kind, but not with the production algorithm
   const expectedIds = (list: typeof available) => [
-    ...list.filter(({ data }) => data.kind === "location").slice(0, 3),
-    ...list.filter(({ data }) => data.kind === "participants").slice(0, 2),
-    ...list.filter(({ data }) => data.kind === "interpretation").slice(0, 1),
+    ...list.filter(({ data }) => data.kind === "location").slice(0, 5),
+    ...list.filter(({ data }) => data.kind === "participants").slice(0, 3),
+    ...list.filter(({ data }) => data.kind === "interpretation").slice(0, 2),
   ].map(({ id }) => id).sort();
 
   const reversed = [...available].reverse();
@@ -447,7 +447,7 @@ test("the draw keeps the queried order and can surface every question", () => {
   for (let offset = 0; offset < available.length; offset += 1) {
     const pool = [...available.slice(offset), ...available.slice(0, offset)];
     const round = makeHistoryRound(pool);
-    assert.equal(round.length, 6);
+    assert.equal(round.length, 10);
     round.forEach(({ id }) => drawn.add(id));
   }
   assert.equal(drawn.size, available.length);

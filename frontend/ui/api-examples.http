@@ -120,6 +120,7 @@ Accept: application/json
 # Expected response:
 # {
 #   "hits": 1,
+#   "score": 900,
 #   "totalQuestions": 10,
 #   "elapsedMs": 16419,
 #   "rounds": [
@@ -128,35 +129,6 @@ Accept: application/json
 #       "correctAnswer": "Slovenija",
 #       "submittedAnswer": "slovenija",
 #       "isCorrect": true
-#     }
-#   ]
-# }
-
-### Get map GeoJSON
-GET {{baseUrl}}/geojson
-Accept: application/json
-# Authorization: Bearer {{accessToken}}
-
-# Expected response (abbreviated):
-# {
-#   "type": "FeatureCollection",
-#   "features": [
-#     {
-#       "type": "Feature",
-#       "properties": {
-#         "country": "Example country"
-#       },
-#       "geometry": {
-#         "type": "Polygon",
-#         "coordinates": [
-#           [
-#             [14.0, 46.0],
-#             [15.0, 46.0],
-#             [15.0, 47.0],
-#             [14.0, 46.0]
-#           ]
-#         ]
-#       }
 #     }
 #   ]
 # }

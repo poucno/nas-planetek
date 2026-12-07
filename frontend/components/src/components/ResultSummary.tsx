@@ -35,10 +35,10 @@ export type ResultSummaryContent = {
   incorrectLabel: ReactNode;
   reviewLabel: ReactNode;
   answersHeading: ReactNode;
-  questionLabel: (questionNumber: number) => ReactNode;
   correctAnswerLabel: (answer: ReactNode) => ReactNode;
   pointsUnit: ReactNode;
   replayLabel: ReactNode;
+  homeLabel?: ReactNode;
 };
 
 export type ResultSummaryProps = {
@@ -48,6 +48,7 @@ export type ResultSummaryProps = {
   maxPointsPerQuestion: number;
   questionResults: QuestionResult[];
   onReplay: () => void;
+  onHome?: () => void;
   content: ResultSummaryContent;
   stat?: { label: ReactNode; value: ReactNode };
 };
@@ -59,6 +60,7 @@ const ResultSummary = ({
   maxPointsPerQuestion,
   questionResults,
   onReplay,
+  onHome,
   content,
   stat,
 }: ResultSummaryProps) => {
@@ -162,9 +164,6 @@ const ResultSummary = ({
             return (
               <article className={`${styles.questionResult} ${qualityClass}`} key={index}>
                 <div className={styles.cardHeader}>
-                  <span className={styles.questionNumber}>
-                    {content.questionLabel(index + 1)}
-                  </span>
                   <span className={statusClass}>{statusLabel}</span>
                 </div>
 
@@ -249,6 +248,7 @@ const ResultSummary = ({
 
       <div className={styles.actions}>
         <GameButton type="new-game" label={content.replayLabel} onClick={onReplay} />
+        {onHome && <GameButton type="home" label={content.homeLabel ?? 'Domov'} onClick={onHome} />}
       </div>
     </section>
   );

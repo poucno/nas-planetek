@@ -2,7 +2,7 @@ import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
 import { countryGuessGames, countryGuessRounds, guessCountries } from "../db/schema.js";
-import { isAcceptedCountryName } from "../countryGuess.js";
+import { isAcceptedCountryName, scoreCountryGuess } from "../countryGuess.js";
 
 const QUESTIONS_PER_GAME = 10;
 const MAX_ANSWER_LENGTH = 100;
@@ -227,10 +227,13 @@ countryGuessRouter.post("/games/:gameId/finish", async (req, res) => {
       .where(and(eq(countryGuessRounds.gameId, gameId), ne(countryGuessRounds.status, "pending")))
       .orderBy(asc(countryGuessRounds.position));
 
+    const hits = rounds.filter(({ status }) => status === "correct").length;
+    const elapsedMs = game.finishedAt!.getTime() - game.startedAt.getTime() - game.pausedMs;
     return {
-      hits: rounds.filter(({ status }) => status === "correct").length,
+      hits,
+      score: scoreCountryGuess(hits, elapsedMs),
       totalQuestions,
-      elapsedMs: game.finishedAt!.getTime() - game.startedAt.getTime() - game.pausedMs,
+      elapsedMs,
       rounds: rounds.map(({ status, ...round }) => ({ ...round, isCorrect: status === "correct" })),
     };
   });

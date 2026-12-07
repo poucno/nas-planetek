@@ -186,12 +186,14 @@
   max-width: 100%;
 }
 
-@media (min-width: 1101px) {
-  .resultOverlay.resultOverlay {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    padding-right: 27rem;
-    padding-left: 2rem;
+.resultOverlay.resultOverlay {
+  padding-right: 1rem;
+  padding-left: 1rem;
+}
+
+@media (max-width: 1759px) {
+  .leaderboardOnResults.leaderboardOnResults {
+    display: none;
   }
 }
 
@@ -205,37 +207,6 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-}
-
-.helpControl {
-  position: relative;
-  display: inline-flex;
-}
-
-.helpLabel {
-  position: absolute;
-  z-index: 5;
-  top: 50%;
-  left: calc(100% + 0.5rem);
-  padding: 0.45rem 0.7rem;
-  border-radius: 0.55rem;
-  background: var(--color-text-strong);
-  box-shadow: var(--shadow-floating);
-  color: var(--color-surface);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-0.25rem, -50%);
-  transition: opacity 140ms ease, transform 140ms ease;
-}
-
-.helpControl:hover .helpLabel,
-.helpControl:focus-within .helpLabel {
-  opacity: 1;
-  transform: translate(0, -50%);
 }
 
 .playControls {
@@ -539,14 +510,6 @@ button.account:focus-visible,
   }
 }
 
-@media (max-width: 1100px) {
-  /* Na ožjih zaslonih se rezultati in lestvica ne moreta izrisati drug ob
-     drugem, zato lestvico med pregledom rezultatov skrijemo. */
-  .leaderboardOnResults.leaderboardOnResults {
-    display: none;
-  }
-}
-
 @media (max-width: 760px) {
   .modeCardsGrid.modeCardsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -637,7 +600,6 @@ button.account:focus-visible,
 
 @media (prefers-reduced-motion: reduce) {
   .mapBlurOverlay,
-  .helpLabel,
   button.account {
     transition: none;
   }

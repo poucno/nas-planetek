@@ -15,7 +15,6 @@ import {
   FloatingPanel,
   formatScore,
   GameButton,
-  GameplayInstructions,
   HistoryMapLegend,
   Leaderboards,
   LoadingSpinner,
@@ -64,6 +63,7 @@ import AccountControls from './AccountControls';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
 import HistoryQuestionPanel from './HistoryQuestionPanel';
+import LocalGameSummary from './LocalGameSummary';
 import LocalCoopDialog from './LocalCoopDialog';
 import ProfileDialog from './ProfileDialog';
 import {
@@ -104,7 +104,7 @@ const LEADERBOARD_TABS = GAME_MODES.map(({ id, name }) => ({
 }));
 
 const maxPointsPerQuestion = 1000;
-const pointsPerCountryHit = 1;
+const pointsPerCountryHit = 1000;
 const STOPWATCH_INTERVAL_MS = 100;
 const DEFAULT_DISPLAY: EuropeMapDisplay = { country: true };
 const HISTORY_ERAS: HistoryEra[] = ['ww1', 'ww2'];
@@ -219,7 +219,6 @@ function Game() {
   const answerRequestId = useRef(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isMapMountReady, setIsMapMountReady] = useState(false);
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isStopConfirmOpen, setIsStopConfirmOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -254,7 +253,7 @@ function Game() {
   const isQuizComplete = game.phase === 'completed';
   const isPaused = game.phase === 'paused';
   const isModalOpen = game.phase === 'selecting' || isPaused;
-  const isReadyToStart = game.phase === 'ready' && !isHelpOpen && isMapLoaded;
+  const isReadyToStart = game.phase === 'ready' && isMapLoaded;
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
   const isHistory = game.activeMode?.kind === 'history';
   const historyQuestion = isHistory && currentQuestion && 'kind' in currentQuestion ? currentQuestion : null;
@@ -319,6 +318,10 @@ function Game() {
       ? currentQuestion.mapCountries
       : null;
   const lastResult = game.questionResults[game.questionResults.length - 1];
+  const countryGuessTimePenalty =
+    isCountryGuess && isQuizComplete
+      ? Math.max(0, game.correctAnswers * pointsPerCountryHit - game.points)
+      : 0;
   const notices = [isLocalCoop ? null : activeLeaderboardError, game.error].filter(
     (notice): notice is string => notice !== null,
   );
@@ -631,6 +634,7 @@ function Game() {
     dispatch({
       type: 'countryGuessFinished',
       hits: result.hits,
+      score: result.score,
       elapsedMs: result.elapsedMs,
       questionResults: result.rounds.map((round) => ({
         prompt: gameText.countryGuess.prompt,
@@ -915,17 +919,14 @@ function Game() {
               : undefined
           }
         >
-          {gameState === 'ready' && !isHelpOpen && (
+          {gameState === 'ready' && (
             <div className={styles.startButton}>
               <GameButton
                 type="start"
                 disabled={!isMapLoaded}
                 ariaLabel={gameText.modes.startAction}
                 title={gameText.modes.startAction}
-                onClick={() => {
-                  setIsHelpOpen(false);
-                  start();
-                }}
+                onClick={start}
               />
               {!isMapLoaded && (
                 <LoadingSpinner
@@ -937,35 +938,41 @@ function Game() {
             </div>
           )}
           {isQuizComplete && (
-            <ResultSummary
-              points={game.points}
-              correctAnswers={game.correctAnswers}
-              totalQuestions={game.questions.length}
-              maxPointsPerQuestion={isCountryGuess ? pointsPerCountryHit : maxPointsPerQuestion}
-              questionResults={game.questionResults.map((result) => ({
-                ...result,
-                review: reviewFor(result.review),
-              }))}
-              onReplay={newGame}
-              content={isCountryGuess ? COUNTRY_GUESS_SUMMARY_CONTENT : RESULT_SUMMARY_CONTENT}
-              stat={
-                isCountryGuess
-                  ? { label: gameText.countryGuess.timeLabel, value: formatTime(game.elapsedMs) }
-                  : undefined
-              }
-            />
+            isLocalCoop ? (
+              <LocalGameSummary
+                players={localPlayerScores}
+                onReplay={newGame}
+                onHome={() => resetGame('ready')}
+              />
+            ) : (
+              <ResultSummary
+                points={game.points}
+                correctAnswers={game.correctAnswers}
+                totalQuestions={game.questions.length}
+                maxPointsPerQuestion={isCountryGuess ? pointsPerCountryHit : maxPointsPerQuestion}
+                questionResults={game.questionResults.map((result) => ({
+                  ...result,
+                  review: reviewFor(result.review),
+                }))}
+                onReplay={newGame}
+                onHome={() => resetGame('ready')}
+                content={isCountryGuess ? COUNTRY_GUESS_SUMMARY_CONTENT : RESULT_SUMMARY_CONTENT}
+                stat={
+                  isCountryGuess
+                    ? {
+                        label: gameText.countryGuess.timeLabel,
+                        value:
+                          countryGuessTimePenalty > 0
+                            ? `${formatTime(game.elapsedMs)} · −${formatScore(countryGuessTimePenalty)} točk`
+                            : formatTime(game.elapsedMs),
+                      }
+                    : undefined
+                }
+              />
+            )
           )}
         </Overlay>
       )}
-      <GameplayInstructions
-        isOpen={gameState === 'ready' && isHelpOpen}
-        onClose={() => setIsHelpOpen(false)}
-        backLabel={gameText.instructions.backLabel}
-        eyebrow={gameText.instructions.eyebrow}
-        title={gameText.instructions.title}
-        description={gameText.instructions.description}
-        steps={[...gameText.instructions.steps]}
-      />
       {notices.length > 0 && (
         <div className={styles.notices}>
           {notices.map((notice) => (
@@ -973,7 +980,7 @@ function Game() {
           ))}
         </div>
       )}
-      {gameState === 'ready' && !isHelpOpen && (
+      {gameState === 'ready' && (
         <>
           <FloatingPanel position="top-left" priority="high" className={styles.readyControls}>
             <button
@@ -991,16 +998,6 @@ function Game() {
                 ? gameText.localCoop.activeButtonLabel(localPlayers.length)
                 : gameText.localCoop.buttonLabel}
             </button>
-            <span className={styles.helpControl}>
-              <GameButton
-                type="help"
-                ariaLabel={gameText.instructions.eyebrow}
-                onClick={() => setIsHelpOpen(true)}
-              />
-              <span className={styles.helpLabel} aria-hidden="true">
-                {gameText.instructions.eyebrow}
-              </span>
-            </span>
           </FloatingPanel>
           <FloatingPanel position="top-right" priority="high">
             <AccountControls
@@ -1050,7 +1047,7 @@ function Game() {
               <FloatingPanel position="top-right" className={styles.scorePanel}>
                 <aside className={styles.localScoreboard} aria-label={gameText.localCoop.leaderboard.title}>
                   <span className={styles.localScoreLabel}>
-                    {isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
+                    {gameText.playerPointsLabel}
                   </span>
                   <ul className={styles.localScoreList}>
                     {localPlayerScores.map(({ name, points, isActive }) => (
@@ -1069,7 +1066,7 @@ function Game() {
             ) : (
               <PlayerScore
                 points={game.points}
-                pointsLabel={isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
+                pointsLabel={gameText.playerPointsLabel}
                 className={styles.scorePanel}
               />
             )

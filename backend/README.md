@@ -1,6 +1,6 @@
 # Backend
 
-Zaledje igre Naš planetek v Node.js in TypeScriptu. Podatki so v bazi PostgreSQL, do katere dostopamo z [Drizzle ORM](https://orm.drizzle.team). Vsebuje bazo s tabelama uporabnikov in vprašanj ter API na vratih 8080.
+Zaledje igre Naš planetek v Node.js in TypeScriptu. Podatki so v bazi PostgreSQL, do katere dostopamo z [Drizzle ORM](https://orm.drizzle.team). Vsebuje podatke o uporabnikih, vprašanjih, igrah in rezultatih ter API na vratih 8080.
 
 ## Zagon baze
 
@@ -48,9 +48,13 @@ API je na voljo na `http://localhost:8080/api`.
 | `POST /api/auth/register` | Ustvari račun in vrne žeton ter uporabnika |
 | `POST /api/auth/login` | Preveri e-pošto in geslo ter vrne žeton in uporabnika |
 | `GET /api/auth/me` | Vrne prijavljenega uporabnika, potreben je žeton |
-| `GET /api/questions?type=cities\|countries` | Vrne 10 naključnih vprašanj brez pravilnega odgovora |
+| `GET /api/questions?type=cities\|countries\|landmarks\|usa` | Vrne 10 naključnih vprašanj brez pravilnega odgovora |
 | `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor in točke |
-| `GET /api/leaderboard?gameModeId=1` | Za zdaj vrne prazen seznam, ker rezultatov še ne shranjujemo |
+| `GET /api/leaderboard?gameModeId=1` | Vrne najboljše rezultate za izbran način igre |
+| `GET /api/history/questions?era=ww1\|ww2` | Vrne krog zgodovinskih vprašanj za izbrano vojno |
+| `POST /api/history/questions/check` | Preveri odgovor na zgodovinsko vprašanje |
+| `POST /api/games/results` | Shrani rezultat igre, potreben je žeton |
+| `GET /api/profile` | Vrne profil, statistiko in zgodovino iger prijavljenega uporabnika |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |
 | `POST /api/country-guess/games/:id/skip` | Preskoči trenutno državo in razkrije njeno ime |
@@ -153,13 +157,13 @@ Za podpisovanje žetonov je potrebna nastavitev `JWT_SECRET` z vsaj 32 znaki, br
 | `lng`, `lat` | double precision | Pravilni odgovor, API ga razkrije šele po oddaji |
 | `country` | text | Ime v `src/data/europe.geo.json`, ko je odgovor država |
 
-Vprašanja so v `src/db/seedQuestions.ts`. Igra zaenkrat uporablja samo kategoriji `capitals` (način `cities`) in `countries`. Ostale kategorije so `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers`, `basins` in `guess_country`. Pri rekah, gorstvih, morjih in povodjih so koordinate le približna točka, zato bodo te kategorije za točkovanje potrebovale prave oblike.
+Vprašanja so v `src/db/seedQuestions.ts`. Frontend trenutno uporablja kategorije `capitals` (način `cities`), `countries`, `landmarks` in `usa`; igra Ugotovi državo uporablja kategorijo `guess_country`. Ostale kategorije so `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers` in `basins`. Pri rekah, gorstvih, morjih in povodjih so koordinate le približna točka, zato bodo te kategorije za točkovanje potrebovale prave oblike.
 
 Pri mestih je odgovor pravilen do 30 km od mesta in delno pravilen do 150 km. Pri državah je pravilen klik znotraj meja ali do 30 km od točke, delno pravilen pa do 50 km od meje.
 
 ## Igra Ugotovi državo
 
-Strežnik vodi celotno igro: izbere države, preverja odgovore, šteje zadetke in meri čas brez pavz. Štoparica na frontendu je samo prikaz, končni čas pride iz `finish`.
+Strežnik vodi celotno igro: izbere države, preverja odgovore, šteje zadetke in meri čas brez pavz. Štoparica na frontendu je samo prikaz, končni čas pride iz `finish`. Vsak zadetek prinese 1000 točk, od skupnega seštevka pa se glede na čas odšteje do 500 točk (1 točka na sekundo).
 
 | Tabela | Kaj hrani |
 | --- | --- |

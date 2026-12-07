@@ -98,7 +98,7 @@ const correctnessForPoints = (points: number): Correctness =>
   points === MAX_POINTS ? "yes" : points > 0 ? "partially" : "no";
 
 // Vsaka vrsta vprašanja dobi svoj delež, vrstni red ostane naključen, kot ga vrne poizvedba.
-const QUESTIONS_PER_KIND = { location: 3, participants: 2, interpretation: 1 } as const;
+const QUESTIONS_PER_KIND = { location: 5, participants: 3, interpretation: 2 } as const;
 
 /**
  * Sirok uvodni pogled za lokacijske naloge. Središče je namerno daleč od vseh

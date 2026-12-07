@@ -19,6 +19,16 @@ body {
   background: #050816;
   color: var(--color-text);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 button {

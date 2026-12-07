@@ -67,7 +67,6 @@ export const gameText = {
     incorrectLabel: 'Napačno',
     reviewLabel: 'Pregled',
     answersHeading: 'Tvoji odgovori',
-    questionLabel: (questionNumber: number) => `Vprašanje ${questionNumber}`,
     correctAnswerLabel: (answer: string) => `Odgovor: ${answer}`,
     placeLabel: 'Kraj ali območje',
     explanationLabel: 'Kaj se je zgodilo?',
@@ -75,6 +74,7 @@ export const gameText = {
     sourcesLabel: 'Viri',
     pointsUnit: 'točk',
     replayLabel: 'Igraj znova',
+    homeLabel: 'Domov',
   },
   playerName: 'Raziskovalec',
   playerPointsLabel: 'Točke',
@@ -96,15 +96,14 @@ export const gameText = {
     previousSkipped: (country: string) => `Prejšnji odgovor: ${country}`,
     skippedAnswer: 'Brez odgovora',
     submittedAnswer: (answer: string) => `Tvoj odgovor: ${answer}`,
-    hitsLabel: 'Zadetki',
     timeLabel: 'Čas',
     results: {
-      pointsLabel: (totalQuestions: number) => `od ${totalQuestions} zadetkov`,
+      pointsLabel: (maximumPoints: number) => `od ${scoreFormat.format(maximumPoints)} točk`,
       resultMessage: (correctAnswers: number, totalQuestions: number, percentage: number) =>
         percentage === 100
           ? 'Odlično — prepoznal si vse države.'
           : `Prepoznal si ${correctAnswers} od ${totalQuestions} držav.`,
-      pointsUnit: 'od 1',
+      pointsUnit: 'točk',
     },
   },
   history: {
@@ -163,26 +162,6 @@ export const gameText = {
     correctLocation: (coordinates: string) => `Pravilna lokacija je ${coordinates}.`,
     distance: (distance: string) => `Razdalja: ${distance}`,
     points: (earned: number, maximum: number) => `${earned} od ${maximum} točk`,
-  },
-  instructions: {
-    backLabel: 'Nazaj',
-    eyebrow: 'KAKO IGRATI',
-    title: 'Razišči Evropo, vprašanje za vprašanjem.',
-    description: 'Izberi izziv, poišči odgovor na zemljevidu in ga oddaj za točke.',
-    steps: [
-      {
-        title: 'Izberi izziv.',
-        description: 'Za začetek izberi način igre.',
-      },
-      {
-        title: 'Poišči odgovor.',
-        description: 'Preberi vprašanje in namig, nato na zemljevidu izberi kraj.',
-      },
-      {
-        title: 'Oddaj odgovor in zbiraj točke.',
-        description: 'Za pravilne odgovore na vprašanja v izbranem načinu igre osvoji točke.',
-      },
-    ],
   },
   controls: {
     pause: 'Začasno ustavi igro',
@@ -308,12 +287,16 @@ export const gameText = {
     nextRoundReplay: (round: number, totalRounds: number, name: string) =>
       `Krog ${round}/${totalRounds}: ${name}`,
     restartCoopReplay: 'Nova lokalna igra',
+    results: {
+      heading: 'Konec lokalne igre',
+      winner: (name: string) => `Zmagal je ${name}`,
+      tie: (names: string) => `Izenačeno: ${names}`,
+    },
     leaderboard: {
       eyebrow: 'LOKALNA IGRA',
       title: 'Lokalna lestvica',
       subtitle: 'Rezultati te naprave — spletna lestvica se ne posodablja.',
       periodLabel: 'LOKALNO',
-      scoreNote: 'Točke veljajo samo za lokalno sejo',
       emptyState: 'Na lokalni lestvici še ni rezultatov. Začni igro!',
     },
   },

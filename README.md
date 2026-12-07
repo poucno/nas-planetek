@@ -1,6 +1,6 @@
 # Naš planetek
 
-Učna igra iz geografije in zgodovine za 7., 8. in 9. razred osnovne šole. Učenec dobi nalogo, klikne na zemljevid Evrope in vidi pravilni odgovor, točke in zanimivost iz učne snovi.
+Učna igra iz geografije in zgodovine za 7., 8. in 9. razred osnovne šole. Učenec dobi nalogo, klikne na zemljevid in vidi pravilni odgovor, točke in zanimivost iz učne snovi.
 
 | Mapa | Vsebina |
 | --- | --- |
@@ -15,7 +15,7 @@ Potrebuješ samo Docker Desktop. V korenu repozitorija zaženi:
 docker compose up --build -d
 ```
 
-Prvi zagon traja nekaj minut, ker se gradita sliki. Ukaz se konča, ko sta baza in API pripravljena. Backend ob vsakem zagonu sam izvede migracije in napolni vprašanja, datotek `.env` ni treba ustvarjati.
+Gradnja slik ob prvem zagonu lahko traja nekaj minut. Backend ob zagonu sam izvede migracije in pripravi vprašanja, datotek `.env` ni treba ustvarjati.
 
 | Storitev | Naslov |
 | --- | --- |
@@ -24,15 +24,6 @@ Prvi zagon traja nekaj minut, ker se gradita sliki. Ukaz se konča, ko sta baza 
 | Baza | `localhost:5434` |
 
 Po `git pull` isti ukaz zaženi znova, da se sliki posodobita.
-
-## Uporabni ukazi
-
-| Ukaz | Kaj naredi |
-| --- | --- |
-| `docker compose ps` | Pokaže stanje storitev |
-| `docker compose logs -f backend` | Sproti izpisuje dnevnik backenda |
-| `docker compose down` | Ustavi vse, podatki v bazi ostanejo |
-| `docker compose down -v` | Ustavi vse in **izbriše podatke v bazi** |
 
 ## Nastavitve
 
@@ -54,13 +45,3 @@ Način **Zgodovina** ponuja datirane prereze zemljevida (1914, 1917, 1921, 1939,
 območja in približen potek fronte. Učni cilji, viri in dva primera so opisani v
 [docs/zgodovina-zemljevidi.md](docs/zgodovina-zemljevidi.md), izvor podatkov o zemljevidih pa v
 [frontend/ui/api/history/README.md](frontend/ui/api/history/README.md).
-
-## Razvoj brez Dockerja
-
-Med razvojem je priročno, da v Dockerju teče samo baza, backend in frontend pa lokalno. Vsebnika aplikacije in API-ja zasedata vrata 3000 in 8080, zato ju prej ustavi:
-
-```bash
-docker compose stop frontend backend
-```
-
-Navodila so v [backend/README.md](backend/README.md) in [frontend/README.md](frontend/README.md).
