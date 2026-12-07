@@ -1,0 +1,145 @@
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(24rem, calc(100vw - 2.5rem));
+  padding: 0.75rem 0.9rem;
+  border: var(--border-soft);
+  border-radius: 0.85rem;
+  background: var(--panel-translucent);
+  box-shadow: var(--shadow-floating);
+  color: var(--color-text);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  backdrop-filter: blur(10px);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.date {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-eyebrow);
+}
+
+.caption {
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.sliceButton {
+  padding: 0.25rem 0.6rem;
+  border: var(--border-soft);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sliceButton:hover {
+  background: var(--color-hover);
+}
+
+.sliceButtonActive,
+.sliceButtonActive:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-fill);
+}
+
+.sliceButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.swatch {
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 0.55rem;
+  border-radius: 0.2rem;
+}
+
+.borderSwatch {
+  height: 0.2rem;
+  background: var(--color-text-strong);
+}
+
+.zoneSwatch {
+  opacity: 0.75;
+}
+
+.schematicSwatch {
+  height: 0.55rem;
+  border: 0.1rem dashed var(--color-text-strong);
+  border-radius: 0.2rem;
+  background: var(--c-6b7280-bg, transparent);
+}
+
+.frontSwatch {
+  height: 0.2rem;
+  background-image: linear-gradient(90deg, var(--c-d99a19-bg) 60%, transparent 60%);
+  background-size: 0.45rem 0.2rem;
+  background-color: transparent;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.attribution {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.66rem;
+  line-height: 1.45;
+}
+
+.attributionLabel {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.attributionLink {
+  display: inline-block;
+  margin-right: 0.4rem;
+  color: var(--color-primary);
+}
+
+@media (max-width: 600px) {
+  .legend {
+    max-width: calc(100vw - 1.5rem);
+    padding: 0.6rem 0.7rem;
+    font-size: 0.72rem;
+  }
+}

@@ -1,6 +1,6 @@
 import { useReducer } from "react";
 import type { QuestionFeedback } from "@nas-planetek/components";
-import { QuestionType, type CountryGuessQuestion, type HistoryEra, type HistoryFeedback, type HistoryQuestion, type LngLat, type Question } from "@/api/types";
+import { QuestionType, type CountryGuessQuestion, type HistoryEra, type HistoryFeedback, type HistoryMapSliceId, type HistoryQuestion, type HistorySource, type LngLat, type Question } from "@/api/types";
 import type { EuropeMapDisplay } from "@nas-planetek/components";
 import { gameText } from "./gameText";
 
@@ -70,6 +70,13 @@ export type QuestionResult = {
   pointsEarned: number;
   quality: 'good' | 'medium' | 'bad';
   distanceKm?: number;
+  /** Shown when the player reopens the answer after the round. */
+  review?: {
+    place: string;
+    explanation: string;
+    significance: string;
+    sources: HistorySource[];
+  };
 };
 
 export type GameData = {
@@ -84,6 +91,9 @@ export type GameData = {
   selectedCoordinates: LngLat | null;
   selectedHistoryOptions: string[];
   historyFeedback: HistoryFeedback | null;
+  /** Dated slice the history map currently shows. */
+  historySlice: HistoryMapSliceId | null;
+  historyHighlightIds: string[];
   questionIndex: number;
   loadingModeId: number | null;
   error: string | null;
@@ -100,6 +110,8 @@ export type GameAction =
   | { type: "modeLoaded"; mode: GameMode; questions: GameData["questions"]; countryGuessGameId?: string; historyEra?: HistoryEra }
   | { type: "selectAnswer"; coordinates: LngLat; answer: string }
   | { type: "toggleHistoryOption"; optionId: string }
+  | { type: "selectHistoryOption"; optionId: string }
+  | { type: "historySlice"; slice: HistoryMapSliceId }
   | {
       type: "submitAnswer";
       result: QuestionResult;
@@ -128,6 +140,8 @@ export const initialGameData = (phase: GamePhase = "ready"): GameData => ({
   selectedCoordinates: null,
   selectedHistoryOptions: [],
   historyFeedback: null,
+  historySlice: null,
+  historyHighlightIds: [],
   questionIndex: 0,
   loadingModeId: null,
   error: null,
@@ -149,6 +163,7 @@ export const gameReducer = (state: GameData, action: GameAction): GameData => {
           selectedAnswer: null,
           selectedHistoryOptions: [],
           historyFeedback: null,
+          historyHighlightIds: [],
         };
       }
       return { ...state, phase: action.phase };
@@ -178,12 +193,18 @@ export const gameReducer = (state: GameData, action: GameAction): GameData => {
           ? state.selectedHistoryOptions.filter((id) => id !== action.optionId)
           : [...state.selectedHistoryOptions, action.optionId],
       };
+    case "selectHistoryOption":
+      return { ...state, selectedHistoryOptions: [action.optionId] };
+    case "historySlice":
+      return { ...state, historySlice: action.slice };
     case "submitAnswer":
       return {
         ...state,
         questionResults: [...state.questionResults, action.result],
         answerFeedbacks: [...state.answerFeedbacks, action.feedback],
         historyFeedback: action.historyFeedback ?? null,
+        historySlice: action.historyFeedback?.reveal.slice ?? state.historySlice,
+        historyHighlightIds: action.historyFeedback?.reveal.highlightIds ?? [],
         points: state.points + action.result.pointsEarned,
         correctAnswers:
           state.correctAnswers + Number(action.result.isCorrect),
@@ -209,6 +230,7 @@ export const gameReducer = (state: GameData, action: GameAction): GameData => {
         selectedCoordinates: null,
         selectedHistoryOptions: [],
         historyFeedback: null,
+        historyHighlightIds: [],
       };
   }
 };

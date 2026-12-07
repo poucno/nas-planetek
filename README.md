@@ -48,6 +48,13 @@ Privzete vrednosti so primerne za razvoj. Če jih želiš spremeniti, jih zapiš
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `nas-planetek` | Veljajo ob prvem ustvarjanju baze. Na strežniku nastavi svoje geslo |
 | `JWT_SECRET` | Vrednost za razvoj | Ključ za podpisovanje žetonov, vsaj 32 znakov. Na strežniku nastavi svojo naključno vrednost |
 
+## Zgodovinski kviz
+
+Način **Zgodovina** ponuja datirane prereze zemljevida (1914, 1917, 1921, 1939, 1941, 1944), okupacijska
+območja in približen potek fronte. Učni cilji, viri in dva primera so opisani v
+[docs/zgodovina-zemljevidi.md](docs/zgodovina-zemljevidi.md), izvor podatkov o zemljevidih pa v
+[frontend/ui/api/history/README.md](frontend/ui/api/history/README.md).
+
 ## Razvoj brez Dockerja
 
 Med razvojem je priročno, da v Dockerju teče samo baza, backend in frontend pa lokalno. Vsebnika aplikacije in API-ja zasedata vrata 3000 in 8080, zato ju prej ustavi:

@@ -4,6 +4,26 @@ import { distanceInKilometers, MAX_POINTS, type Correctness, type LngLat } from 
 export type HistorySource = { title: string; url: string };
 type HistoryOption = { id: string; label: string };
 
+/** Dated map slices the app renders next to a question. */
+export const HISTORY_MAP_SLICE_IDS = ["1914", "1917", "1921", "1939", "1941", "1944"] as const;
+export type HistoryMapSliceId = (typeof HISTORY_MAP_SLICE_IDS)[number];
+
+export type HistoryMapView = {
+  slice: HistoryMapSliceId;
+  /** Second slice the student can switch to, used by interpretation questions. */
+  compareSlice?: HistoryMapSliceId;
+  center: LngLat;
+  zoom: number;
+};
+
+/** Markings the map adds only after the answer is checked. */
+export type HistoryMapReveal = {
+  slice: HistoryMapSliceId;
+  center: LngLat;
+  zoom: number;
+  highlightIds: string[];
+};
+
 export type HistoryQuestionData =
   | {
       kind: "location";
@@ -11,12 +31,25 @@ export type HistoryQuestionData =
       fullRadiusKm: number;
       outerRadiusKm: number;
       reference: string;
+      map: HistoryMapView;
     }
-  | { kind: "participants"; options: HistoryOption[]; correctOptionIds: string[] };
+  | { kind: "participants"; options: HistoryOption[]; correctOptionIds: string[]; map: HistoryMapView }
+  | {
+      kind: "interpretation";
+      options: HistoryOption[];
+      correctOptionId: string;
+      map: HistoryMapView;
+      /** What the map shows, as text, for screen readers and for a missing map layer. */
+      evidence: string;
+      /** Slice highlighted after the answer, defaults to the slice the question opens with. */
+      revealSlice?: HistoryMapSliceId;
+      revealHighlightIds: string[];
+    };
 
 export type HistoryAnswer =
   | { kind: "location"; coordinates: LngLat }
-  | { kind: "participants"; optionIds: string[] };
+  | { kind: "participants"; optionIds: string[] }
+  | { kind: "interpretation"; optionId: string };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -47,6 +80,10 @@ export const parseHistoryAnswer = (value: unknown): HistoryAnswer | null => {
     }
   }
 
+  if (value.kind === "interpretation" && typeof value.optionId === "string" && value.optionId.length > 0) {
+    return { kind: "interpretation", optionId: value.optionId };
+  }
+
   return null;
 };
 
@@ -60,31 +97,68 @@ export const pointsForBattleDistance = (distanceKm: number, fullRadiusKm: number
 const correctnessForPoints = (points: number): Correctness =>
   points === MAX_POINTS ? "yes" : points > 0 ? "partially" : "no";
 
-// Vrste odmerimo ločeno in ohranimo naključni vrstni red iz poizvedbe.
+// Vsaka vrsta vprašanja dobi svoj delež, vrstni red ostane naključen, kot ga vrne poizvedba.
+const QUESTIONS_PER_KIND = { location: 3, participants: 2, interpretation: 1 } as const;
+
+/**
+ * Sirok uvodni pogled za lokacijske naloge. Središče je namerno daleč od vseh
+ * odgovorov, da klik na sredino zemljevida ne prinese točk in da mora dijak
+ * kraj poiskati sam.
+ */
+export const HISTORY_LOCATION_VIEW = { center: { lat: 48.8, lng: 12.5 }, zoom: 3.9 };
+
+/** Fisher-Yates; možnosti se premešajo ob vsakem krogu, da vrstni red ne izda rešitve. */
+const shuffle = <T>(items: T[]): T[] => {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
+  }
+  return shuffled;
+};
+
 export const makeHistoryRound = (shuffledQuestions: HistoryQuestion[]) => {
-  const remaining = { location: 3, participants: 3 };
+  const remaining: Record<keyof typeof QUESTIONS_PER_KIND, number> = { ...QUESTIONS_PER_KIND };
   const round = shuffledQuestions.filter(({ data }) => {
     if (remaining[data.kind] === 0) return false;
     remaining[data.kind] -= 1;
     return true;
   });
 
-  if (remaining.location || remaining.participants) return [];
+  if (Object.values(remaining).some((count) => count > 0)) return [];
 
   return round.map(({ id, prompt, hint, period, data }) => {
-    const question = { id, prompt, hint, period, kind: data.kind };
-    return data.kind === "participants" ? { ...question, options: data.options } : question;
+    const map =
+      data.kind === "location" ? { ...data.map, ...HISTORY_LOCATION_VIEW } : data.map;
+    const question = { id, prompt, hint, period, kind: data.kind, map };
+    if (data.kind === "location") return question;
+    if (data.kind === "participants") return { ...question, options: shuffle(data.options) };
+    return { ...question, options: shuffle(data.options), evidence: data.evidence };
   });
 };
 
 export const gradeHistoryAnswer = (question: HistoryQuestion, answer: HistoryAnswer) => {
-  const { data, answerLabel, explanation, sources } = question;
-  const context = { answerLabel, explanation, sources };
+  const { data, answerLabel, explanation, significance, sources } = question;
+  const context = { answerLabel, explanation, significance, sources };
 
   if (data.kind === "location" && answer.kind === "location") {
     const distanceKm = distanceInKilometers(answer.coordinates, data.coordinates);
     const points = pointsForBattleDistance(distanceKm, data.fullRadiusKm, data.outerRadiusKm);
-    return { ...context, kind: data.kind, correctAnswer: data.coordinates, distanceKm, points, correctness: correctnessForPoints(points) };
+    const reveal: HistoryMapReveal = {
+      slice: data.map.slice,
+      center: data.coordinates,
+      zoom: 6,
+      highlightIds: [],
+    };
+    return {
+      ...context,
+      kind: data.kind,
+      correctAnswer: data.coordinates,
+      distanceKm,
+      points,
+      correctness: correctnessForPoints(points),
+      reveal,
+    };
   }
 
   if (data.kind === "participants" && answer.kind === "participants") {
@@ -93,7 +167,40 @@ export const gradeHistoryAnswer = (question: HistoryQuestion, answer: HistoryAns
     const correctIds = new Set(data.correctOptionIds);
     const balance = answer.optionIds.reduce((sum, id) => sum + (correctIds.has(id) ? 1 : -1), 0);
     const points = Math.round(MAX_POINTS * Math.max(0, balance) / correctIds.size);
-    return { ...context, kind: data.kind, correctAnswer: data.correctOptionIds, points, correctness: correctnessForPoints(points) };
+    const reveal: HistoryMapReveal = {
+      slice: data.map.slice,
+      center: data.map.center,
+      zoom: data.map.zoom,
+      highlightIds: [],
+    };
+    return {
+      ...context,
+      kind: data.kind,
+      correctAnswer: data.correctOptionIds,
+      points,
+      correctness: correctnessForPoints(points),
+      reveal,
+    };
+  }
+
+  if (data.kind === "interpretation" && answer.kind === "interpretation") {
+    const availableIds = new Set(data.options.map(({ id }) => id));
+    if (!availableIds.has(answer.optionId)) return null;
+    const correct = answer.optionId === data.correctOptionId;
+    const reveal: HistoryMapReveal = {
+      slice: data.revealSlice ?? data.map.slice,
+      center: data.map.center,
+      zoom: data.map.zoom,
+      highlightIds: data.revealHighlightIds,
+    };
+    return {
+      ...context,
+      kind: data.kind,
+      correctAnswer: data.correctOptionId,
+      points: correct ? MAX_POINTS : 0,
+      correctness: correct ? ("yes" as const) : ("no" as const),
+      reveal,
+    };
   }
 
   return null;

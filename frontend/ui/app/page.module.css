@@ -598,8 +598,8 @@ button.account:focus-visible,
   }
 
   .questionPanel.questionPanel {
-    max-height: calc(100dvh - 6.5rem);
-    overflow-y: auto;
+    /* Polovica zaslona ostane za karto; vsebina se drsi znotraj panela. */
+    max-height: min(52dvh, calc(100dvh - 9rem));
   }
 
   .leaderboardPanel.leaderboardPanel {
@@ -646,4 +646,20 @@ button.account:focus-visible,
   .starfield::after {
     animation: none;
   }
+}
+
+/* Legenda zgodovinske karte na širokih zaslonih; na telefonih je v vprašalniku */
+.historyLegendPanel {
+  max-width: min(22rem, calc(100vw - 2.5rem));
+}
+
+/* Legenda je na telefonu zložena, da panel ne prekrije karte. */
+.compactLegend summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.compactLegend[open] summary {
+  margin-bottom: 0.5rem;
 }

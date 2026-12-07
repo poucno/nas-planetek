@@ -1,17 +1,20 @@
-import React, { useEffect, useRef, useImperativeHandle } from 'react';
+import React, { useEffect, useRef, useImperativeHandle, useState } from 'react';
 import {
   Map as MapGL,
   NavigationControl,
   Marker,
   Popup,
   LngLatBounds,
+  type GeoJSONSource,
   type Point,
   type FilterSpecification,
   type LayerSpecification,
   type LngLat,
+  type LngLatLike,
   type ExpressionSpecification,
   type StyleSpecification,
 } from 'maplibre-gl';
+import { HISTORY_ZONE_COLORS } from './historyZoneColors';
 import styles from './EuropeMap.module.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry, LineString, Position } from 'geojson';
@@ -56,6 +59,19 @@ const MAP_THEMES = {
     globeBase: '#f4f0e8',
     outline: '#f5f5f5',
     fillOpacity: 0.38,
+    history: {
+      land: '#f4eee1',
+      landOpacity: 0.94,
+      border: '#38425c',
+      borderOpacity: 0.9,
+      occupationOpacity: 0.38,
+      fillOpacity: 0.38,
+      front: '#b8460f',
+      highlight: '#0b7285',
+      river: '#3f86b5',
+      label: '#232c42',
+      labelHalo: 'rgba(255, 255, 255, 0.88)',
+    },
   },
   dark: {
     style: 'https://tiles.openfreemap.org/styles/dark',
@@ -63,6 +79,19 @@ const MAP_THEMES = {
     globeBase: '#151c2e',
     outline: '#8a96b4',
     fillOpacity: 0.42,
+    history: {
+      land: '#1d2839',
+      landOpacity: 0.94,
+      border: '#c3cee6',
+      borderOpacity: 0.85,
+      occupationOpacity: 0.5,
+      fillOpacity: 0.42,
+      front: '#ff9a5a',
+      highlight: '#63d4e0',
+      river: '#5f9fd0',
+      label: '#e8edf8',
+      labelHalo: 'rgba(9, 15, 28, 0.85)',
+    },
   },
 } as const;
 /* Barva, ki se ne ponovi v paleti držav, da je iskana država nedvoumna. */
@@ -187,6 +216,138 @@ const getCountryColor = (country: unknown) =>
 const ANSWER_LINE_SOURCE = 'answer-connector-source';
 const ANSWER_LINE_LAYER = 'answer-connector-layer';
 
+const HISTORY_LAND_SOURCE = 'history-land-source';
+const HISTORY_LAND_LAYER = 'history-land-fill';
+const HISTORY_BORDERS_SOURCE = 'history-borders-source';
+const HISTORY_BORDERS_LAYER = 'history-borders-line';
+const HISTORY_OVERLAYS_SOURCE = 'history-overlays-source';
+const HISTORY_OCCUPATION_FILL_LAYER = 'history-occupation-fill';
+const HISTORY_OCCUPATION_LINE_LAYER = 'history-occupation-line';
+/* Shematsko prikazana območja (npr. predvojni obris Poljske) dobijo svoje polnilo in črtkano obrobo. */
+const HISTORY_SCHEMATIC_FILL_LAYER = 'history-schematic-fill';
+const HISTORY_SCHEMATIC_LINE_LAYER = 'history-schematic-line';
+const HISTORY_FRONT_LAYER = 'history-front-line';
+const HISTORY_HIGHLIGHT_FILL_LAYER = 'history-highlight-fill';
+const HISTORY_HIGHLIGHT_LINE_LAYER = 'history-highlight-line';
+/* Države, ki jih vprašanje zahteva, so v sloju meja in ne v sloju območij. */
+const HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER = 'history-country-highlight-fill';
+const HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER = 'history-country-highlight-line';
+const HISTORY_COUNTRY_FILL_LAYER = 'history-country-fill';
+const HISTORY_COUNTRY_LABELS_SOURCE = 'history-country-labels-source';
+const HISTORY_COUNTRY_LABELS_LAYER = 'history-country-labels';
+const HISTORY_ZONE_LABELS_LAYER = 'history-zone-labels';
+/* Najmanjše območje (NDH) dobi svojo plast, da se oznaka ne izgubi v gneči. */
+const HISTORY_NDH_LABELS_LAYER = 'history-ndh-label';
+const HISTORY_FRONT_LABELS_SOURCE = 'history-front-labels-source';
+const HISTORY_FRONT_LABELS_LAYER = 'history-front-labels';
+const HISTORY_RIVERS_SOURCE = 'history-rivers-source';
+const HISTORY_RIVERS_LAYER = 'history-rivers-line';
+const HISTORY_RIVER_LABELS_LAYER = 'history-river-labels';
+const HISTORY_PLACES_SOURCE = 'history-places-source';
+const HISTORY_PLACE_LABELS_LAYER = 'history-place-labels';
+
+/* Barve držav, enake paleti kot pri ostalih načinih igre, da so meje ločljive. */
+const HISTORY_COUNTRY_PALETTE = ['#4bd472', '#da0468', '#d22a04', '#3807dc', '#d89206', '#daa208'];
+/* Pisave, ki jih ponuja slog podlage; napačna družina vrne 404 in oznake se ne izrišejo. */
+const HISTORY_LABEL_FONTS = ['Noto Sans Regular'];
+const HISTORY_LABEL_FONTS_BOLD = ['Noto Sans Bold'];
+const HISTORY_LABEL_FONTS_ITALIC = ['Noto Sans Italic'];
+
+const countryColor = (id: string) => {
+  let hash = 0;
+  for (let index = 0; index < id.length; index += 1) {
+    hash = (hash * 31 + id.charCodeAt(index)) % 9973;
+  }
+  return HISTORY_COUNTRY_PALETTE[hash % HISTORY_COUNTRY_PALETTE.length];
+};
+
+const countryFillColor = (
+  features: Feature<Geometry, GeoJsonProperties>[],
+): ExpressionSpecification => {
+  const stops: string[] = [];
+  for (const feature of features) {
+    const id = String(feature.properties?.id ?? '');
+    if (id) stops.push(id, countryColor(id));
+  }
+  const expression = [
+    'match',
+    ['get', 'id'],
+    ...stops,
+    HISTORY_COUNTRY_PALETTE[HISTORY_COUNTRY_PALETTE.length - 1],
+  ] as unknown as ExpressionSpecification;
+  return expression;
+};
+
+const labelPointCollection = (
+  features: Feature<Geometry, GeoJsonProperties>[],
+): FeatureCollection<Geometry, GeoJsonProperties> => ({
+  type: 'FeatureCollection',
+  features: features.flatMap((feature) => {
+    const { label, labelLng, labelLat } = feature.properties ?? {};
+    if (typeof label !== 'string' || typeof labelLng !== 'number' || typeof labelLat !== 'number') {
+      return [];
+    }
+    return [{
+      type: 'Feature' as const,
+      properties: { id: feature.properties?.id, kind: 'country-label', label },
+      geometry: { type: 'Point' as const, coordinates: [labelLng, labelLat] },
+    }];
+  }),
+});
+
+const frontLabelPointCollection = (
+  features: Feature<Geometry, GeoJsonProperties>[],
+): FeatureCollection<Geometry, GeoJsonProperties> => ({
+  type: 'FeatureCollection',
+  features: features.flatMap((feature) => {
+    const { label, kind, id } = feature.properties ?? {};
+    if (kind !== 'front' || typeof label !== 'string' || feature.geometry.type !== 'LineString') {
+      return [];
+    }
+    /* Oznaka fronte se izriše na sredini črte; krajše fronte tako dobijo ime, ki se ne izgubi. */
+    const coordinates = feature.geometry.coordinates as [number, number][];
+    const segments: number[] = [];
+    let total = 0;
+    for (let index = 1; index < coordinates.length; index += 1) {
+      const [lngA, latA] = coordinates[index - 1];
+      const [lngB, latB] = coordinates[index];
+      const length = Math.hypot(lngB - lngA, latB - latA);
+      segments.push(length);
+      total += length;
+    }
+    let remaining = total / 2;
+    let midpoint = coordinates[Math.floor(coordinates.length / 2)];
+    for (let index = 0; index < segments.length; index += 1) {
+      if (remaining <= segments[index]) {
+        const [lngA, latA] = coordinates[index];
+        const [lngB, latB] = coordinates[index + 1];
+        const ratio = segments[index] === 0 ? 0 : remaining / segments[index];
+        midpoint = [lngA + (lngB - lngA) * ratio, latA + (latB - latA) * ratio];
+        break;
+      }
+      remaining -= segments[index];
+    }
+    return [{
+      type: 'Feature' as const,
+      properties: { id, kind: 'front-label', label },
+      geometry: { type: 'Point' as const, coordinates: midpoint },
+    }];
+  }),
+});
+
+const HISTORY_OCCUPATION_FILL_COLOR: ExpressionSpecification = [
+  'match',
+  ['get', 'zone'],
+  'de', HISTORY_ZONE_COLORS.de,
+  'it', HISTORY_ZONE_COLORS.it,
+  'hu', HISTORY_ZONE_COLORS.hu,
+  'ndh', HISTORY_ZONE_COLORS.ndh,
+  '#6b7280',
+];
+
+/* Nevtralna siva za shematska območja, ki niso dokumentirana cona. */
+const HISTORY_SCHEMATIC_FILL_COLOR = '#6b7280';
+
 export interface EuropeMapRefHandle {
   remove: (r: Marker | Popup) => void;
   addMarker: (lngLat: LngLat) => Marker | null;
@@ -196,6 +357,8 @@ export interface EuropeMapRefHandle {
   focusCountries: (countries: string[] | null) => void;
   showAnswerLocation: (lngLat: LngLat) => void;
   addDottedLine: (start: LngLat, end: LngLat) => void;
+  /** Moves the map to a dated slice view, used by the history quiz. */
+  focusHistory: (center: LngLatLike, zoom: number) => void;
 
   addAnswerMarker: (lngLat: LngLat) => Marker | null;
   addAnswerPopup: (
@@ -225,11 +388,46 @@ export type EuropeMapDisplay = {
 
 export type EuropeMapTheme = 'light' | 'dark';
 
+export type HistoryMapLayerProperties = {
+  id: string;
+  kind: 'border' | 'occupation' | 'front';
+  zone?: 'de' | 'it' | 'hu';
+  label?: string;
+};
+
+/** One dated historical slice rendered on top of the physical base. */
+export type HistoryMapSliceData = {
+  id: string;
+  date: string;
+  caption: string;
+  borderNote: string;
+  borders: FeatureCollection<Geometry, GeoJsonProperties>;
+  overlays: FeatureCollection<Geometry, GeoJsonProperties>;
+};
+
+export type EuropeMapHistory = {
+  slices: HistoryMapSliceData[];
+  activeSliceId: string;
+  /** Feature ids highlighted after the answer is checked. */
+  highlightIds?: string[];
+  /** Rivers of the physical base, always drawn so river hints can be followed. */
+  rivers?: FeatureCollection<Geometry, GeoJsonProperties>;
+  /** Cities and places, labelled once the answer is checked. */
+  places?: FeatureCollection<Geometry, GeoJsonProperties>;
+  /** Country, place, occupation zone and front names are revealed with the answer. */
+  showLabels?: boolean;
+  attribution: string;
+};
+
 type MapProps = {
   display?: EuropeMapDisplay;
   geojson: FeatureCollection<Geometry, GeoJsonProperties>;
   /** Chosen when the map is created, remount the map (change its key) to switch theme. */
   theme?: EuropeMapTheme;
+  /** Physical base of the historical slices, for example Natural Earth land polygons. */
+  land?: FeatureCollection<Geometry, GeoJsonProperties>;
+  /** Dated historical layers, rendered from the data the app passes in. */
+  history?: EuropeMapHistory;
 
   onLoaded?: () => void;
   onClick?: (data: EuropeMapClickEvent) => void;
@@ -342,6 +540,458 @@ const containsPoint = (
   return false;
 };
 
+const historyHighlightFilter = (ids: string[] | undefined): FilterSpecification =>
+  ids && ids.length > 0 ? ['in', ['get', 'id'], ['literal', ids]] : NOTHING_FILTER;
+
+const removeHistoryLayers = (map: MapGL) => {
+  for (const layer of [
+    HISTORY_PLACE_LABELS_LAYER,
+    HISTORY_RIVER_LABELS_LAYER,
+    HISTORY_COUNTRY_LABELS_LAYER,
+    HISTORY_FRONT_LABELS_LAYER,
+    HISTORY_ZONE_LABELS_LAYER,
+    HISTORY_NDH_LABELS_LAYER,
+    HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER,
+    HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER,
+    HISTORY_HIGHLIGHT_LINE_LAYER,
+    HISTORY_HIGHLIGHT_FILL_LAYER,
+    HISTORY_FRONT_LAYER,
+    HISTORY_SCHEMATIC_LINE_LAYER,
+    HISTORY_SCHEMATIC_FILL_LAYER,
+    HISTORY_OCCUPATION_LINE_LAYER,
+    HISTORY_OCCUPATION_FILL_LAYER,
+    HISTORY_BORDERS_LAYER,
+    HISTORY_COUNTRY_FILL_LAYER,
+    HISTORY_RIVERS_LAYER,
+    HISTORY_LAND_LAYER,
+  ]) {
+    if (map.getLayer(layer)) map.removeLayer(layer);
+  }
+
+  for (const source of [
+    HISTORY_PLACES_SOURCE,
+    HISTORY_FRONT_LABELS_SOURCE,
+    HISTORY_COUNTRY_LABELS_SOURCE,
+    HISTORY_RIVERS_SOURCE,
+    HISTORY_OVERLAYS_SOURCE,
+    HISTORY_BORDERS_SOURCE,
+    HISTORY_LAND_SOURCE,
+  ]) {
+    if (map.getSource(source)) map.removeSource(source);
+  }
+};
+
+const HISTORY_LAYER_ORDER = [
+  HISTORY_LAND_LAYER,
+  HISTORY_COUNTRY_FILL_LAYER,
+  HISTORY_RIVERS_LAYER,
+  HISTORY_BORDERS_LAYER,
+  HISTORY_OCCUPATION_FILL_LAYER,
+  HISTORY_OCCUPATION_LINE_LAYER,
+  HISTORY_SCHEMATIC_LINE_LAYER,
+  HISTORY_SCHEMATIC_FILL_LAYER,
+  HISTORY_FRONT_LAYER,
+  HISTORY_HIGHLIGHT_FILL_LAYER,
+  HISTORY_HIGHLIGHT_LINE_LAYER,
+  HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER,
+  HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER,
+  HISTORY_COUNTRY_LABELS_LAYER,
+  HISTORY_ZONE_LABELS_LAYER,
+  HISTORY_NDH_LABELS_LAYER,
+  HISTORY_FRONT_LABELS_LAYER,
+  HISTORY_RIVER_LABELS_LAYER,
+  HISTORY_PLACE_LABELS_LAYER,
+];
+
+const reorderHistoryLayers = (map: MapGL) => {
+  for (const layer of HISTORY_LAYER_ORDER) {
+    if (map.getLayer(layer)) map.moveLayer(layer);
+  }
+};
+
+const syncHistoryLayers = (
+  map: MapGL,
+  {
+    land,
+    history,
+    theme,
+  }: {
+    land?: FeatureCollection<Geometry, GeoJsonProperties>;
+    history?: EuropeMapHistory;
+    theme: EuropeMapTheme;
+  },
+) => {
+  const colors = MAP_THEMES[theme].history;
+  const slice = history
+    ? (history.slices.find(({ id }) => id === history.activeSliceId) ?? history.slices[0])
+    : undefined;
+
+  if (!history || !slice) {
+    removeHistoryLayers(map);
+    return;
+  }
+
+  const borders = slice.borders as FeatureCollection<Geometry, GeoJsonProperties>;
+  const overlays = slice.overlays as FeatureCollection<Geometry, GeoJsonProperties>;
+  const showLabels = history.showLabels ?? false;
+  const labelVisibility = showLabels ? 'visible' : 'none';
+
+  const setSource = (
+    id: string,
+    data: FeatureCollection<Geometry, GeoJsonProperties>,
+    attribution?: string,
+  ) => {
+    const source = map.getSource(id);
+    if (source) {
+      (source as GeoJSONSource).setData(data);
+    } else {
+      map.addSource(id, { type: 'geojson', data, attribution });
+    }
+  };
+
+  if (land) {
+    setSource(HISTORY_LAND_SOURCE, land as FeatureCollection<Geometry, GeoJsonProperties>);
+    if (!map.getLayer(HISTORY_LAND_LAYER)) {
+      map.addLayer({
+        id: HISTORY_LAND_LAYER,
+        type: 'fill',
+        source: HISTORY_LAND_SOURCE,
+        paint: { 'fill-color': colors.land, 'fill-opacity': colors.landOpacity },
+      });
+    }
+  }
+
+  setSource(HISTORY_BORDERS_SOURCE, borders, history.attribution);
+  setSource(HISTORY_OVERLAYS_SOURCE, overlays);
+  setSource(HISTORY_COUNTRY_LABELS_SOURCE, labelPointCollection(borders.features));
+  setSource(HISTORY_FRONT_LABELS_SOURCE, frontLabelPointCollection(overlays.features));
+  if (history.rivers) setSource(HISTORY_RIVERS_SOURCE, history.rivers as FeatureCollection<Geometry, GeoJsonProperties>);
+  if (history.places) setSource(HISTORY_PLACES_SOURCE, history.places as FeatureCollection<Geometry, GeoJsonProperties>);
+
+  // Vsaka država dobi svojo barvo, kot pri ostalih načinih igre
+  if (!map.getLayer(HISTORY_COUNTRY_FILL_LAYER)) {
+    map.addLayer({
+      id: HISTORY_COUNTRY_FILL_LAYER,
+      type: 'fill',
+      source: HISTORY_BORDERS_SOURCE,
+      paint: { 'fill-color': countryFillColor(borders.features), 'fill-opacity': colors.fillOpacity },
+    });
+  } else {
+    map.setPaintProperty(HISTORY_COUNTRY_FILL_LAYER, 'fill-color', countryFillColor(borders.features));
+    map.setPaintProperty(HISTORY_COUNTRY_FILL_LAYER, 'fill-opacity', colors.fillOpacity);
+  }
+
+  // Reke so del fizične podlage in so vidne tudi pred odgovorom
+  if (map.getSource(HISTORY_RIVERS_SOURCE)) {
+    if (!map.getLayer(HISTORY_RIVERS_LAYER)) {
+      map.addLayer({
+        id: HISTORY_RIVERS_LAYER,
+        type: 'line',
+        source: HISTORY_RIVERS_SOURCE,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': colors.river,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 6, 1.6, 9, 2.6],
+          'line-opacity': 0.85,
+        },
+      });
+    }
+
+    if (!map.getLayer(HISTORY_RIVER_LABELS_LAYER)) {
+      map.addLayer({
+        id: HISTORY_RIVER_LABELS_LAYER,
+        type: 'symbol',
+        source: HISTORY_RIVERS_SOURCE,
+        layout: {
+          'symbol-placement': 'line',
+          'text-field': ['get', 'name'],
+          'text-font': HISTORY_LABEL_FONTS_ITALIC,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 3, 8, 6, 10, 9, 12],
+          'text-letter-spacing': 0.08,
+          'text-max-angle': 40,
+          'text-padding': 4,
+        },
+        paint: {
+          'text-color': colors.river,
+          'text-halo-color': colors.labelHalo,
+          'text-halo-width': 1.2,
+        },
+      });
+    }
+  }
+
+  if (!map.getLayer(HISTORY_BORDERS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_BORDERS_LAYER,
+      type: 'line',
+      source: HISTORY_BORDERS_SOURCE,
+      paint: {
+        'line-color': colors.border,
+        'line-width': 1.5,
+        'line-opacity': colors.borderOpacity,
+      },
+    });
+  } else {
+    map.setPaintProperty(HISTORY_BORDERS_LAYER, 'line-color', colors.border);
+  }
+
+  if (!map.getLayer(HISTORY_OCCUPATION_FILL_LAYER)) {
+    map.addLayer({
+      id: HISTORY_OCCUPATION_FILL_LAYER,
+      type: 'fill',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['has', 'zone']],
+      paint: {
+        'fill-color': HISTORY_OCCUPATION_FILL_COLOR,
+        'fill-opacity': colors.occupationOpacity,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_OCCUPATION_LINE_LAYER)) {
+    map.addLayer({
+      id: HISTORY_OCCUPATION_LINE_LAYER,
+      type: 'line',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['has', 'zone']],
+      paint: {
+        'line-color': HISTORY_OCCUPATION_FILL_COLOR,
+        // Najmanjše območje (NDH) dobi debelejšo črto, da je vidno tudi v širšem pogledu
+        'line-width': ['case', ['==', ['get', 'zone'], 'ndh'], 2.4, 1.6],
+        'line-opacity': 0.85,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_SCHEMATIC_FILL_LAYER)) {
+    map.addLayer({
+      id: HISTORY_SCHEMATIC_FILL_LAYER,
+      type: 'fill',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['!', ['has', 'zone']]],
+      paint: {
+        'fill-color': HISTORY_SCHEMATIC_FILL_COLOR,
+        // Shematsko območje mora biti jasno ločeno od barv držav
+        'fill-opacity': colors.occupationOpacity + 0.2,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_SCHEMATIC_LINE_LAYER)) {
+    map.addLayer({
+      id: HISTORY_SCHEMATIC_LINE_LAYER,
+      type: 'line',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['!', ['has', 'zone']]],
+      paint: {
+        'line-color': HISTORY_OCCUPATION_FILL_COLOR,
+        'line-width': 1.6,
+        'line-opacity': 0.85,
+        'line-dasharray': [2, 1.5],
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_FRONT_LAYER)) {
+    map.addLayer({
+      id: HISTORY_FRONT_LAYER,
+      type: 'line',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['==', ['get', 'kind'], 'front'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': colors.front,
+        'line-width': 2.8,
+        'line-dasharray': [2, 1.4],
+      },
+    });
+  }
+
+  const filter = historyHighlightFilter(history.highlightIds);
+
+  if (!map.getLayer(HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER)) {
+    map.addLayer({
+      id: HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER,
+      type: 'fill',
+      source: HISTORY_BORDERS_SOURCE,
+      filter,
+      paint: { 'fill-color': colors.highlight, 'fill-opacity': 0.18 },
+    });
+  } else {
+    map.setFilter(HISTORY_COUNTRY_HIGHLIGHT_FILL_LAYER, filter);
+  }
+
+  if (!map.getLayer(HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER)) {
+    map.addLayer({
+      id: HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER,
+      type: 'line',
+      source: HISTORY_BORDERS_SOURCE,
+      filter,
+      paint: { 'line-color': colors.highlight, 'line-width': 3.2, 'line-opacity': 1 },
+    });
+  } else {
+    map.setFilter(HISTORY_COUNTRY_HIGHLIGHT_LINE_LAYER, filter);
+  }
+
+  if (!map.getLayer(HISTORY_HIGHLIGHT_FILL_LAYER)) {
+    map.addLayer({
+      id: HISTORY_HIGHLIGHT_FILL_LAYER,
+      type: 'fill',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter,
+      paint: { 'fill-color': colors.highlight, 'fill-opacity': 0.24 },
+    });
+  } else {
+    map.setFilter(HISTORY_HIGHLIGHT_FILL_LAYER, filter);
+  }
+
+  if (!map.getLayer(HISTORY_HIGHLIGHT_LINE_LAYER)) {
+    map.addLayer({
+      id: HISTORY_HIGHLIGHT_LINE_LAYER,
+      type: 'line',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter,
+      paint: { 'line-color': colors.highlight, 'line-width': 3.4, 'line-opacity': 1 },
+    });
+  } else {
+    map.setFilter(HISTORY_HIGHLIGHT_LINE_LAYER, filter);
+  }
+
+  // Imena držav se prikažejo šele po oddaji odgovora
+  if (!map.getLayer(HISTORY_COUNTRY_LABELS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_COUNTRY_LABELS_LAYER,
+      type: 'symbol',
+      source: HISTORY_COUNTRY_LABELS_SOURCE,
+      layout: {
+        'text-field': ['get', 'label'],
+        'text-font': HISTORY_LABEL_FONTS_BOLD,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 3, 9, 5, 11, 7, 13],
+        'text-transform': 'uppercase',
+        'text-letter-spacing': 0.06,
+        'text-max-width': 6,
+        'text-padding': 6,
+        visibility: labelVisibility,
+      },
+      paint: {
+        'text-color': colors.label,
+        'text-halo-color': colors.labelHalo,
+        'text-halo-width': 1.3,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_ZONE_LABELS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_ZONE_LABELS_LAYER,
+      type: 'symbol',
+      source: HISTORY_OVERLAYS_SOURCE,
+      // NDH ima svojo plast, da se oznaka ne podvoji in ne izgine
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['!=', ['get', 'zone'], 'ndh']],
+      layout: {
+        'text-field': ['get', 'label'],
+        'text-font': HISTORY_LABEL_FONTS,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 5, 9, 7, 11, 9, 13],
+        'text-max-width': 7,
+        'text-padding': 4,
+        visibility: labelVisibility,
+      },
+      paint: {
+        'text-color': colors.label,
+        'text-halo-color': colors.labelHalo,
+        'text-halo-width': 1.4,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_NDH_LABELS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_NDH_LABELS_LAYER,
+      type: 'symbol',
+      source: HISTORY_OVERLAYS_SOURCE,
+      filter: ['all', ['==', ['get', 'kind'], 'occupation'], ['==', ['get', 'zone'], 'ndh']],
+      layout: {
+        'text-field': ['get', 'label'],
+        'text-font': HISTORY_LABEL_FONTS_BOLD,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 6, 9, 8, 11, 10, 13],
+        'text-max-width': 7,
+        // Oznaka majhnega območja se ne sme izgubiti, tudi kadar se stika z drugimi
+        'text-allow-overlap': true,
+        'text-ignore-placement': true,
+        visibility: labelVisibility,
+      },
+      paint: {
+        'text-color': HISTORY_ZONE_COLORS.ndh,
+        'text-halo-color': colors.labelHalo,
+        'text-halo-width': 1.6,
+      },
+    });
+  }
+
+  if (!map.getLayer(HISTORY_FRONT_LABELS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_FRONT_LABELS_LAYER,
+      type: 'symbol',
+      source: HISTORY_FRONT_LABELS_SOURCE,
+      layout: {
+        'text-field': ['get', 'label'],
+        'text-font': HISTORY_LABEL_FONTS,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 3, 9, 6, 11, 8, 13],
+        'text-letter-spacing': 0.05,
+        'text-max-width': 8,
+        'text-padding': 3,
+        /* Imena front se ne smejo izgubiti ob gneči z imeni mest. */
+        'text-allow-overlap': true,
+        visibility: labelVisibility,
+      },
+      paint: {
+        'text-color': colors.front,
+        'text-halo-color': colors.labelHalo,
+        'text-halo-width': 1.3,
+      },
+    });
+  }
+
+  if (map.getSource(HISTORY_PLACES_SOURCE) && !map.getLayer(HISTORY_PLACE_LABELS_LAYER)) {
+    map.addLayer({
+      id: HISTORY_PLACE_LABELS_LAYER,
+      type: 'symbol',
+      source: HISTORY_PLACES_SOURCE,
+      layout: {
+        'text-field': ['get', 'name'],
+        'text-font': HISTORY_LABEL_FONTS,
+        'text-size': [
+          'interpolate', ['linear'], ['zoom'],
+          3, ['case', ['==', ['get', 'capital'], 1], 10, 8.5],
+          6, ['case', ['==', ['get', 'capital'], 1], 12, 10.5],
+          9, ['case', ['==', ['get', 'capital'], 1], 14, 12.5],
+        ],
+        'text-max-width': 7,
+        'text-padding': 3,
+        visibility: labelVisibility,
+      },
+      paint: {
+        'text-color': colors.label,
+        'text-halo-color': colors.labelHalo,
+        'text-halo-width': 1.3,
+      },
+    });
+  }
+
+  for (const labelLayer of [
+    HISTORY_COUNTRY_LABELS_LAYER,
+    HISTORY_ZONE_LABELS_LAYER,
+    HISTORY_NDH_LABELS_LAYER,
+    HISTORY_FRONT_LABELS_LAYER,
+    HISTORY_PLACE_LABELS_LAYER,
+  ]) {
+    if (map.getLayer(labelLayer)) {
+      map.setLayoutProperty(labelLayer, 'visibility', labelVisibility);
+    }
+  }
+
+  reorderHistoryLayers(map);
+};
 
 type LoadedMapStyle = string | StyleSpecification;
 
@@ -510,7 +1160,8 @@ const createMap = (
 };
 
 const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
-  const { display, geojson, theme = 'light', onClick, onLoaded, ...rest } = props;
+
+  const { display, geojson, theme = 'light', land, history, onClick, onLoaded, ...rest } = props;
 
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<MapGL>(null);
@@ -519,6 +1170,7 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
   const handlersRef = useRef({ onClick, onLoaded });
   const geojsonRef = useRef(geojson);
   const answerColorRef = useRef('#daa208');
+  const [mapReady, setMapReady] = useState(false);
   const hideModernPolitics = display?.hideModernPolitics ?? false;
   const hideModernPoliticsRef = useRef(hideModernPolitics);
   const lockNavigation = display?.lockNavigation ?? false;
@@ -551,7 +1203,10 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
 
       const instance = createMap(mapContainer.current, { display, geojson, theme }, mapStyle);
 
-      instance.on('idle', () => handlersRef.current.onLoaded?.());
+      instance.on('idle', () => {
+        setMapReady(true);
+        handlersRef.current.onLoaded?.();
+      });
       instance.on('click', (event) => {
         const features = instance.queryRenderedFeatures(event.point);
         const relevantFeatures = features.filter((feature) => feature.layer.id === 'data-layer');
@@ -635,6 +1290,13 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
       restoreVisibility.forEach((restore) => restore());
     };
   }, [hideModernPolitics]);
+
+  // Dated historical slices, drawn above the basemap once it has loaded
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map || !mapReady) return;
+    syncHistoryLayers(map, { land, history, theme: theme ?? 'light' });
+  }, [history, land, mapReady, theme]);
 
   useImperativeHandle(
     ref,
@@ -743,6 +1405,11 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
             'line-dasharray': [0.1, 1.5],
           },
         });
+      },
+      focusHistory: (center, zoom) => {
+        const map = mapInstance.current;
+        if (!map) return;
+        map.easeTo({ center, zoom, duration: 700 });
       },
       addAnswerMarker: (lngLat) => {
         const map = mapInstance.current;

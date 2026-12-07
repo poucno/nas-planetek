@@ -11,14 +11,24 @@ export { default as EuropeMap } from './components/EuropeMap';
 export type {
   EuropeMapClickEvent,
   EuropeMapDisplay,
+  EuropeMapHistory,
   EuropeMapProps,
   EuropeMapRefHandle,
   EuropeMapTheme,
+  HistoryMapLayerProperties,
+  HistoryMapSliceData,
 } from './components/EuropeMap';
 export { default as FloatingPanel } from './components/FloatingPanel';
 export type { FloatingPanelPosition, FloatingPanelProps } from './components/FloatingPanel';
 export { default as GameButton } from './components/GameButton';
 export type { GameButtonProps, GameButtonType } from './components/GameButton';
+export { default as HistoryMapLegend } from './components/HistoryMapLegend';
+export type {
+  HistoryMapLegendLabels,
+  HistoryMapLegendProps,
+} from './components/HistoryMapLegend';
+export { HISTORY_ZONE_COLORS } from './components/historyZoneColors';
+export type { HistoryZone } from './components/historyZoneColors';
 export { default as GameplayInstructions } from './components/GameplayInstructions';
 export type {
   GameplayInstructionStep,
@@ -46,4 +56,8 @@ export type {
   QuestionPanelQuestion,
 } from './components/QuestionPanel';
 export { default as ResultSummary } from './components/ResultSummary';
-export type { ResultSummaryContent, ResultSummaryProps } from './components/ResultSummary';
+export type {
+  QuestionResultReview,
+  ResultSummaryContent,
+  ResultSummaryProps,
+} from './components/ResultSummary';
