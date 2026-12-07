@@ -2,7 +2,7 @@
 
 The Next.js app uses the shared `@nas-planetek/components` library for the map and
 game interface. Questions, answer checks, and leaderboard entries are loaded through the
-services in `api/`. The Europe map is bundled with the app (`api/europe.geo.json`). The MapLibre worker is copied from its
+services in `api/`. The Europe and US map data are bundled with the app (`api/europe.geo.json` and `api/us-states.geo.json`). The MapLibre worker is copied from its
 package into `public/` automatically before development, build, and start.
 
 ## Run locally
