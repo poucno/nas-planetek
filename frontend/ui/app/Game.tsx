@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import type {
   EuropeMapClickEvent,
   EuropeMapDisplay,
@@ -11,7 +12,6 @@ import {
   Card,
   CardsModal,
   CountryGuessPanel,
-  EuropeMap,
   FloatingPanel,
   formatScore,
   GameButton,
@@ -61,6 +61,8 @@ import {
   type LocalLeaderboardsByMode,
 } from './localCoop';
 import styles from './page.module.css';
+
+const EuropeMap = dynamic(() => import('./EuropeMapClient'), { ssr: false });
 
 import { LngLat as MapLngLat, Marker, setWorkerUrl } from 'maplibre-gl';
 setWorkerUrl('maplibre-gl-worker.mjs');
@@ -175,6 +177,7 @@ function Game() {
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
+  const [isMapMountReady, setIsMapMountReady] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isStopConfirmOpen, setIsStopConfirmOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -731,6 +734,22 @@ function Game() {
     localPlayers,
   ]);
 
+  useEffect(() => {
+    const requestIdle = window.requestIdleCallback
+      ? (callback: IdleRequestCallback) => window.requestIdleCallback(callback, { timeout: 800 })
+      : (callback: IdleRequestCallback) => window.setTimeout(() => callback({ didTimeout: false, timeRemaining: () => 0 }), 150);
+
+    const idleId = requestIdle(() => setIsMapMountReady(true));
+
+    return () => {
+      if (typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      } else {
+        window.clearTimeout(idleId);
+      }
+    };
+  }, []);
+
   const selectLeaderboardMode = (tabId: string) => {
     const modeId = Number(tabId);
     if (modeId === leaderboardModeId) return;
@@ -743,16 +762,18 @@ function Game() {
     <main className={styles.shell}>
       <div className={styles.map}>
         <div aria-hidden="true" className={styles.starfield} />
-        <EuropeMap
-          key={theme}
-          ref={mapRef}
-          theme={theme}
-          geojson={geojson}
-          display={display}
-          style={{ width: '100vw', height: '100vh' }}
-          onClick={selectMapLocation}
-          onLoaded={() => setIsMapLoaded(true)}
-        />
+        {isMapMountReady && (
+          <EuropeMap
+            key={theme}
+            ref={mapRef}
+            theme={theme}
+            geojson={geojson}
+            display={display}
+            style={{ width: '100vw', height: '100vh' }}
+            onClick={selectMapLocation}
+            onLoaded={() => setIsMapLoaded(true)}
+          />
+        )}
       </div>
       {gameState !== 'started' && (
         <Overlay

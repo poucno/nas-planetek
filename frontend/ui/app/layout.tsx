@@ -14,6 +14,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="sl" suppressHydrationWarning>
       <head>
+        <link crossOrigin="anonymous" href="https://tiles.openfreemap.org" rel="preconnect" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>{children}</body>
