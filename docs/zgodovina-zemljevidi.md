@@ -58,10 +58,16 @@ Kobaridu, pokaže pravilno točko in razdaljo, razlaga pa poveže kraj s prelomo
 dijak izbere trditev, da je fronta potekala neposredno na slovenskem ozemlju.
 
 **Okupacijske meje leta 1941 (druga svetovna vojna).** Vprašanje odpre prerez 1941 in omogoči
-primerjavo s prerezom 1939. Na severu je nemško območje (Štajerska, Gorenjska), na jugu in zahodu
-italijansko (Ljubljana z Notranjsko in Dolenjsko, torej tudi Bela krajina in Kočevje), v Prekmurju pa
-madžarsko. Neodvisna država Hrvaška je dobila le pet vasi na desnem bregu Save južno od Brežic
-(približno 20 km²), zato je to območje na karti majhno in označeno kot približek. Dijak izbere trditev o
-razdelitvi slovenskega ozemlja, po oddaji pa se območja obarvajo in se ob razlagi izpišejo posledice za
-prebivalstvo. Na primerjavi Poljske med junijem 1939 in jesenjo 1941 se predvojni obris prikaže kot
-shematsko okupacijsko območje, ker države Poljske takrat ni bilo več.
+primerjavo s prerezom 1939. Naloga velja za tisti del slovenskega ozemlja, ki je leta 1939 spadal k
+Jugoslaviji; Primorska je bila po rapalski pogodbi že pred vojno v Italiji in zato ni del primerjave. Na
+severu je nemško območje (Štajerska, Gorenjska), na jugu in zahodu italijansko (Ljubljana z Notranjsko
+in Dolenjsko, torej tudi Bela krajina in Kočevje), v Prekmurju pa madžarsko. Neodvisna država Hrvaška je
+dobila le pet vasi na desnem bregu Save južno od Brežic (približno 20 km²), zato je to območje na karti
+majhno in označeno kot približek. Dijak izbere trditev o razdelitvi tega ozemlja, po oddaji pa se območja
+obarvajo in se ob razlagi izpišejo posledice za prebivalstvo.
+
+**Poljska med junijem 1939 in jesenjo 1941.** Dokaz pred oddajo ne ponavlja odgovora, ampak opisuje
+vidne razlike: na prerezu 1939 je Poljska obarvana kot država in ima polno državno mejo, na prerezu 1941 pa te
+barve in meje ni več, čez isti predvojni obris pa je položen sivo obarvan sloj s črtkano obrobo. Črtkana
+obroba je v legendi označena kot shematsko prikazano območje; notranjih upravnih mej ne rišemo, ker jih
+vir ne dokumentira na tej ravni podrobnosti.

@@ -271,6 +271,13 @@ test("the 1941 Slovene question keeps Bela krajina Italian and the NDH area smal
   assert.match(question.explanation, /Bela krajina/);
   assert.match(question.explanation, /20 km/);
 
+  // Naloga velja samo za slovensko ozemlje, ki je leta 1939 spadalo k Jugoslaviji
+  assert.match(question.prompt, /k Jugoslaviji/);
+  assert.match(question.data.evidence, /k Jugoslaviji/);
+  assert.match(correct.label, /ob Savi južno od Brežic/);
+  assert.doesNotMatch(question.data.evidence, /celotno slovensko ozemlje/i);
+  assert.doesNotMatch(question.hint, /celotnim ozemljem/);
+
   // vsaka napačna možnost mora ostati napačna
   for (const option of options) {
     const points: number | undefined = gradeHistoryAnswer(question, {
@@ -292,14 +299,21 @@ test("the Poland question compares a state with an occupied territory", () => {
   assert.ok(revealHighlightIds.includes("poland-occupied-1941"));
   assert.match(evidence, /1939/);
   assert.match(evidence, /1941/);
-  assert.match(evidence, /okupacijsko območje/);
+  // Dokaz mora opisati vidne razlike med prerezoma, ne pa povedati odgovora
+  assert.match(evidence, /polno državno mejo/);
+  assert.match(evidence, /črtkano obrobo/);
+  assert.match(evidence, /shematsko/);
+  assert.doesNotMatch(evidence, /okupacijsko območje|okupirano/);
   assert.match(question.prompt, /Nemčija in Sovjetska zveza/);
   assert.match(question.explanation, /1\. septembra 1939/);
   assert.match(question.explanation, /17\. septembra/);
+  // Shematski prikaz ne sme obljubljati natančnih upravnih črt
+  assert.match(question.explanation, /brez notranjih upravnih mej/);
 
   const correct = options.find(({ id }) => id === correctOptionId);
   assert.ok(correct);
   assert.match(correct.label, /okupirano/);
+  assert.match(correct.label, /shematsko/);
   for (const option of options) {
     const points: number | undefined = gradeHistoryAnswer(question, {
       kind: "interpretation",

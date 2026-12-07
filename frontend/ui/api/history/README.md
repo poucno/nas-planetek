@@ -26,8 +26,10 @@ Dated slices used by the history quiz map. Every slice has two layers:
   region. The described borders are a teaching approximation, not a survey.
 - **Occupied Poland in 1941 and 1944**: CShapes keeps the Polish state polygon in those slices, although no Polish state
   existed then. The Polish state is therefore removed from the 1941 and 1944 slices and replaced by one occupation
-  overlay that simply reuses the prewar outline, labelled as a schematic footprint. No internal administrative lines are
-  invented; the occupation itself is documented by the U.S. Holocaust Memorial Museum
+  overlay that simply reuses the prewar outline, labelled as a schematic footprint. The overlay is drawn in a neutral
+  grey with a dashed outline so the player can tell it apart from a state border, and the dashed key in the legend names
+  it a schematic area rather than a surveyed territory. No internal administrative lines are invented and no claim is
+  made about the whole prewar territory; the occupation itself is documented by the U.S. Holocaust Memorial Museum
   (<https://encyclopedia.ushmm.org/content/en/article/invasion-of-poland-fall-1939>).
 - **Rapallo border of 1920**: CShapes only moves Trieste to Italy, so the Julian March (Gorica, Idrija, Postojna,
   Tolmin, Kobarid, Ilirska Bistrica) is added to Italy by hand for the 1921, 1939, 1941 and 1944 slices after the
@@ -60,7 +62,9 @@ Dated slices used by the history quiz map. Every slice has two layers:
    split along the approximate German-Italian demarcation line (north of Ljubljana, along the Sava) and the Mura river
    (Prekmurje). The small NDH area is drawn separately as a buffered convex hull of the five documented villages, and the
    pre-war Italian Littoral is shown as Italian state territory, not as an occupation zone.
-6. On the 1941 and 1944 slices the Polish state polygon is replaced by the occupation overlay described above.
+6. On the 1941 and 1944 slices the Polish state polygon is replaced by the occupation overlay described above. The
+   schematic overlay is drawn with a dashed outline (layer `history-schematic-line`, overlays without a `zone`), while
+   the documented occupation zones keep a solid outline.
 7. Land polygons come from Natural Earth 1:50m land, clipped to the same window and simplified (0.008°).
 
 Feature properties: `id` (stable identifier used for highlighting after an answer), `kind` (`border`, `occupation`
