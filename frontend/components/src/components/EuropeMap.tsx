@@ -12,6 +12,7 @@ import {
   type LngLat,
   type LngLatLike,
   type ExpressionSpecification,
+  type StyleSpecification,
 } from 'maplibre-gl';
 import { HISTORY_ZONE_COLORS } from './historyZoneColors';
 import styles from './EuropeMap.module.css';
@@ -992,9 +993,45 @@ const syncHistoryLayers = (
   reorderHistoryLayers(map);
 };
 
+type LoadedMapStyle = string | StyleSpecification;
+
+const styleCache = new Map<EuropeMapTheme, Promise<LoadedMapStyle>>();
+
+// Naša zemljevidna podlaga pokrije ves globus, zato je dovolj, da iz sloga
+// obdržimo le ozadje in vodo. Tako ne nalagamo nepotrebnih rastrskih sličic,
+// pisav in ikon, ki jih kasneje tako ali tako skrijemo.
+const filterMapStyle = (style: StyleSpecification): StyleSpecification => {
+  style.layers = style.layers.filter((layer) => layer.id === 'background' || layer.id === 'water');
+  for (const sourceId of Object.keys(style.sources)) {
+    if (sourceId !== 'openmaptiles') {
+      delete style.sources[sourceId];
+    }
+  }
+  delete style.sprite;
+  delete style.glyphs;
+  return style;
+};
+
+const loadMapStyle = (theme: EuropeMapTheme): Promise<LoadedMapStyle> => {
+  const cached = styleCache.get(theme);
+  if (cached) return cached;
+
+  const promise = fetch(MAP_THEMES[theme].style)
+    .then((response) => {
+      if (!response.ok) throw new Error(`Map style request failed: ${response.status}`);
+      return response.json() as Promise<StyleSpecification>;
+    })
+    .then(filterMapStyle)
+    .catch(() => MAP_THEMES[theme].style);
+
+  styleCache.set(theme, promise);
+  return promise;
+};
+
 const createMap = (
   container: HTMLDivElement,
   { display, geojson, theme = 'light' }: MapProps,
+  mapStyle?: LoadedMapStyle,
 ): MapGL => {
   const mapTheme = MAP_THEMES[theme];
   const compactAttribution =
@@ -1003,7 +1040,7 @@ const createMap = (
 
   const map = new MapGL({
     container,
-    style: mapTheme.style,
+    style: mapStyle ?? mapTheme.style,
     center: INITIAL_VIEW.center,
     zoom: INITIAL_VIEW.zoom,
     minZoom: 3,
@@ -1123,7 +1160,8 @@ const createMap = (
 };
 
 const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
-  const { display, geojson, theme, land, history, onClick, onLoaded, ...rest } = props;
+
+  const { display, geojson, theme = 'light', land, history, onClick, onLoaded, ...rest } = props;
 
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<MapGL>(null);
@@ -1157,8 +1195,13 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
   }, [onClick, onLoaded, geojson]);
 
   useEffect(() => {
-    if (mapContainer.current && !mapInstance.current) {
-      const instance = createMap(mapContainer.current, { display, geojson, theme });
+    let cancelled = false;
+
+    const initialize = async () => {
+      const mapStyle = await loadMapStyle(theme);
+      if (cancelled || !mapContainer.current || mapInstance.current) return;
+
+      const instance = createMap(mapContainer.current, { display, geojson, theme }, mapStyle);
 
       instance.on('idle', () => {
         setMapReady(true);
@@ -1180,9 +1223,12 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
       });
 
       mapInstance.current = instance;
-    }
+    };
+
+    void initialize();
 
     return () => {
+      cancelled = true;
       if (mapInstance.current) {
         mapInstance.current.remove();
         mapInstance.current = null;
