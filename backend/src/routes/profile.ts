@@ -1,11 +1,17 @@
 import { desc, eq } from "drizzle-orm";
 import { Router } from "express";
-import { requireAuth } from "../auth.js";
+import { parseAccountDeletion, parsePasswordChange } from "../account.js";
+import { checkPassword, hashPassword, requireAuth } from "../auth.js";
 import { db } from "../db/index.js";
 import { gameResults, users } from "../db/schema.js";
 import { computeProfileStats, validateUsername } from "../gameResults.js";
 
 const HISTORY_LIMIT = 50;
+
+const readPasswordHash = async (userId: string) => {
+  const [row] = await db.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, userId));
+  return row?.passwordHash;
+};
 
 export const profileRouter = Router();
 
@@ -85,4 +91,54 @@ profileRouter.patch("/", requireAuth, async (req, res) => {
     }
     throw error;
   }
+});
+
+// Napačno trenutno geslo vrne 403, ne 401, ker frontend ob 401 odjavi uporabnika
+profileRouter.post("/password", requireAuth, async (req, res) => {
+  const userId = res.locals.userId as string;
+  const parsed = parsePasswordChange(req.body);
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  const passwordHash = await readPasswordHash(userId);
+  if (!passwordHash) {
+    res.status(401).json({ error: "Prijava je potrebna" });
+    return;
+  }
+  if (!(await checkPassword(passwordHash, parsed.currentPassword))) {
+    res.status(403).json({ error: "Trenutno geslo ni pravilno" });
+    return;
+  }
+
+  await db
+    .update(users)
+    .set({ passwordHash: await hashPassword(parsed.newPassword) })
+    .where(eq(users.id, userId));
+
+  res.json({ ok: true });
+});
+
+// Izbris računa je trajen, rezultati se izbrišejo skupaj z njim (onDelete: cascade)
+profileRouter.delete("/", requireAuth, async (req, res) => {
+  const userId = res.locals.userId as string;
+  const parsed = parseAccountDeletion(req.body);
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  const passwordHash = await readPasswordHash(userId);
+  if (!passwordHash) {
+    res.status(401).json({ error: "Prijava je potrebna" });
+    return;
+  }
+  if (!(await checkPassword(passwordHash, parsed.password))) {
+    res.status(403).json({ error: "Geslo ni pravilno" });
+    return;
+  }
+
+  await db.delete(users).where(eq(users.id, userId));
+  res.json({ ok: true });
 });

@@ -13,6 +13,7 @@ import {
   CountryGuessPanel,
   EuropeMap,
   FloatingPanel,
+  formatScore,
   GameButton,
   GameplayInstructions,
   Leaderboards,
@@ -902,7 +903,7 @@ function Game() {
                         aria-current={isActive ? 'true' : undefined}
                       >
                         <span className={styles.localScoreName}>{name}</span>
-                        <span className={styles.localScoreValue}>{points.toLocaleString('sl-SI')}</span>
+                        <span className={styles.localScoreValue}>{formatScore(points)}</span>
                       </li>
                     ))}
                   </ul>
@@ -1074,6 +1075,11 @@ function Game() {
         <ProfileDialog
           user={auth.user}
           onClose={() => setIsProfileOpen(false)}
+          onLogout={() => {
+            setIsProfileOpen(false);
+            auth.logout();
+            setLeaderboardRefreshKey((key) => key + 1);
+          }}
           onUserUpdated={(updatedUser) => {
             auth.setUser(updatedUser);
             setLeaderboardRefreshKey((key) => key + 1);
