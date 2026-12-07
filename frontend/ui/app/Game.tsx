@@ -995,6 +995,9 @@ function Game() {
       )}
       <CardsModal
         isOpen={isModalOpen}
+        cardsClassName={
+          gameState === 'selecting' && !isChoosingHistoryEra ? styles.modeCardsGrid : undefined
+        }
         onBackdropClick={
           isPaused ? () => void resume() : gameState === 'selecting' ? back : undefined
         }
@@ -1006,9 +1009,9 @@ function Game() {
               }
             : undefined
         }
-        eyebrow={isPaused ? gameText.controls.pausedEyebrow : gameText.controls.readyEyebrow}
+        eyebrow={isPaused ? gameText.controls.pausedEyebrow : undefined}
         title={isPaused ? gameText.controls.pausedTitle : isChoosingHistoryEra ? gameText.history.eraTitle : gameText.controls.chooseModeTitle}
-        description={isPaused ? gameText.controls.pausedDescription : isChoosingHistoryEra ? gameText.history.eraDescription : gameText.controls.chooseModeDescription}
+        description={isPaused ? gameText.controls.pausedDescription : isChoosingHistoryEra ? gameText.history.eraDescription : undefined}
         footer={
           game.activeMode && (
             <div className={styles.pauseActions}>
@@ -1029,10 +1032,11 @@ function Game() {
         )}
         {!game.activeMode && !isChoosingHistoryEra &&
           GAME_MODES.map((mode) => (
-            <Card key={mode.name} onClick={() => void selectMode(mode)}>
-              <span className={styles.cardIcon}>{mode.icon}</span>
+            <Card key={mode.name} className={styles.modeCard} onClick={() => void selectMode(mode)}>
+              <span className={styles.modeCardImage}>
+                <img alt="" loading="lazy" src={mode.image} />
+              </span>
               <span className={styles.cardTitle}>{mode.name}</span>
-              <span className={styles.cardDescription}>{mode.description}</span>
               <span className={styles.cardAction}>
                 {game.loadingModeId === mode.id ? gameText.modes.loadingAction : gameText.modes.startAction}
                 {game.loadingModeId !== mode.id && <span> {gameText.modes.actionArrow}</span>}

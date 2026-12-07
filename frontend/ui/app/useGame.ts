@@ -10,6 +10,7 @@ export const HISTORY_MODE = {
   name: gameText.history.name,
   description: gameText.history.description,
   icon: gameText.history.icon,
+  image: gameText.history.image,
   display: { hideModernPolitics: true },
 } as const;
 
@@ -47,6 +48,7 @@ export const GAME_MODES = [
   name: string;
   description: string;
   icon: string;
+  image: string;
   display: EuropeMapDisplay;
 } & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" | "history" }))[];
 

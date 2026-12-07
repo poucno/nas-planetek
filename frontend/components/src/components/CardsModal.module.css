@@ -34,19 +34,20 @@
 }
 
 .description {
-  margin: 0.65rem 0 1.75rem;
+  margin: 0.65rem 0 0;
   color: var(--color-muted);
 }
 
 .cards {
   display: grid;
+  margin-top: 1.75rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 1rem;
   text-align: left;
 }
 
 .footer {
-  margin-top: 1.25rem;
+  margin-top: 1.75rem;
 }
 
 .footer button {
