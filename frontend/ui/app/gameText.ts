@@ -13,21 +13,31 @@ export const gameText = {
       name: 'Glavna mesta',
       description: 'Razišči glavna mesta Evrope.',
       icon: '🏙️',
+      image: '/modes/capitals.svg',
     },
     countriesAndRegions: {
       name: 'Države in regije',
       description: 'Odkrij države in njihove regije.',
       icon: '🗺️',
+      image: '/modes/countries.svg',
     },
     guessCountry: {
       name: 'Ugotovi državo',
       description: 'Na zemljevidu je označena država. Čim hitreje vpiši njeno ime.',
       icon: '⏱️',
+      image: '/modes/guess-country.svg',
     },
     culturalLandmarks: {
       name: 'Kulturne znamenitosti',
       description: 'Poišči znamenite kulturne in zgodovinske spomenike Evrope.',
       icon: '🏛️',
+      image: '/modes/landmarks.svg',
+    },
+    usa: {
+      name: 'ZDA',
+      description: 'Poišči ameriška mesta in znamenitosti v Združenih državah Amerike.',
+      icon: '🗽',
+      image: '/modes/usa.svg',
     },
     startAction: 'Začni igrati',
     loadingAction: 'Nalaganje vprašanj…',
@@ -36,14 +46,10 @@ export const gameText = {
   leaderboard: {
     tabsLabel: 'Lestvice po načinu igre',
     loadingState: 'Nalaganje lestvice…',
-    eyebrow: 'RAZREDNI IZZIV',
-    title: 'Najboljši raziskovalci',
-    subtitle: 'Vsak kviz te približa vrhu.',
-    periodLabel: 'TEDENSKO',
-    scoreNote: 'Z raziskovanjem zemljevida zbiraš točke',
+    title: 'Lestvica',
     youLabel: 'TI',
     pointsLabel: 'točk',
-    emptyState: 'Na lestvici še ni rezultatov. Bodi prvi, ki bo igral!',
+    emptyState: 'Na lestvici še ni rezultatov.',
     currentPlayerSummary: (rank: number) => `Trenutno si na ${rank}. mestu.`,
   },
   map: {
@@ -105,6 +111,7 @@ export const gameText = {
     name: 'Zgodovina',
     description: 'Poišči prizorišča bitk, prepoznaj udeležence in beri zgodovinske zemljevide.',
     icon: '📜',
+    image: '/modes/history.svg',
     eraTitle: 'Izberi zgodovinsko obdobje',
     eraDescription: 'V vsakem krogu te čakajo vprašanja o lokacijah, udeležencih in zemljevidih.',
     eras: { ww1: 'Prva svetovna vojna', ww2: 'Druga svetovna vojna' },
@@ -151,6 +158,8 @@ export const gameText = {
     correct: 'Pravilno!',
     partiallyCorrect: 'Skoraj — odgovor je delno pravilen.',
     correctLocation: (coordinates: string) => `Pravilna lokacija je ${coordinates}.`,
+    distance: (distance: string) => `Razdalja: ${distance}`,
+    points: (earned: number, maximum: number) => `${earned} od ${maximum} točk`,
   },
   instructions: {
     backLabel: 'Nazaj',
@@ -220,10 +229,6 @@ export const gameText = {
       passwordLength: 'Geslo mora imeti od 8 do 128 znakov.',
       unavailable: 'Strežnik trenutno ni dosegljiv. Poskusi znova.',
     },
-  },
-  theme: {
-    toDark: 'Temni način',
-    toLight: 'Svetli način',
   },
   profile: {
     eyebrow: 'PROFIL RAZISKOVALCA',
@@ -308,10 +313,6 @@ export const gameText = {
       scoreNote: 'Točke veljajo samo za lokalno sejo',
       emptyState: 'Na lokalni lestvici še ni rezultatov. Začni igro!',
     },
-  },
-  footer: {
-    name: 'Naš planetek',
-    description: 'Šolski projekt',
   },
 } as const;
 

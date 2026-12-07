@@ -16,6 +16,7 @@ export type CardsModalProps = {
   children?: ReactNode;
   footer?: ReactNode;
   backButton?: CardsModalBackButton;
+  cardsClassName?: string;
   onBackdropClick?: () => void;
 };
 
@@ -27,6 +28,7 @@ const CardsModal = ({
   children,
   footer,
   backButton,
+  cardsClassName,
   onBackdropClick,
 }: CardsModalProps) => {
   return (
@@ -44,7 +46,7 @@ const CardsModal = ({
       <h1 className={styles.title}>{title}</h1>
       {description && <p className={styles.description}>{description}</p>}
       {children !== undefined && children !== null && children !== false && (
-        <div className={styles.cards}>{children}</div>
+        <div className={`${styles.cards} ${cardsClassName ?? ''}`.trim()}>{children}</div>
       )}
       {footer !== undefined && footer !== null && footer !== false && (
         <div className={styles.footer}>{footer}</div>

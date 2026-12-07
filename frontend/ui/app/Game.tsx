@@ -64,7 +64,6 @@ import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
 import HistoryQuestionPanel from './HistoryQuestionPanel';
 import LocalCoopDialog from './LocalCoopDialog';
-import PointsAward from './PointsAward';
 import ProfileDialog from './ProfileDialog';
 import {
   DEFAULT_LOCAL_ROUNDS,
@@ -189,10 +188,15 @@ const reviewFor = (review: QuestionResult['review'] | undefined): QuestionResult
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 const historyErrorMessage = (error: unknown) => error instanceof ApiError ? error.message : gameText.history.retry;
 
+const formatDistance = (distanceKm: number) =>
+  distanceKm < 1
+    ? `${Math.round(distanceKm * 1000)} m`
+    : `${Math.round(distanceKm)} km`;
+
 function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const [isLocalCoop, setIsLocalCoop] = useState(false);
   const [isLocalCoopOpen, setIsLocalCoopOpen] = useState(false);
   const [localPlayers, setLocalPlayers] = useState<string[]>(defaultLocalPlayers);
@@ -239,7 +243,8 @@ function Game() {
   const activeLeaderboardError =
     loadingLeaderboardModeId === null ? leaderboardError : null;
   const currentQuestion = game.questions[game.questionIndex];
-  const isAnswerSubmitted = game.questionResults[game.questionIndex] !== undefined;
+  const currentResult = game.questionResults[game.questionIndex];
+  const isAnswerSubmitted = currentResult !== undefined;
   const feedback = game.answerFeedbacks[game.questionIndex];
   const isQuizComplete = game.phase === 'completed';
   const isPaused = game.phase === 'paused';
@@ -470,11 +475,7 @@ function Game() {
   mapRef.current?.addAnswerMarker(correctLocation);
 
   const distance = result.distanceKm;
-
-  const distanceLabel =
-    distance < 1
-      ? `${Math.round(distance * 1000)} m`
-      : `${Math.round(distance)} km`;
+  const distanceLabel = formatDistance(distance);
 
   const locationName =
     currentQuestion.locationName ??
@@ -852,6 +853,7 @@ function Game() {
   return (
     <main className={styles.shell}>
       <div className={styles.map}>
+        <div aria-hidden="true" className={styles.starfield} />
         <EuropeMap
           key={theme}
           ref={mapRef}
@@ -944,8 +946,35 @@ function Game() {
         </div>
       )}
       {gameState === 'ready' && !isHelpOpen && (
-        <FloatingPanel position="top-left" priority="high" className={styles.readyControls}>
-          <div className={styles.accountStack}>
+        <>
+          <FloatingPanel position="top-left" priority="high" className={styles.readyControls}>
+            <button
+              type="button"
+              className={`${styles.localGame} ${isLocalCoop ? styles.localCoopActive : ''}`}
+              onClick={() => setIsLocalCoopOpen(true)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.2" />
+                <path d="M3.5 19c.9-3.4 3-5.1 5.5-5.1s4.6 1.7 5.5 5.1" />
+                <circle cx="17" cy="9" r="2.4" />
+                <path d="M15.5 14.4c2.6.1 4.3 1.7 5 4.6" />
+              </svg>
+              {isLocalCoop
+                ? gameText.localCoop.activeButtonLabel(localPlayers.length)
+                : gameText.localCoop.buttonLabel}
+            </button>
+            <span className={styles.helpControl}>
+              <GameButton
+                type="help"
+                ariaLabel={gameText.instructions.eyebrow}
+                onClick={() => setIsHelpOpen(true)}
+              />
+              <span className={styles.helpLabel} aria-hidden="true">
+                {gameText.instructions.eyebrow}
+              </span>
+            </span>
+          </FloatingPanel>
+          <FloatingPanel position="top-right" priority="high">
             <AccountControls
               user={auth.user}
               onLogin={() => setIsAuthOpen(true)}
@@ -955,43 +984,11 @@ function Game() {
                 auth.logout();
               }}
             />
-            <div className={styles.iconRow}>
-              <span className={styles.helpControl}>
-                <GameButton
-                  type="help"
-                  ariaLabel={gameText.instructions.eyebrow}
-                  onClick={() => setIsHelpOpen(true)}
-                />
-                <span className={styles.helpLabel} aria-hidden="true">
-                  {gameText.instructions.eyebrow}
-                </span>
-              </span>
-              <span className={styles.helpControl}>
-                <GameButton
-                  type={theme === 'dark' ? 'light-mode' : 'dark-mode'}
-                  ariaLabel={theme === 'dark' ? gameText.theme.toLight : gameText.theme.toDark}
-                  onClick={toggleTheme}
-                />
-                <span className={styles.helpLabel} aria-hidden="true">
-                  {theme === 'dark' ? gameText.theme.toLight : gameText.theme.toDark}
-                </span>
-              </span>
-            </div>
-          </div>
-          <button
-            type="button"
-            className={`${styles.account} ${isLocalCoop ? styles.localCoopActive : ''}`}
-            onClick={() => setIsLocalCoopOpen(true)}
-          >
-            {isLocalCoop
-              ? gameText.localCoop.activeButtonLabel(localPlayers.length)
-              : gameText.localCoop.buttonLabel}
-          </button>
-        </FloatingPanel>
+          </FloatingPanel>
+        </>
       )}
       {gameState === 'started' && (
         <FloatingPanel position="top-left" priority="high" className={styles.gameControls}>
-          <span className={styles.activeMode}>{game.activeMode?.name}</span>
           {isLocalCoop && (
             <span className={styles.activeMode}>
               {gameText.localCoop.turnBadge(game.questionIndex + 1, game.questions.length, currentPlayer)}
@@ -1043,18 +1040,14 @@ function Game() {
               </FloatingPanel>
             ) : (
               <PlayerScore
-                name={currentPlayer}
                 points={game.points}
                 pointsLabel={isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
                 className={styles.scorePanel}
               />
             )
           )}
-          {isAnswerSubmitted && !isCountryGuess && (
-            <PointsAward points={game.questionResults[game.questionIndex].pointsEarned} />
-          )}
           {isCountryGuessRunning && currentQuestion && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
+            <FloatingPanel position="bottom-center" className={styles.questionPanel}>
               <CountryGuessPanel
                 key={currentQuestion.id}
                 prompt={currentQuestion.prompt}
@@ -1078,7 +1071,7 @@ function Game() {
             </FloatingPanel>
           )}
           {gameState === 'started' && historyQuestion && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
+            <FloatingPanel position="bottom-center" className={styles.questionPanel}>
               <HistoryQuestionPanel
                 key={historyQuestion.id}
                 question={historyQuestion}
@@ -1110,7 +1103,7 @@ function Game() {
             </FloatingPanel>
           )}
           {gameState === 'started' && !isCountryGuess && !isHistory && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={styles.questionPanel}>
+            <FloatingPanel position="bottom-center" className={styles.questionPanel}>
               <QuestionPanel
                 question={currentQuestion}
                 selectedAnswer={game.selectedAnswer ?? undefined}
@@ -1118,7 +1111,33 @@ function Game() {
                 feedback={feedback}
                 onNext={nextQuestion}
                 questionLabel={gameText.question.label(game.questionIndex + 1, game.questions.length)}
-              />
+              >
+                {currentResult && (
+                  <p
+                    className={`${styles.answerFeedback} ${
+                      currentResult.quality === 'good'
+                        ? styles.answerFeedbackGood
+                        : currentResult.quality === 'medium'
+                          ? styles.answerFeedbackClose
+                          : styles.answerFeedbackBad
+                    }`}
+                  >
+                    <strong>
+                      {currentResult.quality === 'good'
+                        ? gameText.results.correctLabel
+                        : currentResult.quality === 'medium'
+                          ? gameText.results.partiallyCorrectLabel
+                          : gameText.results.incorrectLabel}
+                    </strong>
+                    {currentResult.distanceKm !== undefined && (
+                      <span>{gameText.feedback.distance(formatDistance(currentResult.distanceKm))}</span>
+                    )}
+                    <span>
+                      {gameText.feedback.points(currentResult.pointsEarned, maxPointsPerQuestion)}
+                    </span>
+                  </p>
+                )}
+              </QuestionPanel>
             </FloatingPanel>
           )}
         </>
@@ -1133,11 +1152,14 @@ function Game() {
           onTabChange={selectLeaderboardMode}
           isLoading={isLocalCoop ? false : isLoadingLeaderboards}
           loadingLabel={<AppLoadingSpinner label={gameText.leaderboard.loadingState} />}
-          className={`${styles.leaderboardPanel} ${isQuizComplete ? styles.leaderboardOnResults : ''}`}
+          className={`${styles.leaderboardPanel} ${!game.activeMode ? styles.leaderboardBelowAccount : ''} ${isQuizComplete ? styles.leaderboardOnResults : ''}`}
         />
       )}
       <CardsModal
         isOpen={isModalOpen}
+        cardsClassName={
+          gameState === 'selecting' && !isChoosingHistoryEra ? styles.modeCardsGrid : undefined
+        }
         onBackdropClick={
           isPaused ? () => void resume() : gameState === 'selecting' ? back : undefined
         }
@@ -1149,9 +1171,9 @@ function Game() {
               }
             : undefined
         }
-        eyebrow={isPaused ? gameText.controls.pausedEyebrow : gameText.controls.readyEyebrow}
+        eyebrow={isPaused ? gameText.controls.pausedEyebrow : undefined}
         title={isPaused ? gameText.controls.pausedTitle : isChoosingHistoryEra ? gameText.history.eraTitle : gameText.controls.chooseModeTitle}
-        description={isPaused ? gameText.controls.pausedDescription : isChoosingHistoryEra ? gameText.history.eraDescription : gameText.controls.chooseModeDescription}
+        description={isPaused ? gameText.controls.pausedDescription : isChoosingHistoryEra ? gameText.history.eraDescription : undefined}
         footer={
           game.activeMode && (
             <div className={styles.pauseActions}>
@@ -1172,10 +1194,11 @@ function Game() {
         )}
         {!game.activeMode && !isChoosingHistoryEra &&
           GAME_MODES.map((mode) => (
-            <Card key={mode.name} onClick={() => void selectMode(mode)}>
-              <span className={styles.cardIcon}>{mode.icon}</span>
+            <Card key={mode.name} className={styles.modeCard} onClick={() => void selectMode(mode)}>
+              <span className={styles.modeCardImage}>
+                <img alt="" loading="lazy" src={mode.image} />
+              </span>
               <span className={styles.cardTitle}>{mode.name}</span>
-              <span className={styles.cardDescription}>{mode.description}</span>
               <span className={styles.cardAction}>
                 {game.loadingModeId === mode.id ? gameText.modes.loadingAction : gameText.modes.startAction}
                 {game.loadingModeId !== mode.id && <span> {gameText.modes.actionArrow}</span>}
@@ -1244,10 +1267,6 @@ function Game() {
           onClose={() => setIsLocalCoopOpen(false)}
         />
       )}
-      <footer className={styles.projectFooter}>
-        <strong>{gameText.footer.name}</strong>
-        <span>{gameText.footer.description}</span>
-      </footer>
     </main>
   );
 }

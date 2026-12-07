@@ -99,6 +99,7 @@ export enum QuestionType {
   COUNTRIES = 'countries',
   CITIES = 'cities',
   LANDMARKS = 'landmarks',
+  USA = 'usa',
 }
 
 export type GeoJsonPosition = Position;

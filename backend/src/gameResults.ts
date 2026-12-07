@@ -1,6 +1,6 @@
 import type { GameResultDetail } from "./db/schema.js";
 
-export const VALID_GAME_MODE_IDS = new Set([1, 2, 3, 4, 5]);
+export const VALID_GAME_MODE_IDS = new Set([1, 2, 3, 4, 5, 6]);
 export const VALID_ERAS = new Set(["ww1", "ww2"]);
 export const MAX_QUESTIONS_PER_GAME = 100;
 export const MAX_TEXT_LENGTH = 500;

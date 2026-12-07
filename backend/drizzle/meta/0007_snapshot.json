@@ -1,5 +1,5 @@
 {
-  "id": "aaae5cb0-68f1-4e46-a1c2-b7c0de2e1e1c",
+  "id": "aaa891bd-28d2-496d-97ab-9684c6eb64c2",
   "prevId": "c8c8dd20-282e-4fbb-83db-1f9330d0fc71",
   "version": "7",
   "dialect": "postgresql",
@@ -521,7 +521,8 @@
         "rivers",
         "basins",
         "guess_country",
-        "landmarks"
+        "landmarks",
+        "usa"
       ]
     }
   },

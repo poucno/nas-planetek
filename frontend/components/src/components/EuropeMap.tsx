@@ -22,25 +22,31 @@ const INITIAL_VIEW = {
   center: [4, 52.5] as [number, number],
   zoom: 3.6,
 };
+const USA_VIEW = {
+  center: [-98.5, 39.8] as [number, number],
+  zoom: 3.3,
+};
 const NOTHING_FILTER: FilterSpecification = ['==', ['get', 'country'], ''];
+const GLOBE_BASE_SOURCE = 'globe-base-source';
+const GLOBE_BASE_LAYER = 'globe-base-layer';
 
 const COUNTRY_FILL_COLOR: ExpressionSpecification = [
   'match',
   ['get', 'country'],
 
-  ['Albania', 'Cyprus No Mans Area', 'Czechia', 'Finland', 'Iceland', 'Italy', 'Lithuania', 'Netherlands', 'Republic of Serbia', 'Ukraine'],
+  ['Albania', 'Cyprus No Mans Area', 'Czechia', 'Finland', 'Iceland', 'Italy', 'Lithuania', 'Netherlands', 'Republic of Serbia', 'Ukraine', 'Alabama', 'Alaska', 'Arizona', 'Delaware', 'Idaho', 'Illinois', 'Kansas', 'Maine', 'Minnesota', 'New York', 'North Carolina', 'Oregon'],
   '#4bd472',
 
-  ['Estonia', 'France', 'Greece', 'Hungary', 'Kosovo', 'Malta', 'Norway', 'Poland', 'Portugal', 'Vatican'],
+  ['Estonia', 'France', 'Greece', 'Hungary', 'Kosovo', 'Malta', 'Norway', 'Poland', 'Portugal', 'Vatican', 'Arkansas', 'California', 'Colorado', 'Florida', 'Indiana', 'Maryland', 'Massachusetts', 'Montana', 'Nebraska', 'Ohio', 'Vermont'],
   '#da0468',
 
-  ['Austria', 'Belgium', 'Cyprus', 'Denmark', 'Montenegro', 'Romania', 'Russia', 'Spain', 'Sweden', 'United Kingdom'],
+  ['Austria', 'Belgium', 'Cyprus', 'Denmark', 'Montenegro', 'Romania', 'Russia', 'Spain', 'Sweden', 'United Kingdom', 'District of Columbia', 'Georgia', 'Hawaii', 'Iowa', 'Kentucky', 'Louisiana', 'New Hampshire', 'New Mexico', 'North Dakota', 'Pennsylvania', 'Washington'],
   '#d22a04',
 
-  ['Croatia', 'Latvia', 'Luxembourg', 'Moldova', 'Monaco', 'North Macedonia', 'Northern Cyprus', 'San Marino', 'Switzerland', 'Turkey'],
+  ['Croatia', 'Latvia', 'Luxembourg', 'Moldova', 'Monaco', 'North Macedonia', 'Northern Cyprus', 'San Marino', 'Switzerland', 'Turkey', 'Connecticut', 'Michigan', 'Mississippi', 'Missouri', 'Nevada', 'New Jersey', 'Oklahoma', 'Puerto Rico', 'South Carolina', 'South Dakota', 'Utah'],
   '#3807dc',
 
-  ['Andorra', 'Belarus', 'Bosnia and Herzegovina', 'Bulgaria', 'Germany', 'Ireland', 'Liechtenstein', 'Slovakia', 'Slovenia'],
+  ['Andorra', 'Belarus', 'Bosnia and Herzegovina', 'Bulgaria', 'Germany', 'Ireland', 'Liechtenstein', 'Slovakia', 'Slovenia', 'Rhode Island', 'Tennessee', 'Texas', 'Virginia', 'West Virginia', 'Wisconsin', 'Wyoming'],
   '#d89206',
 
   '#daa208',
@@ -48,7 +54,8 @@ const COUNTRY_FILL_COLOR: ExpressionSpecification = [
 const MAP_THEMES = {
   light: {
     style: 'https://tiles.openfreemap.org/styles/liberty',
-    water: '#b9ddf0bf',
+    water: '#b9ddf0',
+    globeBase: '#f4f0e8',
     outline: '#f5f5f5',
     fillOpacity: 0.38,
     history: {
@@ -68,6 +75,7 @@ const MAP_THEMES = {
   dark: {
     style: 'https://tiles.openfreemap.org/styles/dark',
     water: '#0d2238',
+    globeBase: '#151c2e',
     outline: '#8a96b4',
     fillOpacity: 0.42,
     history: {
@@ -142,6 +150,63 @@ const COUNTRY_COLORS: Record<string, string> = {
   Liechtenstein: '#d89206',
   Slovakia: '#d89206',
   Slovenia: '#d89206',
+
+  Alabama: '#4bd472',
+  Alaska: '#4bd472',
+  Arizona: '#4bd472',
+  Delaware: '#4bd472',
+  Idaho: '#4bd472',
+  Illinois: '#4bd472',
+  Kansas: '#4bd472',
+  Maine: '#4bd472',
+  Minnesota: '#4bd472',
+  'New York': '#4bd472',
+  'North Carolina': '#4bd472',
+  Oregon: '#4bd472',
+
+  Arkansas: '#da0468',
+  California: '#da0468',
+  Colorado: '#da0468',
+  Florida: '#da0468',
+  Indiana: '#da0468',
+  Maryland: '#da0468',
+  Massachusetts: '#da0468',
+  Montana: '#da0468',
+  Nebraska: '#da0468',
+  Ohio: '#da0468',
+  Vermont: '#da0468',
+
+  'District of Columbia': '#d22a04',
+  Georgia: '#d22a04',
+  Hawaii: '#d22a04',
+  Iowa: '#d22a04',
+  Kentucky: '#d22a04',
+  Louisiana: '#d22a04',
+  'New Hampshire': '#d22a04',
+  'New Mexico': '#d22a04',
+  'North Dakota': '#d22a04',
+  Pennsylvania: '#d22a04',
+  Washington: '#d22a04',
+
+  Connecticut: '#3807dc',
+  Michigan: '#3807dc',
+  Mississippi: '#3807dc',
+  Missouri: '#3807dc',
+  Nevada: '#3807dc',
+  'New Jersey': '#3807dc',
+  Oklahoma: '#3807dc',
+  'Puerto Rico': '#3807dc',
+  'South Carolina': '#3807dc',
+  'South Dakota': '#3807dc',
+  Utah: '#3807dc',
+
+  'Rhode Island': '#d89206',
+  Tennessee: '#d89206',
+  Texas: '#d89206',
+  Virginia: '#d89206',
+  'West Virginia': '#d89206',
+  Wisconsin: '#d89206',
+  Wyoming: '#d89206',
 };
 
 const getCountryColor = (country: unknown) =>
@@ -305,6 +370,7 @@ export type EuropeMapDisplay = {
   navigation?: boolean;
   hideModernPolitics?: boolean;
   lockNavigation?: boolean;
+  region?: 'europe' | 'usa';
 };
 
 export type EuropeMapTheme = 'light' | 'dark';
@@ -852,6 +918,9 @@ const createMap = (
 
   map.once('style.load', () => {
     map.setProjection({ type: 'globe' });
+    if (map.getLayer('background')) {
+      map.setPaintProperty('background', 'background-color', 'rgba(3, 6, 18, 0.24)');
+    }
   });
 
   if (display?.navigation) {
@@ -875,6 +944,28 @@ const createMap = (
     if (map.getLayer('water')) {
       map.setPaintProperty('water', 'fill-color', mapTheme.water);
     }
+
+    map.addSource(GLOBE_BASE_SOURCE, {
+      type: 'geojson',
+      data: {
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[[-180, -89.9], [180, -89.9], [180, 89.9], [-180, 89.9], [-180, -89.9]]],
+        },
+      },
+    });
+
+    map.addLayer({
+      id: GLOBE_BASE_LAYER,
+      type: 'fill',
+      source: GLOBE_BASE_SOURCE,
+      paint: {
+        'fill-color': mapTheme.globeBase,
+        'fill-opacity': 1,
+      },
+    }, 'water');
 
     map.addSource('data', {
       type: 'geojson',
@@ -944,6 +1035,8 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
   const hideModernPoliticsRef = useRef(hideModernPolitics);
   const lockNavigation = display?.lockNavigation ?? false;
   const lockNavigationRef = useRef(lockNavigation);
+  const region = display?.region ?? 'europe';
+  const regionRef = useRef(region);
 
   const getAnswerColor = (lngLat: LngLat) => {
     if (hideModernPoliticsRef.current) return '#334155';
@@ -994,6 +1087,20 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
       }
     };
   }, []);
+
+  useEffect(() => {
+    regionRef.current = region;
+    const map = mapInstance.current;
+    if (!map) return;
+
+    if (region === 'usa') {
+      map.easeTo({
+        center: USA_VIEW.center,
+        zoom: USA_VIEW.zoom,
+        duration: 650,
+      });
+    }
+  }, [region]);
 
   useEffect(() => {
     lockNavigationRef.current = lockNavigation;
@@ -1074,9 +1181,10 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
           map.setFilter('highlight-line', NOTHING_FILTER);
         }
 
+        const view = regionRef.current === 'usa' ? USA_VIEW : INITIAL_VIEW;
         map?.easeTo({
-          center: INITIAL_VIEW.center,
-          zoom: INITIAL_VIEW.zoom,
+          center: view.center,
+          zoom: view.zoom,
           duration: 650,
         });
       },
@@ -1306,10 +1414,31 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
           return null;
         }
 
-        const marker = new Marker(hideModernPoliticsRef.current ? { color: '#64748b' } : undefined)
+        const element = document.createElement('div');
+        element.className = [
+          styles.playerMarker,
+          hideModernPoliticsRef.current && styles.playerMarkerMuted,
+        ]
+          .filter(Boolean)
+          .join(' ');
+        element.setAttribute('aria-label', 'Izbrana lokacija');
+        element.innerHTML = `
+          <svg viewBox="0 0 24 25" aria-hidden="true">
+            <ellipse cx="12" cy="23.6" rx="4.2" ry="1.2" fill="rgba(15, 23, 42, 0.28)" />
+            <path
+              d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"
+              fill="currentColor"
+              stroke="#fff"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              paint-order="stroke"
+            />
+          </svg>
+        `;
+
+        const marker = new Marker({ element, anchor: 'bottom' })
           .setLngLat(lngLat)
           .addTo(mapInstance.current);
-        if (hideModernPoliticsRef.current) marker.getElement().setAttribute('aria-label', 'Izbrana lokacija');
         markers.current.push(marker);
         return marker;
       },

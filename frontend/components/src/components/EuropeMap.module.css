@@ -80,3 +80,25 @@
   background: var(--c-fee2e2-bg);
   color: var(--c-991b1b-fg);
 }
+
+
+
+.playerMarker {
+  --player-marker-color: #2878c7;
+
+  width: 3rem;
+  height: 3.1rem;
+  color: var(--player-marker-color);
+  filter: drop-shadow(0 0.2rem 0.35rem rgb(15 23 42 / 30%));
+}
+
+.playerMarker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.playerMarkerMuted {
+  --player-marker-color: #64748b;
+}
