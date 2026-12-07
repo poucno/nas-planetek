@@ -61,6 +61,7 @@ try {
         hint: sql`excluded.hint`,
         answerLabel: sql`excluded.answer_label`,
         explanation: sql`excluded.explanation`,
+        significance: sql`excluded.significance`,
         sources: sql`excluded.sources`,
         data: sql`excluded.data`,
       },

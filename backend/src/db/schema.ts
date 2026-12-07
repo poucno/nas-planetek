@@ -75,6 +75,8 @@ export const historyQuestions = pgTable("history_questions", {
   hint: text("hint").notNull(),
   answerLabel: text("answer_label").notNull(),
   explanation: text("explanation").notNull(),
+  // Zakaj je dogodek pomemben; prikazano skupaj z razlago po oddaji
+  significance: text("significance").notNull(),
   sources: jsonb("sources").$type<HistorySource[]>().notNull(),
   data: jsonb("data").$type<HistoryQuestionData>().notNull(),
 });
