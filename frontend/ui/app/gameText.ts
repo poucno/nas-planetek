@@ -261,6 +261,11 @@ export const gameText = {
     nextRoundReplay: (round: number, totalRounds: number, name: string) =>
       `Krog ${round}/${totalRounds}: ${name}`,
     restartCoopReplay: 'Nova lokalna igra',
+    results: {
+      heading: 'Konec lokalne igre',
+      winner: (name: string) => `Zmagal je ${name}`,
+      tie: (names: string) => `Izenačeno: ${names}`,
+    },
     leaderboard: {
       eyebrow: 'LOKALNA IGRA',
       title: 'Lokalna lestvica',

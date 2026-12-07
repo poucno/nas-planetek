@@ -49,6 +49,7 @@ import AccountControls from './AccountControls';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
 import HistoryQuestionPanel from './HistoryQuestionPanel';
+import LocalGameSummary from './LocalGameSummary';
 import LocalCoopDialog from './LocalCoopDialog';
 import ProfileDialog from './ProfileDialog';
 import {
@@ -817,27 +818,35 @@ function Game() {
             </div>
           )}
           {isQuizComplete && (
-            <ResultSummary
-              points={game.points}
-              correctAnswers={game.correctAnswers}
-              totalQuestions={game.questions.length}
-              maxPointsPerQuestion={isCountryGuess ? pointsPerCountryHit : maxPointsPerQuestion}
-              questionResults={game.questionResults}
-              onReplay={newGame}
-              onHome={() => resetGame('ready')}
-              content={isCountryGuess ? COUNTRY_GUESS_SUMMARY_CONTENT : RESULT_SUMMARY_CONTENT}
-              stat={
-                isCountryGuess
-                  ? {
-                      label: gameText.countryGuess.timeLabel,
-                      value:
-                        countryGuessTimePenalty > 0
-                          ? `${formatTime(game.elapsedMs)} · −${formatScore(countryGuessTimePenalty)} točk`
-                          : formatTime(game.elapsedMs),
-                    }
-                  : undefined
-              }
-            />
+            isLocalCoop ? (
+              <LocalGameSummary
+                players={localPlayerScores}
+                onReplay={newGame}
+                onHome={() => resetGame('ready')}
+              />
+            ) : (
+              <ResultSummary
+                points={game.points}
+                correctAnswers={game.correctAnswers}
+                totalQuestions={game.questions.length}
+                maxPointsPerQuestion={isCountryGuess ? pointsPerCountryHit : maxPointsPerQuestion}
+                questionResults={game.questionResults}
+                onReplay={newGame}
+                onHome={() => resetGame('ready')}
+                content={isCountryGuess ? COUNTRY_GUESS_SUMMARY_CONTENT : RESULT_SUMMARY_CONTENT}
+                stat={
+                  isCountryGuess
+                    ? {
+                        label: gameText.countryGuess.timeLabel,
+                        value:
+                          countryGuessTimePenalty > 0
+                            ? `${formatTime(game.elapsedMs)} · −${formatScore(countryGuessTimePenalty)} točk`
+                            : formatTime(game.elapsedMs),
+                      }
+                    : undefined
+                }
+              />
+            )
           )}
         </Overlay>
       )}

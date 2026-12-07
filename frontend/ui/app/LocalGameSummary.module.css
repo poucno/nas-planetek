@@ -1,0 +1,93 @@
+.summary {
+  display: flex;
+  width: min(34rem, calc(100vw - 2rem));
+  flex-direction: column;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-eyebrow);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0.55rem 0 0;
+  color: var(--color-text-strong);
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.players {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.player {
+  display: grid;
+  min-height: 3rem;
+  grid-template-columns: 1.7rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+  background: var(--color-surface);
+}
+
+.winner {
+  border-color: var(--c-b6d2ff-bd);
+  background: var(--c-eff6ff-bg);
+}
+
+.rank {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-size: 0.9rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.points {
+  color: var(--c-385eae-fg);
+  font-size: 0.8rem;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+}
+
+.actions button {
+  padding: 0.8rem 1.25rem;
+  background: var(--c-111111-bg);
+  box-shadow: none;
+  font-size: 0.85rem;
+}
+
+.actions button:hover {
+  background: var(--c-303030-bg);
+}
