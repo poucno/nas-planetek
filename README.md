@@ -1,6 +1,6 @@
 # Naš planetek
 
-Učna igra iz geografije in zgodovine za 7., 8. in 9. razred osnovne šole. Učenec dobi nalogo, klikne na zemljevid in vidi pravilni odgovor, točke in zanimivost iz učne snovi.
+Učna igra iz geografije in zgodovine srednješolce. Učenec dobi nalogo, klikne na zemljevid in vidi pravilni odgovor, točke in zanimivost iz učne snovi.
 
 | Mapa | Vsebina |
 | --- | --- |
